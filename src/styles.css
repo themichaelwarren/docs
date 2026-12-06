@@ -1265,28 +1265,6 @@ a.play-btn {
   color: var(--link);
 }
 
-/* sidebar mini player */
-.side-player-top {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-  min-width: 0;
-}
-.side-player .player-meta {
-  min-width: 0;
-  flex: 1;
-}
-.side-player-seek {
-  width: 100%;
-  margin: 0.5rem 0 0.2rem;
-  accent-color: var(--link);
-}
-.side-player .time {
-  font-size: 0.65rem;
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
-}
-
 /* full-screen player */
 .full-player {
   position: fixed;
