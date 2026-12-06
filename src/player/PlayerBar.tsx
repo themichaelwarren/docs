@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Art from '../components/Art';
-import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from '../components/icons';
+import { NextIcon, PauseIcon, PlayIcon, PrevIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
@@ -241,6 +241,61 @@ export function SidePlayer() {
   );
 }
 
+/** Shuffle button that offers the two shuffle modes in a small pop-up. */
+function ShuffleMenu({ onPick }: { onPick: (mode: 'radio' | 'tracks') => void }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) {
+        e.stopPropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close, true);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close, true);
+    };
+  }, [open]);
+  const choose = (mode: 'radio' | 'tracks') => {
+    setOpen(false);
+    onPick(mode);
+  };
+  return (
+    <div className="shuffle-menu" ref={ref}>
+      <button className="tool-btn shuffle-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t.shuffle} title={t.shuffle}>
+        <ShuffleIcon />
+      </button>
+      {open && (
+        <div className="shuffle-pop" role="menu">
+          <button role="menuitem" onClick={() => choose('radio')}>
+            <span className="mt-icon">
+              <ShuffleIcon />
+            </span>
+            <span className="sp-text">
+              <span className="sp-label">{t.radio}</span>
+              <span className="sp-hint">{t.radioHint}</span>
+            </span>
+          </button>
+          <button role="menuitem" onClick={() => choose('tracks')}>
+            <span className="mt-icon">
+              <ShuffleIcon />
+            </span>
+            <span className="sp-text">
+              <span className="sp-label">{t.trackRadio}</span>
+              <span className="sp-hint">{t.tracksHint}</span>
+            </span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Full-screen "radio" view: big art, the mix's tracklist following along, the queue. */
 export function FullPlayer() {
   const p = usePlayer();
@@ -294,14 +349,6 @@ export function FullPlayer() {
       <header className="full-head">
         <span className="dim small">{t.siteTitle}</span>
         <span className="full-head-actions">
-          <button className="tool-btn mode-btn" onClick={radio}>
-            <span className="mode-label">⇄ {t.radio}</span>
-            <span className="mode-hint">{t.radioHint}</span>
-          </button>
-          <button className="tool-btn mode-btn" onClick={trackRadio}>
-            <span className="mode-label">⇄ {t.trackRadio}</span>
-            <span className="mode-hint">{t.tracksHint}</span>
-          </button>
           <button className="tool-btn" onClick={() => p.setFullOpen(false)} aria-label={t.close}>
             ✕
           </button>
@@ -312,13 +359,13 @@ export function FullPlayer() {
         <div className="full-empty">
           <p>
             <button className="play-btn" onClick={radio}>
-              ⇄ {t.radio}
+              <ShuffleIcon className="ico" /> {t.radio}
             </button>{' '}
             <span className="dim small">{t.radioHint}</span>
           </p>
           <p>
             <button className="play-btn" onClick={trackRadio}>
-              ⇄ {t.trackRadio}
+              <ShuffleIcon className="ico" /> {t.trackRadio}
             </button>{' '}
             <span className="dim small">{t.tracksHint}</span>
           </p>
@@ -342,14 +389,23 @@ export function FullPlayer() {
           </div>
 
           <div className="full-side">
-            <div className="seg small">
-              <button className={showTracks ? 'is-on' : ''} onClick={() => setPane('tracks')} disabled={!tracks.length}>
-                {t.tracklist}
-                {tracks.length ? ` · ${tracks.length}` : ''}
-              </button>
-              <button className={!showTracks ? 'is-on' : ''} onClick={() => setPane('queue')}>
-                {t.upNext} · {p.queue.length}
-              </button>
+            <div className="full-tabs">
+              <div className="seg small">
+                <button className={showTracks ? 'is-on' : ''} onClick={() => setPane('tracks')} disabled={!tracks.length}>
+                  {t.tracklist}
+                  {tracks.length ? ` · ${tracks.length}` : ''}
+                </button>
+                <button className={!showTracks ? 'is-on' : ''} onClick={() => setPane('queue')}>
+                  {t.upNext} · {p.queue.length}
+                </button>
+              </div>
+              <ShuffleMenu
+                onPick={(mode) => {
+                  if (mode === 'radio') radio();
+                  else trackRadio();
+                  setPane('queue');
+                }}
+              />
             </div>
             <div className="full-list">
               {showTracks ? (

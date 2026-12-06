@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PauseIcon, PlayIcon, SearchIcon } from './icons';
+import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { stamp } from '../content/util';
@@ -141,7 +141,9 @@ export default function Layout() {
                 radio();
               }}
             >
-              <span className="mt-icon">⇄</span>
+              <span className="mt-icon">
+                <ShuffleIcon />
+              </span>
               <span className="mt-label">{t.radio}</span>
               <span className="mt-hint">{t.radioHint}</span>
             </button>
@@ -152,7 +154,9 @@ export default function Layout() {
                 trackRadio();
               }}
             >
-              <span className="mt-icon">⇄</span>
+              <span className="mt-icon">
+                <ShuffleIcon />
+              </span>
               <span className="mt-label">{t.trackRadio}</span>
               <span className="mt-hint">{t.tracksHint}</span>
             </button>
@@ -196,10 +200,10 @@ export default function Layout() {
           </button>
           <div className="top-actions">
             <button className="linkish" onClick={radio} title={t.radioHint}>
-              ⇄ {t.radio}
+              <ShuffleIcon className="ico" /> {t.radio}
             </button>
             <button className="linkish" onClick={trackRadio} title={t.tracksHint}>
-              ⇄ {t.trackRadio}
+              <ShuffleIcon className="ico" /> {t.trackRadio}
             </button>
             <button className="linkish" onClick={sw.go} lang={sw.other}>
               {sw.other === 'ja' ? '日本語' : 'English'}

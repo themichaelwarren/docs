@@ -2115,14 +2115,6 @@ button.twisty:hover {
 .full-head-actions .tool-btn {
   white-space: nowrap;
 }
-@media (max-width: 52rem) {
-  .full-head > .dim {
-    display: none;
-  }
-  .full-head {
-    justify-content: flex-end;
-  }
-}
 /* full player: Tracklist / Up next split evenly */
 .full-side .seg {
   display: flex;
@@ -2150,15 +2142,108 @@ button.twisty:hover {
   color: var(--dim);
   white-space: normal;
 }
-@media (max-width: 52rem) {
-  .full-head-actions {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: 0.5rem;
+svg.ico {
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.17em;
+}
+.mode-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.mode-label svg.ico {
+  vertical-align: 0;
+}
+.mode-hint {
+  white-space: nowrap;
+}
+
+/* full player: tabs + shuffle chooser */
+.full-tabs {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.full-tabs .seg {
+  flex: 1;
+}
+.shuffle-menu {
+  position: relative;
+  display: flex;
+}
+.shuffle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.7rem;
+}
+.shuffle-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.shuffle-btn[aria-expanded='true'] {
+  background: var(--link-soft);
+  color: var(--link);
+  border-color: var(--link);
+}
+.shuffle-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 5;
+  width: min(17rem, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  animation: pop-in 0.12s ease-out;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
-  .full-head-actions .mode-btn {
-    white-space: normal;
-    min-width: 0;
+}
+.shuffle-pop button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.45rem 0.6rem;
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  text-align: left;
+  color: var(--head);
+}
+.shuffle-pop button:hover,
+.shuffle-pop button:active {
+  background: var(--link-soft);
+}
+.shuffle-pop .mt-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+}
+.sp-text {
+  display: flex;
+  flex-direction: column;
+}
+.sp-label {
+  font-size: 0.9rem;
+}
+.sp-hint {
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+@media (pointer: coarse), (max-width: 52rem) {
+  .shuffle-btn {
+    min-width: 3rem;
   }
 }
