@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
@@ -39,6 +39,7 @@ export default function Layout() {
   const [theme, setTheme] = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const closeNav = useCallback(() => setNavOpen(false), []);
   const [sideHidden, setSideHidden] = useState(() => localStorage.getItem('tmw.side') === 'hidden');
   const [peek, setPeek] = useState(false);
   const shuffle = useShuffle();
@@ -180,7 +181,7 @@ export default function Layout() {
               <span className="mt-hint">{t.theme}</span>
             </button>
           </div>
-          <Sidebar onNavigate={() => setNavOpen(false)} />
+          <Sidebar onNavigate={closeNav} />
           <div className="side-foot dim small">
             <div>
               {a.songs.length + a.mixes.length + a.news.length + a.bands.length} {t.entries}
