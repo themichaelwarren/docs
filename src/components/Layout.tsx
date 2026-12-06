@@ -53,6 +53,11 @@ export default function Layout() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Phone menu is a full-screen sheet: don't scroll the page behind it
+  useEffect(() => {
+    document.body.style.overflow = navOpen ? 'hidden' : '';
+  }, [navOpen]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
     setNavOpen(false);

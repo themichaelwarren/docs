@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PauseIcon, PlayIcon } from '../components/icons';
+import Marquee from '../components/Marquee';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, toSeconds } from '../content/util';
@@ -129,10 +130,12 @@ export default function PlayerBar() {
         )}
         <div className="player-meta">
           <Link to={href(c.path)} className="player-title">
-            {c.title}
+            <Marquee>{c.title}</Marquee>
           </Link>
           <div className="player-sub">
-            <NowLine />
+            <Marquee>
+              <NowLine />
+            </Marquee>
           </div>
         </div>
         <Controls />
@@ -171,10 +174,12 @@ export function SidePlayer() {
         )}
         <div className="player-meta">
           <Link to={href(c.path)} className="player-title">
-            {c.title}
+            <Marquee>{c.title}</Marquee>
           </Link>
           <div className="player-sub">
-            <NowLine />
+            <Marquee>
+              <NowLine />
+            </Marquee>
           </div>
         </div>
       </div>
@@ -281,10 +286,12 @@ export function FullPlayer() {
             {c.image ? <img className="full-art" src={c.image} alt="" /> : <div className="full-art noart" />}
             <div className="full-meta">
               <Link to={href(c.path)} className="full-title" onClick={() => p.setFullOpen(false)}>
-                {c.title}
+                <Marquee>{c.title}</Marquee>
               </Link>
               <div className="full-sub">
-                <NowLine />
+                <Marquee>
+                  <NowLine />
+                </Marquee>
               </div>
             </div>
             <Seek />
