@@ -1,0 +1,230 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Track } from '../content/types';
+import { fmtTime, toSeconds } from '../content/util';
+import { usePlayer } from '../player/PlayerContext';
+
+/**
+ * Mark-while-listening: play the mix here and hit M (or the big button) as
+ * each track starts — the time lands on the next track in the list. Times can
+ * be nudged ±1s, clicked to jump there and check, or re-marked.
+ *
+ * Keys while the tool is open (and you're not typing in a field):
+ *   M / Enter  mark the next track      Space  play / pause
+ *   ← / →      back / forward 5s        ⇧← / ⇧→  1s
+ *   Z          undo the last mark
+ */
+export default function MarkTool({ src, tracks, setTracks }: { src: string; tracks: Track[]; setTracks: (fn: (t: Track[]) => Track[]) => void }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const site = usePlayer();
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [rate, setRate] = useState(1);
+  const [history, setHistory] = useState<{ i: number; prev: string; added: boolean }[]>([]);
+
+  // Next track to mark = first one after track 1 without a time (track 1 is 0:00)
+  const nextIdx = (() => {
+    const i = tracks.findIndex((t, k) => k > 0 && !t.time);
+    return i >= 0 ? i : tracks.length;
+  })();
+
+  // Stop the site player so the two don't play over each other
+  useEffect(() => {
+    if (site.playing) site.toggle();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    // Track 1 starts at the top of the mix
+    if (tracks.length && !tracks[0].time) setTracks((ts) => ts.map((t, k) => (k === 0 ? { ...t, time: '0:00' } : t)));
+  }, [tracks.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const seek = (t: number) => {
+    const el = audio.current;
+    if (!el) return;
+    el.currentTime = Math.max(0, Math.min(el.duration || t, t));
+    setTime(el.currentTime);
+  };
+
+  // Computed from the current tracklist (no nested state updates, so a
+  // mark is applied exactly once)
+  const mark = () => {
+    const el = audio.current;
+    if (!el) return;
+    const stamp = fmtTime(el.currentTime);
+    const i = nextIdx;
+    if (i < tracks.length) {
+      setHistory((h) => [...h, { i, prev: tracks[i].time, added: false }]);
+      setTracks((ts) => ts.map((t, k) => (k === i ? { ...t, time: stamp } : t)));
+    } else {
+      // Ran out of rows: add one so the title can be filled in after
+      setHistory((h) => [...h, { i, prev: '', added: true }]);
+      setTracks((ts) => [...ts, { n: ts.length + 1, artist: '', title: '', time: stamp }]);
+    }
+  };
+
+  const undo = () => {
+    const last = history[history.length - 1];
+    if (!last) return;
+    setHistory((h) => h.slice(0, -1));
+    setTracks((ts) => (last.added ? ts.filter((_, k) => k !== last.i) : ts.map((t, k) => (k === last.i ? { ...t, time: last.prev } : t))));
+  };
+
+  const setNow = (i: number) => {
+    const el = audio.current;
+    if (!el) return;
+    setHistory((h) => [...h, { i, prev: tracks[i].time, added: false }]);
+    setTracks((ts) => ts.map((t, k) => (k === i ? { ...t, time: fmtTime(el.currentTime) } : t)));
+  };
+
+  const nudge = (i: number, d: number) =>
+    setTracks((ts) => ts.map((t, k) => (k === i && t.time ? { ...t, time: fmtTime(Math.max(0, toSeconds(t.time) + d)) } : t)));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = audio.current;
+      if (!el) return;
+      if (e.key === 'm' || e.key === 'M' || e.key === 'Enter') {
+        e.preventDefault();
+        mark();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (el.paused) el.play();
+        else el.pause();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        seek(el.currentTime - (e.shiftKey ? 1 : 5));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        seek(el.currentTime + (e.shiftKey ? 1 : 5));
+      } else if (e.key === 'z' || e.key === 'Z') {
+        e.preventDefault();
+        undo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  useEffect(() => {
+    if (audio.current) audio.current.playbackRate = rate;
+  }, [rate]);
+
+  const next = tracks[nextIdx];
+
+  return (
+    <div className="mark-tool">
+      <audio
+        ref={audio}
+        src={src}
+        preload="metadata"
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <div className="mark-transport">
+        <button className="tool-btn" onClick={() => seek(time - 5)} title="Back 5s (←)">
+          −5s
+        </button>
+        <button className="play-btn" onClick={() => (audio.current?.paused ? audio.current.play() : audio.current?.pause())}>
+          {playing ? '❚❚ Pause' : '▶ Play'}
+        </button>
+        <button className="tool-btn" onClick={() => seek(time + 5)} title="Forward 5s (→)">
+          +5s
+        </button>
+        <span className="mark-clock">
+          {fmtTime(time)} <span className="dim">/ {fmtTime(duration)}</span>
+        </span>
+        <select value={rate} onChange={(e) => setRate(Number(e.target.value))} title="Playback speed" className="mark-rate">
+          {[1, 1.25, 1.5, 2].map((r) => (
+            <option key={r} value={r}>
+              {r}×
+            </option>
+          ))}
+        </select>
+      </div>
+      <input className="mark-scrub" type="range" min={0} max={duration || 0} step={0.1} value={time} onChange={(e) => seek(Number(e.target.value))} aria-label="scrub" />
+      <div className="mark-main">
+        <button className="mark-btn" onClick={mark}>
+          <span className="mark-btn-label">Mark ⏎ M</span>
+          <span className="mark-btn-next">
+            {next ? (
+              <>
+                {String(nextIdx + 1).padStart(2, '0')} {next.artist || next.title ? `${next.artist} — ${next.title}` : '(untitled)'}
+              </>
+            ) : (
+              'adds a new row'
+            )}
+          </span>
+        </button>
+        <button className="linkish small" onClick={undo} disabled={!history.length}>
+          ↶ Undo (Z)
+        </button>
+      </div>
+      <p className="dim small">
+        Space play/pause · ←/→ 5s · ⇧←/⇧→ 1s · click a time below to jump there and check it · ⌖ sets a row to the current time
+      </p>
+      <MarkRows tracks={tracks} nextIdx={nextIdx} time={time} onSeek={seek} onSetNow={setNow} onNudge={nudge} />
+    </div>
+  );
+}
+
+function MarkRows({
+  tracks,
+  nextIdx,
+  time,
+  onSeek,
+  onSetNow,
+  onNudge,
+}: {
+  tracks: Track[];
+  nextIdx: number;
+  time: number;
+  onSeek: (t: number) => void;
+  onSetNow: (i: number) => void;
+  onNudge: (i: number, d: number) => void;
+}) {
+  // Which row is playing now
+  let playingIdx = -1;
+  tracks.forEach((t, i) => {
+    if (t.time && toSeconds(t.time) <= time + 0.25) playingIdx = i;
+  });
+  return (
+    <ol className="mark-rows">
+      {tracks.map((t, i) => (
+        <li key={i} className={`${i === nextIdx ? 'is-next' : ''}${i === playingIdx ? ' is-playing' : ''}`}>
+          <span className="acc">{String(i + 1).padStart(2, '0')}</span>
+          <span className="mark-row-name">
+            {t.artist || t.title ? (
+              <>
+                {t.artist} — {t.title}
+              </>
+            ) : (
+              <span className="dim">(untitled)</span>
+            )}
+          </span>
+          <span className="mark-row-time">
+            <button className="linkish dim" onClick={() => onNudge(i, -1)} disabled={!t.time} title="−1s">
+              −
+            </button>
+            {t.time ? (
+              <button className="linkish" onClick={() => onSeek(toSeconds(t.time))} title="Jump here">
+                {t.time}
+              </button>
+            ) : (
+              <span className="dim">—:—</span>
+            )}
+            <button className="linkish dim" onClick={() => onNudge(i, 1)} disabled={!t.time} title="+1s">
+              +
+            </button>
+            <button className="linkish" onClick={() => onSetNow(i)} title="Set to current time">
+              ⌖
+            </button>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}

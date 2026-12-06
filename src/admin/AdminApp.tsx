@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import type { Archive, Track } from '../content/types';
 import { allTags, day, stamp } from '../content/util';
+import MarkTool from './MarkTool';
 import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload } from './api';
 
 type Tab = 'news' | 'songs' | 'mixes' | 'bands' | 'reads';
@@ -296,6 +297,7 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
   });
   const [tracks, setTracks] = useState<Track[]>(() => (tab === 'mixes' && existing ? ((existing as unknown as { tracks: Track[] }).tracks ?? []) : []));
   const [paste, setPaste] = useState('');
+  const [marking, setMarking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [showJa, setShowJa] = useState(() => FIELDS[tab]?.some((f) => f.ja && row[f.name]));
@@ -428,7 +430,24 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
             <button className="linkish" onClick={() => setTracks((t) => [...t, { n: t.length + 1, artist: '', title: '', time: '' }])}>
               + Add row
             </button>
+            <button
+              className="linkish"
+              disabled={!tracks.some((t, i) => i > 0 && t.time)}
+              onClick={() => confirm('Clear every start time after track 1, to mark them again?') && setTracks((ts) => ts.map((t, i) => (i === 0 ? t : { ...t, time: '' })))}
+            >
+              Clear times
+            </button>
           </div>
+          <div className="mark-toggle">
+            {row.audio ? (
+              <button className={marking ? 'tool-btn is-on' : 'play-btn'} onClick={() => setMarking((m) => !m)}>
+                {marking ? 'Close the marking tool' : '⌖ Mark times while listening'}
+              </button>
+            ) : (
+              <span className="dim small">Upload the audio to mark start times while listening.</span>
+            )}
+          </div>
+          {marking && row.audio && <MarkTool src={row.audio} tracks={tracks} setTracks={setTracks} />}
           <table className="tracks admin-track-table">
             <tbody>
               {tracks.map((t, i) => (

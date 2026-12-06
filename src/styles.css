@@ -1436,3 +1436,104 @@ a.play-btn {
   max-height: 5.5rem;
   overflow-y: auto;
 }
+
+/* ---------- admin: mark while listening ---------- */
+.mark-toggle {
+  margin: 0.75rem 0;
+}
+.tool-btn.is-on {
+  border-color: var(--link);
+  color: var(--link);
+}
+.mark-tool {
+  border: 1px solid var(--link);
+  border-radius: 6px;
+  padding: 1rem;
+  margin: 0.5rem 0 1.5rem;
+  background: var(--side);
+}
+.mark-transport {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.mark-clock {
+  font-size: 1.4rem;
+  color: var(--head);
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.5rem;
+}
+.admin .mark-rate {
+  width: auto;
+  margin-left: auto;
+}
+.mark-scrub {
+  width: 100%;
+  margin: 0.75rem 0;
+  accent-color: var(--link);
+}
+.mark-main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.mark-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--link);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  min-height: 4.5rem;
+}
+.mark-btn:active {
+  filter: brightness(0.9);
+  transform: translateY(1px);
+}
+.mark-btn-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.mark-btn-next {
+  font-size: 1rem;
+}
+.mark-rows {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-size: 0.82rem;
+}
+.mark-rows li {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.3rem 0.4rem;
+  border-radius: 4px;
+}
+.mark-rows li.is-playing {
+  background: var(--link-soft);
+}
+.mark-rows li.is-next {
+  outline: 1px dashed var(--link);
+}
+.mark-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mark-row-time {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
