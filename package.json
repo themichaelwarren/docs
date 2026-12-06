@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "migrate": "node scripts/migrate-jekyll.mjs gh-pages"
+    "migrate": "node scripts/migrate-jekyll.mjs jekyll-final"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

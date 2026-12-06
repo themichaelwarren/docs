@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-06T02:42:23.882Z",
-  "source": "git:gh-pages",
+  "generated": "2026-12-06T06:34:36.019Z",
+  "source": "git:jekyll-final",
   "site": {
     "epigraph": "How we spend our days is, of course, how we spend our lives.\nWhat we do with this hour, and that one, is what we are doing.\nA schedule defends from chaos and whim. It is a net for catching days.",
     "epigraph_by": "Annie Dillard",
@@ -38,9 +38,9 @@
         "place": "Tokyo"
       }
     ],
-    "bio": "+\t[Queen & Co.](https://www.queenand.co/) co-founder\n+\t[Long Now](http://longnow.org/) member #3602\n+\tMusic man in a handful of [bands](/bands)\n+\tDJ / Song selector and maker of [mixes](/mixes)\n+\tSnapping away on [Instagram](https://instagram.com/themichaelwarren)",
-    "bio_ja": "1984年、アメリカ・ミネソタ州生まれ。カリフォルニア大学ロサンゼルス校卒業。2009年に青森県へ。2016年にアレックス・クイーン氏と株式会社Queen & Co.を共同設立。十和田市現代美術館の広報をはじめ、翻訳等の言語サービス、DXによる業務改善事業を手がける。五戸国際ミュージックフェスティバル主催やDJ等、自身の音楽活動も精力的に行なっている。\n\nAfter 19 years in Minnesota, I spent the first half of my 20s in California. I graduated from [UCLA](http://www.ucla.edu/) and spent the second half of my 20s in Aomori, in Northern Japan.\n\nI currently split my time between Tokyo and Aomori.",
-    "image": "https://themichaelwarren.com/assets/images/mw-coffee.jpeg"
+    "bio": "---\n\n---\n\nAfter 19 years in Minnesota, I spent the first half of my 20s in California. I graduated from [UCLA](http://www.ucla.edu/) and spent the second half of my 20s in Aomori, in Northern Japan.\n\nI currently split my time between Tokyo and Aomori.\n\n---\n\n+\t[Queen & Co.](https://www.queenand.co/) co-founder\n+\t[Long Now](http://longnow.org/) member #3602\n+\tMusic man in a handful of [bands](/bands)\n+\tDJ / Song selector and maker of [mixes](/mixes)\n+\tSnapping away on [Instagram](https://instagram.com/themichaelwarren)",
+    "bio_ja": "1984年、アメリカ・ミネソタ州生まれ。カリフォルニア大学ロサンゼルス校卒業。2009年に青森県へ。2016年にアレックス・クイーン氏と株式会社Queen & Co.を共同設立。十和田市現代美術館の広報をはじめ、翻訳等の言語サービス、DXによる業務改善事業を手がける。五戸国際ミュージックフェスティバル主催やDJ等、自身の音楽活動も精力的に行なっている。",
+    "image": "https://media.themichaelwarren.com/images/mw-coffee.jpeg"
   },
   "news": [
     {
@@ -148,8 +148,8 @@
         "demo",
         "dance"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/walking-the-dog.jpg",
-      "audio": "https://www.dropbox.com/scl/fi/r2wgrieukeyp3xgnk4p74/2024-09-30-walking-the-dog.mp3?rlkey=p5we6uj1xjogtvrb5ky10l52v&st=nyis4pr0&raw=1",
+      "image": "https://media.themichaelwarren.com/images/songs/walking-the-dog.jpg",
+      "audio": "https://media.themichaelwarren.com/songs/2024-09-30-walking-the-dog.mp3",
       "notes": "",
       "notes_ja": "",
       "lyrics": "yes I do\ngrab the leash and leave the rest to you\nyou choose the view \ncuz life’s a bone and we’re here to chew\n\njust let the right foot follow the left\nfrom one adventure on to the next\nthe song keeps hummin’ along\nwhen you’re walkin’ the dog\n\nyes I do\nhold the bag and pick up shit for you \nwe stop and greet\nany doggy that you wanna meet\n\nto the left then to the right\nlife’s a ball if you don’t give no fuss or fight\njust keep on keepin’ on\nthen you’re walkin’ the dog\n\nin the rain and in the cold\nall you gotta do is follow your nose\n\nyes I do\nroll out of bed and grab the leash for you\nwe stop and greet\nany doggy that you wanna meet\n\njust let the right foot follow the left\nfrom one adventure on to the next\nthe song keeps hummin’ along\nwhen you’re walkin’ the dog",
@@ -171,8 +171,8 @@
         "demo",
         "alternative history"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/dads-song-for-brian.jpeg",
-      "audio": "https://themichaelwarren.com/assets/songs/2024-05-16%20Dad's%20Song%20for%20Brian%20-%20v6.mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/dads-song-for-brian.jpeg",
+      "audio": "https://media.themichaelwarren.com/songs/2024-05-16%20Dad's%20Song%20for%20Brian%20-%20v6.mp3",
       "notes": "",
       "notes_ja": "",
       "lyrics": "June 20, 1942\nCentinela Hospital Medical Center\n\nYour perfect pitch, your eyes of blue\nMe and Audree were so proud of you\n\n--------------------\n\nIf I could find a way\nTo take back what I said\nIf you could find a way\nA way to forgive your dad \n\n--------------------\n\nYou grew up fast, you made the scene\nAt school functions, accordion lessons\n\nYou found your voice, you harmonized\nThe Four Freshmen, your first obsession\n\nYou proved me wrong, you found real joy\nSo love and mercy to you my boy\n \n--------------------\n\nIf I could find a way\nTo take back what I said\nIf you could find a way\nA way to forgive your dad",
@@ -196,8 +196,8 @@
         "death",
         "taxes"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/leave-of-absence.jpg",
-      "audio": "https://themichaelwarren.com/assets/songs/2024-02-10%20Leave%20of%20Absence%20v3.mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/leave-of-absence.jpg",
+      "audio": "https://media.themichaelwarren.com/songs/2024-02-10%20Leave%20of%20Absence%20v3.mp3",
       "notes": "",
       "notes_ja": "",
       "lyrics": "The moon is new \nbefore it waxes\nGot lots of cash \nbefore the taxes\nAnd you can give your love\nto anybody\nFirst you become someone\nthen you become nobody\n\nDecisions — none left to make\nPositions — none left to stake\nMaybe one more rule left to break\nBefore I take my leave of absence\n\nThe time’s been spent\nThe well’s run dry\nTake the one seat\nto say goodbye\nto constructs and faith\nRise above it\nTransform the pain\nMoving right through it \n\nDecisions — none left to make\nPositions — none left to stake\nMaybe one more rule left to break\nBefore I take my leave of absence",
@@ -220,8 +220,8 @@
         "california",
         "tour"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/oddball-rising.jpg",
-      "audio": "https://themichaelwarren.com/assets/songs/2023-01-28%20Oddball%20Rising%20v3.mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/oddball-rising.jpg",
+      "audio": "https://media.themichaelwarren.com/songs/2023-01-28%20Oddball%20Rising%20v3.mp3",
       "notes": "",
       "notes_ja": "",
       "lyrics": "looking in the mirror\ncan’t hold it forever\nfingers crossed again\n\noddball rising\ndancing in the shadows\nan illusion of connection\n\nI think, therefore, I am\nfuture ashes in a can\nearth to earth, dust to dust\n\ngrapevine out of LA\nstraight shot down the freeway\nto the bay and back again\n\nwe were weirdos in the night\nbut when it’s right, it’s right\nit is hard to comprehend\n\nbreaking bread, doing drugs\nwriting songs, making love\nreaching for both ends\n\nbe true to who you are\nyou're dust from a distant star\nfuture ashes in a can\n\n\"well, something’s lost but something’s gained\"\nyeah, that’s how the game is played\nyou better learn the rules or quit\n\nbecause the game is infinite\nso strap on in and hold on tight\nwe’re gonna ride it to the end\n\nthe times they are a-changin'\nyeah, it’s a novel combination\nof the same old deck of cards\n\nthey say life is what you make of it\nyou give or you don’t give a shit\nyou play the hand you’re dealt\n\nI think, therefore, I am\nfuture ashes in a can\nearth to earth, dust to dust",
@@ -243,8 +243,8 @@
         "demo",
         "norepinephrine"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/morbid-curiosity.png",
-      "audio": "https://themichaelwarren.com/assets/songs/2023-01-21%20Morbid%20Curiosity.mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/morbid-curiosity.png",
+      "audio": "https://media.themichaelwarren.com/songs/2023-01-21%20Morbid%20Curiosity.mp3",
       "notes": "Written for a [School of Song](https://schoolofsong.org/) workshop with Scott McMicken, this song was pretty much entirely inspired by [the Vsauce video “Why Are We Morbidly Curious?”](https://www.youtube.com/watch?v=ZbdMMI6ty0o)",
       "notes_ja": "",
       "lyrics": "pick up the pen\nsign the dotted line\nit's no longer if but when\n\nI start to pick up the knife\nyeah, finally start to slice\nstart to look within\n\nat endless sights untold\nand stories to behold\nthat lie in wait just beneath the skin\n\nwhat can I say\nit makes me feel strong\neven if I know it’s wrong\nwhat can I say\nI just can’t look away\nI’ve got a morbid curiosity\n\npick up the pen\nsign the dotted line\nit's no longer if but when\n\nI start to pick up the knife\nyeah, finally start to slice\nstart to look within\n\nat endless sights untold\nand stories to behold\nthat lie in wait just beneath the skin\n\nwhat can I say\nit makes me feel strong\neven if I know it’s wrong\nI need that dopamine rush\nI want that norepinephrine crush\nwhat can I say\nI just can’t look away\nI’ve got a morbid curiosity\n\ntell Carney Landis\nI’ll play the kangling\ntell Eugène Doyen\nI want the real thing\nthat dopamine rush\nnorepinephrine crush",
@@ -266,7 +266,7 @@
         "cover",
         "christmas"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/just-like-christmas.jpeg",
+      "image": "https://media.themichaelwarren.com/images/songs/just-like-christmas.jpeg",
       "audio": "",
       "notes": "Inspiration comes from unlikely places.\n\nI was in Tokyo last week on my way to see some friends who were visiting from Sweden.\n\nAt the bookstore, they were playing Christmas music, and a familiar song came on. It was a song by Low, a legendary, singular band from my home state of Minnesota. Low drummer/singer Mimi Parker sadly passed away last month, but here she was, coming through the speakers of a bookstore in Japan, singing about Stockholm, just as I was on my way to see some friends who had just come from there.\n\nHere we are, our third pandemic Christmas. I've been sending little video presents to friends and family the last couple of years and had been working on a different Christmas cover song for this year, but after hearing this song and being reminded of how interconnected we all are, I knew I had to try and sing Low's \"Just Like Christmas.\"\n\n♡ Michael\n\n2022-12-21 Tokyo\n\n- - - - - - - - - - - - - - -",
       "notes_ja": "",
@@ -289,8 +289,8 @@
         "old demo",
         "restoration"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/life-is-still-worth-living.jpeg",
-      "audio": "https://themichaelwarren.com/assets/songs/2022-01-29%20Life%20Is%20Still%20(Worth%20Living).mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/life-is-still-worth-living.jpeg",
+      "audio": "https://media.themichaelwarren.com/songs/2022-01-29%20Life%20Is%20Still%20(Worth%20Living).mp3",
       "notes": "This recording was made for a [School of Song](https://schoolofsong.org) workshop with Robin Pecknold.\n\nI chose the “fixer” prompt and wrote a new bridge for a 2009 demo I found on an old hard drive.\n\nI changed the last note of the chorus melody from the root to the third (G#) which allowed me to modulate from E major the C# major for the bridge. The bridge also modulates down to C major briefly before going to a B7 to modulate back to the original key of E major for one more chorus.\n\nThe line “breathe in, life is still worth living” is from a song a former bandmate wrote during high school, which was the inspiration for the original 2009 demo. That friend ran into some trouble and ended up in jail. This song was intended as a kind of meditation on him and our friendship. The new bridge is comprised of bits of lyrics from songs we wrote while in a band together.",
       "notes_ja": "",
       "lyrics": "you were a boy, now you’re a man\nyou were a stranger who became my friend\nand you taught me that we must work\n\nyou were a girl, now you’re grown up\nI didn’t know you and then we hooked up\nand you showed me how to love\n\nyou were so great but somehow you failed\nyou hit someone and they put you in jail\nbut you showed me how to breathe in\nlife is still worth living\n\nyou won’t find love\nin the past we’ve run past\nthere’s time to learn\ntime to laugh\ntime to rest\ntime to make the most of what is left\n\nso fly, black crow\nfrom your house of knives\nthere’s so much to know\nand nowhere to hide\nand all you are\nis nothing anymore\n\nyou won’t find love\nin the past we’ve run past\nthere’s time to learn\ntime to laugh\ntime to rest\ntime to make the most of what is left",
@@ -312,8 +312,8 @@
         "demo",
         "hatsukoi four"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/run-run-run.jpeg",
-      "audio": "https://themichaelwarren.com/assets/songs/2021-04-24%20hatsukoi%20four%20-%20run%20run%20run%20-%20full%20demo.mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/run-run-run.jpeg",
+      "audio": "https://media.themichaelwarren.com/songs/2021-04-24%20hatsukoi%20four%20-%20run%20run%20run%20-%20full%20demo.mp3",
       "notes": "Demo made for the [Hatsukoi Four](/bands/hatsukoi-four)\n\nWritten by Jake Ehrlich",
       "notes_ja": "",
       "lyrics": "You can't freak out in your living room\n\nYou are much too safe \nwith your awkward crooked shelves \nand your pictures\n\nHow could you freak out \nwith your blanket from Peru\nHoudini on the wall\n\nNear Washington Square\nBody feels like gum\non the bottom of the stairs\n\nSo you run run run run run\n\nCall the fancy car\nEven though you're cheap\nYou sink into the seat\n\nCity gliding by\nBuildings got too high\nYou feel like you are rich\n\nAnd you run run run run run\nrun run run run run away\n\nRun run run run run\nRun run run run run\nRun run run run run",
@@ -336,8 +336,8 @@
         "hatsukoi four",
         "strangers"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/sweet-stranger.jpeg",
-      "audio": "https://themichaelwarren.com/assets/songs/2020-11-16%20Sweet%20Stranger%20v1.mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/sweet-stranger.jpeg",
+      "audio": "https://media.themichaelwarren.com/songs/2020-11-16%20Sweet%20Stranger%20v1.mp3",
       "notes": "Demo made for the [Hatsukoi Four](/bands/hatsukoi-four)\n\nWritten by Jake Ehrlich",
       "notes_ja": "",
       "lyrics": "I saw you walking home from the bookstore \nWhere you wrote your poems about me\nWell, that’s an assumption\nThat I function for you as you do for me\n \nI wondered how you keep your desk \nOn which corner does your sweet head rest? \nWhen you get tired of Whitman, and strange men\nAnd estrangement from me\n\nI’ve been sick for oh so long \nI have tried to be stronger \nBut I’ll be sick til I hear you say\nThat every day you’ll be my lover \nSweet stranger \n\nAnd you have a lover in Ontario\nThat is not something I was prepared to know\nAbout you, but it’s the truth\nI am chasing a sunbeam \nIn a dream that is haunting me \nWe are walking alone in the woods behind my street \nAnd it is pleasing and easy \nAnd the trees and fallen leaves and the gentle summer breeze\nAre blushing, blushing, blushing, blushing",
@@ -359,8 +359,8 @@
         "cover",
         "strength"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/you-are-on-a-journey.jpg",
-      "audio": "https://themichaelwarren.com/assets/songs/2017-05-31-you-are-on-a-journey.mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/you-are-on-a-journey.jpg",
+      "audio": "https://media.themichaelwarren.com/songs/2017-05-31-you-are-on-a-journey.mp3",
       "notes": "Cover of a beautiful song written by my songwriting partner Max Serota.",
       "notes_ja": "",
       "lyrics": "Go to the place you must go, don’t worry\nTry not to hurry your time, why bother\nThrow all your weaponry down, please settle down\nDown to the valley you go to sleep there\n\nYou have come from far\nAnd you’re going far\nBut the in-between is long\nYou are caviar\nBright as the northern star\nBut you feel like you are wrong\n\nIf you begin once again, with patience\nDay after day you will grow, yes you will grow\nIf you could let down your guard, you will find trust\nTaking the rust off yourself, you are new\n\nYou have come from far\nAnd you’re going far\nBut the in-between is long\nYou are caviar\nBright as the northern star\nBut you feel like you are wrong\n\nBut you have strength and you are strong\n\nIf you’d only sing your song\nWe’d sing along",
@@ -383,8 +383,8 @@
         "family",
         "life"
       ],
-      "image": "https://themichaelwarren.com/assets/images/songs/l-etoile-du-nord.jpg",
-      "audio": "https://themichaelwarren.com/assets/songs/2015-12-19-l-etoile-du-nord.mp3",
+      "image": "https://media.themichaelwarren.com/images/songs/l-etoile-du-nord.jpg",
+      "audio": "https://media.themichaelwarren.com/songs/2015-12-19-l-etoile-du-nord.mp3",
       "notes": "Demo from late 2015. Reflecting on the my life until that point, from Minnesota to California to Japan.",
       "notes_ja": "",
       "lyrics": "I grew up 30 miles\nsouth of Minneapolis\nI loved my family\nMark and Lani, Stephanie and Chris\nBut I had to run\nto Shasta and that California sun\nI threw my band away\nand long regretted that I could not stay\n\nI found love in Finland\ntil I got bored, wanted more, headed to Japan\nBut they never left\nall the hopes and the fears, knotted up, left in such a mess\nIt was never clear\nwhat was inside me there was now inside me here\nThere’s nowhere to hide, nowhere to run\nuntil you look inside",
@@ -409,8 +409,8 @@
         "peace",
         "mind"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/peace-of-mind.jpg",
-      "audio": "https://www.dropbox.com/scl/fi/5afit5h51vd9oiqk4qywn/PEACE-OF-MIND.mp3?rlkey=slerb8ak5i5mwb3jyx0jsdq7u&st=6zrz0iuh&raw=1",
+      "image": "https://media.themichaelwarren.com/images/mixes/peace-of-mind.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/2025-09-30-peace-of-mind.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -499,8 +499,8 @@
         "gazey",
         "dreamy"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/NEAR%20GAZE.png",
-      "audio": "https://www.dropbox.com/scl/fi/qmf3e1thpguwepxj8g57b/NEAR-GAZE.mp3?rlkey=muau1lth2jasjlc584u5q3zpj&st=k31snlog&raw=1",
+      "image": "https://media.themichaelwarren.com/images/mixes/NEAR%20GAZE.png",
+      "audio": "https://media.themichaelwarren.com/mixes/2024-10-28-near-gaze.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -595,8 +595,8 @@
         "dogs",
         "logs"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/2024-09-11-dog-log-48.png",
-      "audio": "https://www.dropbox.com/scl/fi/84c4ch5diow7oxdd97tkf/2024-09-11-dog-log-48.mp3?rlkey=glj55urv3x5gqkcpjhs6cja7q&raw=1",
+      "image": "https://media.themichaelwarren.com/images/mixes/2024-09-11-dog-log-48.png",
+      "audio": "https://media.themichaelwarren.com/mixes/2024-09-11-dog-log-48.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -696,8 +696,8 @@
         "birthday",
         "cooking"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/2024-09-01-switchin-in-the-kitchen.jpg",
-      "audio": "https://www.dropbox.com/scl/fi/rpabz1fk6mlmypcew07rq/2024-09-01-switchin-in-the-kitchen.mp3?rlkey=iygysu1369fmaf6yifc9ukt4q&st=mnzaupuf&raw=1",
+      "image": "https://media.themichaelwarren.com/images/mixes/2024-09-01-switchin-in-the-kitchen.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/2024-09-01-switchin-in-the-kitchen.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -840,8 +840,8 @@
         "work",
         "dreams"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/2024-08-30-workin-on-a-dream.jpg",
-      "audio": "https://www.dropbox.com/scl/fi/ai8gvt64iioajsrtcqhec/2024-08-30-workin-on-a-dream.mp3?rlkey=durc1v62e8oxi5qrf2hwgax9t&raw=1",
+      "image": "https://media.themichaelwarren.com/images/mixes/2024-08-30-workin-on-a-dream.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/2024-08-30-workin-on-a-dream.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -941,8 +941,8 @@
         "birthday",
         "pickle music"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/ROMP-42.jpeg",
-      "audio": "https://themichaelwarren.com/assets/mixes/2024-07-19-so-i-says-to-the-guy.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/ROMP-42.jpeg",
+      "audio": "https://media.themichaelwarren.com/mixes/2024-07-19-so-i-says-to-the-guy.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1037,8 +1037,8 @@
         "bossa nova",
         "dancing"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/it's%20beginning%20to%20look%20a%20lot%20like%20christmas.jpg",
-      "audio": "https://themichaelwarren.com/assets/mixes/It's%20Beginning%20To%20Look%20A%20Lot%20Like%20Christmas.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/it's%20beginning%20to%20look%20a%20lot%20like%20christmas.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/It's%20Beginning%20To%20Look%20A%20Lot%20Like%20Christmas.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1126,8 +1126,8 @@
         "birthday",
         "pickle music"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/ROMP-41.png",
-      "audio": "https://themichaelwarren.com/assets/mixes/ROMP%2041.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/ROMP-41.png",
+      "audio": "https://media.themichaelwarren.com/mixes/ROMP%2041.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1233,8 +1233,8 @@
         "birthday",
         "true blue"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/TRUE%20BLUE.JPEG",
-      "audio": "https://themichaelwarren.com/assets/mixes/TRUE-BLUE.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/TRUE%20BLUE.JPEG",
+      "audio": "https://media.themichaelwarren.com/mixes/TRUE-BLUE.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1329,8 +1329,8 @@
         "rocks",
         "succulents"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/DAVEY.JPG",
-      "audio": "https://themichaelwarren.com/assets/mixes/DAVEY.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/DAVEY.JPG",
+      "audio": "https://media.themichaelwarren.com/mixes/DAVEY.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1413,8 +1413,8 @@
         "rain",
         "time"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/Echoing%20Green.jpg",
-      "audio": "https://themichaelwarren.com/assets/mixes/ECHOING%20GREEN.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/Echoing%20Green.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/ECHOING%20GREEN.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1497,8 +1497,8 @@
         "surf",
         "sun"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/SUMMER%20SURF.png",
-      "audio": "https://www.dropbox.com/scl/fi/svlkoryhor2c7vvxvcn4r/SUMMER-SURF.mp3?rlkey=m9doczdjw6ljjjiraowzv762k&raw=1",
+      "image": "https://media.themichaelwarren.com/images/mixes/SUMMER%20SURF.png",
+      "audio": "https://media.themichaelwarren.com/mixes/2018-07-18-summer-surf.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1599,8 +1599,8 @@
         "beach",
         "awesomer"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/COME%20ON%20SUMMER.jpg",
-      "audio": "https://themichaelwarren.com/assets/mixes/Come%20On%20Summer.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/COME%20ON%20SUMMER.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/Come%20On%20Summer.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1683,8 +1683,8 @@
         "sentimental",
         "light"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/Summer%20Sentimental.jpg",
-      "audio": "https://themichaelwarren.com/assets/mixes/Summer%20Sentimental.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/Summer%20Sentimental.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/Summer%20Sentimental.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1791,8 +1791,8 @@
         "time",
         "birds"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/ONCE%20UPON%20A%20TIME.JPG",
-      "audio": "https://themichaelwarren.com/assets/mixes/ONCE%20UPON%20A%20TIME.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/ONCE%20UPON%20A%20TIME.JPG",
+      "audio": "https://media.themichaelwarren.com/mixes/ONCE%20UPON%20A%20TIME.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1875,8 +1875,8 @@
         "bluebirds",
         "grass"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/Slide%20Into%20Summer.jpg",
-      "audio": "https://themichaelwarren.com/assets/mixes/Slide%20Into%20Summer.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/Slide%20Into%20Summer.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/Slide%20Into%20Summer.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -1958,8 +1958,8 @@
         "sky",
         "sea"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/sideways%20sky.jpg",
-      "audio": "https://themichaelwarren.com/assets/mixes/SIDEWAYS%20SKY.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/sideways%20sky.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/SIDEWAYS%20SKY.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2048,8 +2048,8 @@
         "heat",
         "dreams"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/SUMMER%20SAUNA.png",
-      "audio": "https://themichaelwarren.com/assets/mixes/SUMMER%20SAUNA.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/SUMMER%20SAUNA.png",
+      "audio": "https://media.themichaelwarren.com/mixes/SUMMER%20SAUNA.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2148,8 +2148,8 @@
       "tags": [
         "magic"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/magic-hour.png",
-      "audio": "https://www.dropbox.com/scl/fi/v5z1r4nmjoxa6r6srzipo/magic-hour.mp3?rlkey=740p0ui9t7g4w3sh3eaxvi9qu&raw=1",
+      "image": "https://media.themichaelwarren.com/images/mixes/magic-hour.png",
+      "audio": "https://media.themichaelwarren.com/mixes/2016-04-01-magic-hour.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2244,8 +2244,8 @@
         "gold",
         "oldies"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/HEART-OF-GOLD.jpeg",
-      "audio": "https://themichaelwarren.com/assets/mixes/HEART%20OF%20GOLD.m4a",
+      "image": "https://media.themichaelwarren.com/images/mixes/HEART-OF-GOLD.jpeg",
+      "audio": "https://media.themichaelwarren.com/mixes/HEART%20OF%20GOLD.m4a",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2334,8 +2334,8 @@
         "france",
         "oldies"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/Long%20Time%20-%20Faz%20Tempo%20(2023).png",
-      "audio": "https://themichaelwarren.com/assets/mixes/Long%20Time%20%7C%20Faz%20Tempo.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/Long%20Time%20-%20Faz%20Tempo%20(2023).png",
+      "audio": "https://media.themichaelwarren.com/mixes/Long%20Time%20%7C%20Faz%20Tempo.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2430,8 +2430,8 @@
         "pure",
         "quiet"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/PRIMAVERA%20ULTIMATA.jpg",
-      "audio": "https://themichaelwarren.com/assets/mixes/primavera%20ultimata.m4a",
+      "image": "https://media.themichaelwarren.com/images/mixes/PRIMAVERA%20ULTIMATA.jpg",
+      "audio": "https://media.themichaelwarren.com/mixes/primavera%20ultimata.m4a",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2544,8 +2544,8 @@
         "hip hop",
         "pop"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/Thinking-Of-You-Dear.jpeg",
-      "audio": "https://themichaelwarren.com/assets/mixes/THINKING%20OF%20YOU%20DEAR.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/Thinking-Of-You-Dear.jpeg",
+      "audio": "https://media.themichaelwarren.com/mixes/THINKING%20OF%20YOU%20DEAR.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2628,7 +2628,7 @@
         "walking",
         "home"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/HOMEWALK.jpeg",
+      "image": "https://media.themichaelwarren.com/images/mixes/HOMEWALK.jpeg",
       "audio": "",
       "notes": "",
       "notes_ja": "",
@@ -2718,8 +2718,8 @@
         "girl groups",
         "doo wop"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/must-be-alright.png",
-      "audio": "https://themichaelwarren.com/assets/mixes/must-be-alright.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/must-be-alright.png",
+      "audio": "https://media.themichaelwarren.com/mixes/must-be-alright.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2801,8 +2801,8 @@
         "journey",
         "home"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/Journey-Home.jpeg",
-      "audio": "https://www.dropbox.com/scl/fi/bhlwiztm5egyxp90tibaw/journey-home.mp3?rlkey=izhf4109823ij2epo1nehvib4&raw=1",
+      "image": "https://media.themichaelwarren.com/images/mixes/Journey-Home.jpeg",
+      "audio": "https://media.themichaelwarren.com/mixes/2012-06-01-journey-home.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2878,8 +2878,8 @@
         "ordinary",
         "quiet"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/IN%20SEARCH%20OF%20ORDINARY%20THINGS.jpeg",
-      "audio": "https://themichaelwarren.com/assets/mixes/in%20search%20of%20ordinary%20things.m4a",
+      "image": "https://media.themichaelwarren.com/images/mixes/IN%20SEARCH%20OF%20ORDINARY%20THINGS.jpeg",
+      "audio": "https://media.themichaelwarren.com/mixes/in%20search%20of%20ordinary%20things.m4a",
       "notes": "",
       "notes_ja": "",
       "tracks": [
@@ -2962,8 +2962,8 @@
         "family",
         "groove"
       ],
-      "image": "https://themichaelwarren.com/assets/images/mixes/Everyone%20and%20Friends%20and%20Family.png",
-      "audio": "https://themichaelwarren.com/assets/mixes/Everyone%20and%20Friends%20and%20Family.mp3",
+      "image": "https://media.themichaelwarren.com/images/mixes/Everyone%20and%20Friends%20and%20Family.png",
+      "audio": "https://media.themichaelwarren.com/mixes/Everyone%20and%20Friends%20and%20Family.mp3",
       "notes": "",
       "notes_ja": "",
       "tracks": [

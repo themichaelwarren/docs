@@ -13,8 +13,12 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
-const REF = process.argv[2] || 'gh-pages';
-const OLD_SITE = 'https://themichaelwarren.com';
+const REF = process.argv[2] || 'jekyll-final';
+// Media lives in the R2 bucket `themichaelwarren-media`, served at MEDIA.
+// Keys mirror the old site's /assets/ paths without the prefix
+// (/assets/mixes/DAVEY.mp3 → mixes/DAVEY.mp3). Audio that was only on
+// Dropbox was copied in as <kind>/<date>-<slug>.mp3.
+const MEDIA = process.env.MEDIA_BASE || 'https://media.themichaelwarren.com';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
 const show = (path) => git('show', `${REF}:${path}`);
@@ -37,10 +41,11 @@ function frontmatter(src) {
 }
 
 /** Old site-relative media → absolute URL on the old site (until moved to R2). */
-function media(p) {
+function media(p, dropboxKey) {
   if (!p || p.endsWith('/#') || p === '#') return '';
+  if (/dropbox\.com/.test(p) && dropboxKey) return `${MEDIA}/${dropboxKey}`;
   if (/^https?:\/\//.test(p)) return p;
-  return OLD_SITE + p.split('/').map(encodeURIComponent).join('/');
+  return MEDIA + '/' + p.replace(/^\/assets\//, '').split('/').map(encodeURIComponent).join('/');
 }
 
 /** Kramdown/Liquid leftovers → plain markdown, old URLs → new routes. */
@@ -87,7 +92,7 @@ const mixes = ls('mixes').map((file) => {
     description_ja: '',
     tags: uniq(tagsOf(data.tags)),
     image: media(data.image),
-    audio: media(data.audio),
+    audio: media(data.audio, `mixes/${String(data.date).slice(0, 10)}-${slugOf(file)}.mp3`),
     notes: cleanMd(notes),
     notes_ja: '',
     tracks,
@@ -118,7 +123,7 @@ const songs = ls('songs').map((file) => {
     description_ja: '',
     tags: uniq(tagsOf(data.tags)),
     image: media(data.image),
-    audio: media(data.audio),
+    audio: media(data.audio, `songs/${String(data.date).slice(0, 10)}-${slugOf(file)}.mp3`),
     notes: cleanMd(notes),
     notes_ja: '',
     lyrics,
