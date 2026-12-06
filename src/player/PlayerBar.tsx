@@ -357,8 +357,8 @@ export function FullPlayer() {
                       <button className="linkish" onClick={() => p.seek(toSeconds(tr.time))}>
                         <span className="acc">{String(tr.n).padStart(2, '0')}</span>
                         <span className="ft-main">
-                          <span className="ft-title">{tr.title}</span>
                           <span className="ft-artist">{tr.artist}</span>
+                          <span className="ft-title">{tr.title}</span>
                         </span>
                         <span className="acc">{tr.time}</span>
                       </button>

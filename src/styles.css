@@ -2123,3 +2123,12 @@ button.twisty:hover {
     justify-content: flex-end;
   }
 }
+/* full player: Tracklist / Up next split evenly */
+.full-side .seg {
+  display: flex;
+  width: 100%;
+}
+.full-side .seg button {
+  flex: 1 1 50%;
+  text-align: center;
+}
