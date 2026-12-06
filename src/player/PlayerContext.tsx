@@ -34,7 +34,8 @@ interface PlayerState {
   buffering: boolean;
 }
 
-export type PlayerDock = 'bar' | 'side';
+/** Desktop: the right-hand panel, or just the bottom bar. Phones always use the bar. */
+export type PlayerDock = 'bar' | 'panel';
 
 interface PlayerApi extends PlayerState {
   dock: PlayerDock;
@@ -85,7 +86,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   });
 
   const current = state.queue[state.index] ?? null;
-  const [dock, setDockState] = useState<PlayerDock>(() => (localStorage.getItem('tmw.dock') === 'side' ? 'side' : 'bar'));
+  const [dock, setDockState] = useState<PlayerDock>(() => (localStorage.getItem('tmw.dock') === 'bar' ? 'bar' : 'panel'));
   const setDock = useCallback((d: PlayerDock) => {
     localStorage.setItem('tmw.dock', d);
     setDockState(d);

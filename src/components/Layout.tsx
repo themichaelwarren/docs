@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { stamp } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
-import PlayerBar, { FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
+import PlayerBar, { DockPlayer, FullPlayer, ShuffleMenu, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import Sidebar from './Sidebar';
@@ -13,10 +13,13 @@ type Theme = 'light' | 'dark' | 'system';
 
 function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('tmw.theme') as Theme) || 'system');
+  const [shown, setShown] = useState<'light' | 'dark'>('light'); // what's on screen now (Auto resolved)
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
-      document.documentElement.dataset.theme = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
+      const now = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
+      document.documentElement.dataset.theme = now;
+      setShown(now);
     };
     apply();
     if (theme === 'system') localStorage.removeItem('tmw.theme');
@@ -24,7 +27,7 @@ function useTheme() {
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
   }, [theme]);
-  return [theme, setTheme] as const;
+  return [theme, setTheme, shown] as const;
 }
 
 export default function Layout() {
@@ -36,7 +39,7 @@ export default function Layout() {
   const a = useArchive();
   const live = useArchiveLive();
   const player = usePlayer();
-  const [theme, setTheme] = useTheme();
+  const [theme, setTheme, shownTheme] = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const closeNav = useCallback(() => setNavOpen(false), []);
@@ -79,8 +82,12 @@ export default function Layout() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const nextTheme: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' };
-  const themeLabel = { system: t.system, light: t.light, dark: t.dark }[theme];
+  // The toggle names what it switches *to*: in light mode it offers Dark.
+  // (Auto, following the system, is still in search: type "auto".)
+  const flipTo = shownTheme === 'dark' ? 'light' : 'dark';
+  const flipLabel = flipTo === 'dark' ? t.dark : t.light;
+  const flipIcon = flipTo === 'dark' ? '☾' : '☀';
+  const flipTheme = () => setTheme(flipTo);
 
   // Search doubles as a command palette: theme, language, shuffle
   const searchActions = useMemo<SearchAction[]>(
@@ -102,7 +109,7 @@ export default function Layout() {
   return (
     <div
       className={`shell${player.current ? ' has-player' : ''}${navOpen ? ' nav-open' : ''}${sideHidden ? ' side-hidden' : ''}${peek ? ' side-peek' : ''}${
-        player.dock === 'side' && !sideHidden ? ' dock-side' : ''
+        player.dock === 'panel' && player.current ? ' dock-panel' : ''
       }`}
     >
       {sideHidden && <div className="side-edge" onMouseEnter={() => setPeek(true)} aria-hidden="true" />}
@@ -175,9 +182,9 @@ export default function Layout() {
               <span className="mt-label">{sw.other === 'ja' ? '日本語' : 'English'}</span>
               <span className="mt-hint">{t.langHint}</span>
             </button>
-            <button className="menu-tile" onClick={() => setTheme(nextTheme[theme])}>
-              <span className="mt-icon">{theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐'}</span>
-              <span className="mt-label">{themeLabel}</span>
+            <button className="menu-tile" onClick={flipTheme}>
+              <span className="mt-icon">{flipIcon}</span>
+              <span className="mt-label">{flipLabel}</span>
               <span className="mt-hint">{t.theme}</span>
             </button>
           </div>
@@ -191,7 +198,6 @@ export default function Layout() {
             </div>
           </div>
         </div>
-        {player.dock === 'side' && !sideHidden && <SidePlayer />}
       </aside>
 
       <div className="main">
@@ -213,8 +219,8 @@ export default function Layout() {
             <button className="linkish" onClick={sw.go} lang={sw.other}>
               {sw.other === 'ja' ? '日本語' : 'English'}
             </button>
-            <button className="linkish" onClick={() => setTheme(nextTheme[theme])} title={t.theme}>
-              {theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐'} <span className="hide-mobile">{themeLabel}</span>
+            <button className="linkish" onClick={flipTheme} title={t.theme}>
+              {flipIcon} <span className="hide-mobile">{flipLabel}</span>
             </button>
           </div>
         </header>
@@ -231,6 +237,7 @@ export default function Layout() {
         </footer>
       </div>
 
+      <DockPlayer />
       <PlayerBar />
       <FullPlayer />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} actions={searchActions} onAction={runAction} />

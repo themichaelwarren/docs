@@ -11,6 +11,15 @@ import { toItem, trackItems } from './toItem';
 
 export type ShuffleMode = 'songs' | 'mixes' | 'tracks';
 
+/** Wide enough for the right-hand player panel next to the page. */
+export const PANEL_MQ = '(min-width: 60rem)';
+
+/** Bring the big player into view: the side panel on desktop, the full-screen sheet on phones. */
+export function showPlayer(p: ReturnType<typeof usePlayer>) {
+  if (matchMedia(PANEL_MQ).matches) p.setDock('panel');
+  else p.setFullOpen(true);
+}
+
 /** The three shuffles: your songs, whole mixes, or single tracks cut from the mixes. */
 export function useShuffle() {
   const a = useArchive();
@@ -26,7 +35,7 @@ export function useShuffle() {
       [all[i], all[j]] = [all[j], all[i]];
     }
     p.playList(all);
-    p.setFullOpen(true);
+    showPlayer(p);
   };
 }
 
@@ -154,7 +163,7 @@ export default function PlayerBar() {
       </div>
       <div className="player-row">
         {c.image && (
-          <button className="player-art-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
+          <button className="player-art-btn" onClick={() => showPlayer(p)} title={t.nowPlaying}>
             <Art className="player-art" src={c.image} alt="" />
           </button>
         )}
@@ -174,69 +183,13 @@ export default function PlayerBar() {
           <button className="tool-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={t.upNext}>
             ☰ {p.queue.length}
           </button>
-          <button className="tool-btn hide-mobile" onClick={() => p.setDock('side')} title={t.dockSide}>
-            ⇤
+          <button className="tool-btn show-panel-btn" onClick={() => p.setDock('panel')} title={t.dockPanel} aria-label={t.dockPanel}>
+            ⇥
           </button>
           <button className="tool-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
             ⇱
           </button>
         </div>
-      </div>
-    </div>
-  );
-}
-
-/** Compact card at the bottom of the sidebar. */
-export function SidePlayer() {
-  const p = usePlayer();
-  const t = useT();
-  const href = useHref();
-  if (!p.current) return null;
-  const c = p.current;
-  const pct = p.duration ? (p.time / p.duration) * 100 : 0;
-  return (
-    <div className="side-player" role="region" aria-label={t.nowPlaying}>
-      <div className="side-player-top">
-        {c.image && (
-          <button className="player-art-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
-            <Art src={c.image} alt="" />
-          </button>
-        )}
-        <div className="player-meta">
-          <Link to={href(c.path)} className="player-title">
-            <Marquee>{c.title}</Marquee>
-          </Link>
-          <div className="player-sub">
-            <Marquee>
-              <NowLine />
-            </Marquee>
-          </div>
-        </div>
-      </div>
-      <input
-        className="side-player-seek"
-        type="range"
-        min={0}
-        max={p.duration || 0}
-        step={1}
-        value={p.time}
-        onChange={(e) => p.seek(Number(e.target.value))}
-        aria-label="seek"
-        style={{ backgroundSize: `${pct}% 100%` }}
-      />
-      <div className="side-player-row">
-        <span className="time">
-          {fmtTime(p.time)} / {fmtTime(p.duration)}
-        </span>
-        <Controls size="sm" />
-        <span className="side-player-tools">
-          <button className="tool-btn" onClick={() => p.setDock('bar')} title={t.dockBar}>
-            ⇩
-          </button>
-          <button className="tool-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
-            ⇱
-          </button>
-        </span>
       </div>
     </div>
   );
@@ -298,8 +251,23 @@ export function ShuffleMenu({ label, className = 'tool-btn', onPicked }: { label
   );
 }
 
-/** Full-screen "radio" view: big art, the mix's tracklist following along, the queue. */
+/** Phones (and ⇱ on desktop): the player as a full-screen sheet. */
 export function FullPlayer() {
+  const p = usePlayer();
+  return p.fullOpen ? <PlayerPanel variant="sheet" /> : null;
+}
+
+/** Desktop: the player as a right-hand column that stays open while you browse. */
+export function DockPlayer() {
+  const p = usePlayer();
+  return p.dock === 'panel' && p.current ? <PlayerPanel variant="dock" /> : null;
+}
+
+/**
+ * The big player: art, controls, then the mix's tracklist following along or
+ * the queue. One layout, shown as a full-screen sheet or a docked column.
+ */
+function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const p = usePlayer();
   const t = useT();
   const href = useHref();
@@ -308,9 +276,11 @@ export function FullPlayer() {
   const a = useArchive();
   const lang = useLang();
   const [pane, setPane] = useState<'tracks' | 'queue'>('tracks');
+  const root = useRef<HTMLDivElement>(null);
+  const sheet = variant === 'sheet';
 
   useEffect(() => {
-    if (!p.fullOpen) return;
+    if (!sheet) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT' && (e.target as HTMLInputElement).type !== 'range') return;
       if (e.key === 'Escape') p.setFullOpen(false);
@@ -326,23 +296,22 @@ export function FullPlayer() {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [p.fullOpen, p]);
+  }, [sheet, p]);
 
   // Keep the playing track in view. Scroll only the list: scrollIntoView would
-  // also scroll the (overflow: hidden) overlay and push the header off screen.
+  // also scroll the page (or the overlay) around it.
   useEffect(() => {
-    if (!p.fullOpen || !p.currentTrack) return;
-    const li = document.getElementById(`full-t${p.currentTrack.n}`);
-    // Desktop scrolls the list; phones scroll the whole body
+    if (!p.currentTrack) return;
+    const li = root.current?.querySelector<HTMLElement>(`[data-n="${p.currentTrack.n}"]`);
+    // The list scrolls on its own, except on phones where the whole sheet does
     let list = li?.closest('.full-list') as HTMLElement | null;
     if (list && list.scrollHeight <= list.clientHeight) list = li?.closest('.full-body') as HTMLElement | null;
     if (!li || !list) return;
     const top = li.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
     if (top < list.scrollTop || top + li.offsetHeight > list.scrollTop + list.clientHeight)
       list.scrollTo({ top: Math.max(0, top - list.clientHeight / 3), behavior: 'smooth' });
-  }, [p.fullOpen, p.currentTrack]);
+  }, [p.currentTrack, pane]);
 
-  if (!p.fullOpen) return null;
   const c = p.current;
   const tracks = c?.tracks ?? [];
   // Playing one track cut from a mix: offer to keep going with the whole mix
@@ -350,14 +319,30 @@ export function FullPlayer() {
   const showTracks = pane === 'tracks' && tracks.length > 0;
 
   return (
-    <div className="full-player" role="dialog" aria-label={t.fullPlayer}>
+    <div
+      ref={root}
+      className={`full-player is-${variant}`}
+      role={sheet ? 'dialog' : 'region'}
+      aria-label={sheet ? t.fullPlayer : t.nowPlaying}
+    >
       {c?.image && <div className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
       <header className="full-head">
-        <span className="dim small">{t.siteTitle}</span>
+        <span className="dim small">{sheet ? t.siteTitle : t.nowPlaying}</span>
         <span className="full-head-actions">
-          <button className="tool-btn" onClick={() => p.setFullOpen(false)} aria-label={t.close}>
-            ✕
-          </button>
+          {sheet ? (
+            <button className="tool-btn" onClick={() => p.setFullOpen(false)} aria-label={t.close}>
+              ✕
+            </button>
+          ) : (
+            <>
+              <button className="tool-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer} aria-label={t.fullPlayer}>
+                ⇱
+              </button>
+              <button className="tool-btn" onClick={() => p.setDock('bar')} title={t.dockBar} aria-label={t.dockBar}>
+                ⇤
+              </button>
+            </>
+          )}
         </span>
       </header>
 
@@ -376,7 +361,7 @@ export function FullPlayer() {
       ) : (
         <div className="full-body">
           <div className="full-now">
-            {c.image ? <Art className="full-art" src={c.image} size={1200} alt="" /> : <div className="full-art noart" />}
+            {c.image ? <Art className="full-art" src={c.image} size={sheet ? 1200 : 480} alt="" /> : <div className="full-art noart" />}
             <div className="full-meta">
               <Link to={href(c.path)} className="full-title" onClick={() => p.setFullOpen(false)}>
                 <Marquee>{c.title}</Marquee>
@@ -393,7 +378,7 @@ export function FullPlayer() {
               )}
             </div>
             <Seek />
-            <Controls size="lg" />
+            <Controls size={sheet ? 'lg' : 'md'} />
           </div>
 
           <div className="full-side">
@@ -413,7 +398,7 @@ export function FullPlayer() {
               {showTracks ? (
                 <ol className="full-tracks">
                   {tracks.map((tr) => (
-                    <li key={tr.n} id={`full-t${tr.n}`} className={p.currentTrack?.n === tr.n ? 'is-current' : ''}>
+                    <li key={tr.n} data-n={tr.n} className={p.currentTrack?.n === tr.n ? 'is-current' : ''}>
                       <button className="linkish" onClick={() => p.seek(toSeconds(tr.time))}>
                         <span className="acc">{String(tr.n).padStart(2, '0')}</span>
                         <span className="ft-main">

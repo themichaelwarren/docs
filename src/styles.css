@@ -1191,17 +1191,9 @@ a.play-btn {
     transform: none;
     box-shadow: 8px 0 30px rgba(0, 0, 0, 0.12);
   }
-  /* player docked in the sidebar: no bottom bar on desktop */
-  .dock-side .player {
-    display: none;
-  }
-  .shell.dock-side {
-    --player-h: 0px;
-  }
 }
 @media (max-width: 52rem) {
   .side-toggle,
-  .side-player,
   .hide-mobile {
     display: none !important;
   }
@@ -1219,10 +1211,6 @@ a.play-btn {
   line-height: 0;
 }
 .player-tools,
-.side-player-tools {
-  display: flex;
-  gap: 0.3rem;
-}
 .tool-btn {
   background: none;
   border: 1px solid var(--border);
@@ -1278,44 +1266,20 @@ a.play-btn {
 }
 
 /* sidebar mini player */
-.side-player {
-  flex-shrink: 0;
-  margin: 0.6rem;
-  padding: 0.6rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 0.8rem;
-}
 .side-player-top {
   display: flex;
   gap: 0.6rem;
   align-items: center;
   min-width: 0;
 }
-.side-player-top img {
-  width: 2.75rem;
-  height: 2.75rem;
-  object-fit: cover;
-  border: 1px solid var(--border);
-}
 .side-player .player-meta {
   min-width: 0;
   flex: 1;
-}
-.side-player .player-title {
-  font-size: 0.82rem;
 }
 .side-player-seek {
   width: 100%;
   margin: 0.5rem 0 0.2rem;
   accent-color: var(--link);
-}
-.side-player-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.3rem;
 }
 .side-player .time {
   font-size: 0.65rem;
@@ -2350,4 +2314,80 @@ svg.ico {
 }
 .tag-letter .tag-cloud li {
   font-size: 0.95rem !important;
+}
+
+/* ---------- player panel: docked on the right (desktop) ---------- */
+.full-player.is-dock {
+  --dock-w: 22rem;
+  position: sticky;
+  top: 0;
+  inset: auto;
+  z-index: 6;
+  width: var(--dock-w);
+  flex-shrink: 0;
+  height: 100vh;
+  border-left: 1px solid var(--border);
+  background: var(--side);
+}
+.is-dock .full-head {
+  padding: 0 0.75rem 0 1.25rem;
+  height: 3.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.is-dock .full-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 1rem;
+}
+.is-dock .full-now {
+  gap: 0.75rem;
+  flex: none;
+}
+.is-dock .full-art {
+  width: min(100%, 32vh);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+}
+.is-dock .full-meta {
+  max-width: 100%;
+  width: 100%;
+}
+.is-dock .full-title {
+  font-size: 1.1rem;
+}
+.is-dock .full-sub {
+  font-size: 0.78rem;
+}
+.is-dock .player-seek {
+  width: 100%;
+}
+.is-dock .full-side {
+  flex: 1;
+  min-height: 8rem;
+}
+.is-dock .full-tabs .seg {
+  flex: 1;
+}
+.is-dock .full-tabs .seg button {
+  flex: 1;
+}
+@media (min-width: 60rem) {
+  /* The panel has the controls: no bottom bar, and the page doesn't need room for one */
+  .dock-panel .player {
+    display: none;
+  }
+  .shell.dock-panel {
+    --player-h: 0px;
+  }
+}
+@media (max-width: 59.99rem) {
+  .full-player.is-dock,
+  .show-panel-btn {
+    display: none !important;
+  }
+}
+.is-dock .full-tabs .seg button {
+  white-space: nowrap;
+  padding-inline: 0.4rem;
 }
