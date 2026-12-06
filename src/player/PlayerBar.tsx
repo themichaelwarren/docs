@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { PauseIcon, PlayIcon } from '../components/icons';
+import Art from '../components/Art';
+import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
-import { fmtTime, toSeconds } from '../content/util';
+import { fmtTime, thumb, toSeconds } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from './PlayerContext';
 import { toItem } from './toItem';
@@ -30,13 +31,13 @@ function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   return (
     <div className={`player-controls is-${size}`}>
       <button onClick={p.prev} aria-label="previous" disabled={p.index === 0 && p.time < 5}>
-        {'\u23EE\uFE0E'}
+        <PrevIcon />
       </button>
       <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play}>
         {p.buffering && p.playing ? '…' : p.playing ? <PauseIcon /> : <PlayIcon />}
       </button>
       <button onClick={p.next} aria-label="next" disabled={p.index + 1 >= p.queue.length}>
-        {'\u23ED\uFE0E'}
+        <NextIcon />
       </button>
     </div>
   );
@@ -125,7 +126,7 @@ export default function PlayerBar() {
       <div className="player-row">
         {c.image && (
           <button className="player-art-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
-            <img className="player-art" src={c.image} alt="" />
+            <Art className="player-art" src={c.image} alt="" />
           </button>
         )}
         <div className="player-meta">
@@ -169,7 +170,7 @@ export function SidePlayer() {
       <div className="side-player-top">
         {c.image && (
           <button className="player-art-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
-            <img src={c.image} alt="" />
+            <Art src={c.image} alt="" />
           </button>
         )}
         <div className="player-meta">
@@ -260,7 +261,7 @@ export function FullPlayer() {
 
   return (
     <div className="full-player" role="dialog" aria-label={t.fullPlayer}>
-      {c?.image && <div className="full-bg" style={{ backgroundImage: `url("${c.image}")` }} />}
+      {c?.image && <div className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
       <header className="full-head">
         <span className="dim small">{t.siteTitle}</span>
         <span className="full-head-actions">
@@ -283,7 +284,7 @@ export function FullPlayer() {
       ) : (
         <div className="full-body">
           <div className="full-now">
-            {c.image ? <img className="full-art" src={c.image} alt="" /> : <div className="full-art noart" />}
+            {c.image ? <Art className="full-art" src={c.image} size={1200} alt="" /> : <div className="full-art noart" />}
             <div className="full-meta">
               <Link to={href(c.path)} className="full-title" onClick={() => p.setFullOpen(false)}>
                 <Marquee>{c.title}</Marquee>

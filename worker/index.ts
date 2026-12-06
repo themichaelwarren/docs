@@ -155,7 +155,7 @@ export async function save(env: Env, body: SaveBody) {
 
 function mediaKey(url: URL): string {
   const key = url.searchParams.get('key') ?? '';
-  if (!/^(songs|mixes|images|news|bands)\/[^\0]+$/.test(key) || key.includes('..')) throw new HttpError(400, 'Bad key');
+  if (!/^(songs|mixes|images|news|bands|thumbs)\/[^\0]+$/.test(key) || key.includes('..')) throw new HttpError(400, 'Bad key');
   return key;
 }
 

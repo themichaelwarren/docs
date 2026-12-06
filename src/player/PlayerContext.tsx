@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Track } from '../content/types';
-import { toSeconds } from '../content/util';
+import { thumb, toSeconds } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
 
 /**
@@ -227,7 +227,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       title: currentTrack ? `${currentTrack.artist} — ${currentTrack.title}` : current.title,
       artist: currentTrack ? current.title : current.subtitle,
       album: '(the) Michael Warren Archives',
-      artwork: current.image ? [{ src: current.image, sizes: '512x512' }] : [],
+      artwork: current.image ? [{ src: thumb(current.image, 480), sizes: '480x480' }, { src: thumb(current.image, 1200), sizes: '1200x1200' }] : [],
     });
     navigator.mediaSession.setActionHandler('play', toggle);
     navigator.mediaSession.setActionHandler('pause', toggle);

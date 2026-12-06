@@ -3,7 +3,7 @@ import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import type { Archive, Track } from '../content/types';
 import { allTags, day, stamp } from '../content/util';
 import MarkTool from './MarkTool';
-import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload } from './api';
+import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload, uploadThumbs } from './api';
 
 type Tab = 'news' | 'songs' | 'mixes' | 'bands' | 'reads';
 type Row = Record<string, string>;
@@ -316,6 +316,11 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
     setMsg(null);
     try {
       const url = await upload(key, file, (p) => setBusy(`Uploading ${file.name}… ${Math.round(p * 100)}%`));
+      if (field === 'image') {
+        setBusy('Making thumbnails…');
+        // The site falls back to the original if this fails, so don't block on it
+        await uploadThumbs(key, file).catch((e) => console.warn('thumbnails', e));
+      }
       set(field, url);
       setMsg({ ok: true, text: `${file.name} uploaded. Save to keep it.` });
     } catch (e) {

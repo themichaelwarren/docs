@@ -1923,3 +1923,134 @@ a.play-btn {
     padding-bottom: calc(var(--player-h) + env(safe-area-inset-bottom));
   }
 }
+
+/* ---------- comfortable controls ---------- */
+.twisty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 6px;
+  font-size: inherit;
+}
+.twisty svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  transition: transform 0.15s ease;
+}
+.branch.is-open > .branch-row > .twisty svg {
+  transform: rotate(90deg);
+}
+button.twisty:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.tool-btn {
+  min-height: 2rem;
+  min-width: 2rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+}
+.player-controls button {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.player-controls svg {
+  width: 1rem;
+  height: 1rem;
+}
+.seg button {
+  padding: 0.35rem 0.8rem;
+}
+
+/* Touch screens: every control at least ~44px */
+@media (pointer: coarse), (max-width: 52rem) {
+  .tree {
+    font-size: 1rem;
+    padding: 0.5rem 0.5rem 1.5rem;
+  }
+  .tree a {
+    padding: 0.65rem 0.5rem;
+  }
+  .tree .leaf a {
+    font-size: 0.92rem;
+  }
+  .tree .count {
+    font-size: 0.8rem;
+  }
+  .twisty {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .twisty svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .tree ul ul {
+    margin-left: 1.35rem;
+    padding-left: 0.4rem;
+  }
+  .tool-btn {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    font-size: 0.9rem;
+  }
+  .seg button {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+  }
+  .play-btn {
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+  }
+  .catalogue .play-btn,
+  .index-list .play-btn,
+  .ledger-play .play-btn {
+    min-width: 2.75rem;
+    min-height: 2.5rem;
+    padding: 0;
+  }
+  .play-group .linkish {
+    padding: 0.6rem 0.4rem;
+  }
+  .player-controls button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .shelf-play .play-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 0;
+  }
+  .queue-list li > button {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+  .full-tracks button {
+    padding: 0.7rem 0.6rem;
+  }
+  .player-controls.is-lg button:not(.player-play) {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .player-controls.is-lg button:not(.player-play) svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+}
+@media (max-width: 52rem) {
+  .shell.has-player {
+    --player-h: 4rem;
+  }
+  .player-row {
+    height: calc(4rem - 2px);
+  }
+}
+.player-controls.is-sm svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.player-controls button:disabled {
+  opacity: 0.35;
+}

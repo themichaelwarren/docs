@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import Art from '../components/Art';
 import { useArchive } from '../content/ArchiveContext';
 import type { Mix, Song } from '../content/types';
 import { day, groupByYear, pathOf } from '../content/util';
@@ -62,7 +63,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
               return (
                 <li key={e.slug} className={player.isCurrent(e.accession) ? 'is-current' : ''}>
                   <Link to={href(pathOf(e))} className="ledger-art">
-                    {e.image ? <img src={e.image} alt="" loading="lazy" /> : <span className="noart" />}
+                    {e.image ? <Art src={e.image} alt="" loading="lazy" /> : <span className="noart" />}
                   </Link>
                   <div className="ledger-main">
                     <div className="ledger-top">

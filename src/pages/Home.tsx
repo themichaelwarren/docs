@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import Art from '../components/Art';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Mix, Song } from '../content/types';
@@ -36,7 +37,7 @@ export default function Home() {
           {recent.map((e) => (
             <li key={e.accession} className={p.isCurrent(e.accession) ? 'is-current' : ''}>
               <Link to={href(pathOf(e))} className="shelf-art">
-                {e.image ? <img src={e.image} alt="" loading="lazy" decoding="async" /> : <span className="noart" />}
+                {e.image ? <Art src={e.image} alt="" loading="lazy" /> : <span className="noart" />}
               </Link>
               {e.audio && (
                 <span className="shelf-play">

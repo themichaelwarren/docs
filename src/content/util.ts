@@ -78,3 +78,19 @@ export function allTags(a: Archive): [string, number][] {
 }
 
 export const tagPath = (t: string) => `/tags/${encodeURIComponent(t)}`;
+
+/** Thumbnail sizes kept next to every image in the media bucket. */
+export const THUMB_SIZES = [480, 1200] as const;
+const MEDIA = 'https://media.themichaelwarren.com/';
+
+/** R2 key of an image's thumbnail: thumbs/<w>/<original key, extension → .jpg>. */
+export function thumbKey(key: string, w: number) {
+  return `thumbs/${w}/${key.replace(/\.[^./]+$/, '')}.jpg`;
+}
+
+/** Thumbnail URL for a media-bucket image; other URLs pass through. */
+export function thumb(url: string, w: (typeof THUMB_SIZES)[number]) {
+  if (!url?.startsWith(MEDIA) || url.startsWith(MEDIA + 'thumbs/')) return url;
+  const key = decodeURIComponent(url.slice(MEDIA.length));
+  return MEDIA + thumbKey(key, w).split('/').map(encodeURIComponent).join('/');
+}

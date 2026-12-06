@@ -1,4 +1,5 @@
 /** Admin session (Google ID token in sessionStorage) and API helpers. */
+import { THUMB_SIZES, thumbKey } from '../content/util';
 export const GOOGLE_CLIENT_ID = '971402021916-kegdmiinb2thu5ujr1fftotg8er0h8h0.apps.googleusercontent.com';
 const KEY = 'tmw.admin.token';
 
@@ -106,4 +107,27 @@ export function parseTracklist(text: string): { n: number; artist: string; title
     out.push({ n: out.length + 1, artist: cells[0] ?? '', title: cells.slice(1).join(' ').trim(), time });
   }
   return out.filter((t) => t.artist || t.title);
+}
+
+/** Resize an image in the browser to fit `max` px and encode it as JPEG. */
+async function resizeToJpeg(file: File, max: number): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#fff'; // transparent PNGs get a white backing, as on the site
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
+  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('Could not encode thumbnail'))), 'image/jpeg', 0.82));
+}
+
+/** Make and upload the site's thumbnails for an image just uploaded under `key`. */
+export async function uploadThumbs(key: string, file: File) {
+  for (const w of THUMB_SIZES) {
+    const blob = await resizeToJpeg(file, w);
+    await api(`/upload?key=${encodeURIComponent(thumbKey(key, w))}`, { method: 'PUT', body: blob, headers: { 'content-type': 'image/jpeg' } });
+  }
 }

@@ -4,6 +4,7 @@ import { useArchive } from '../content/ArchiveContext';
 import { allTags, groupByYear, pathOf, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { titleOf } from './bits';
+import { ChevronIcon } from './icons';
 
 /**
  * The card catalogue: a collapsible tree. Shelves (Songs, Mixes…) open into
@@ -56,7 +57,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="branch-row">
         {children ? (
           <button className="twisty" onClick={() => toggle(id)} aria-expanded={!!open[id]} aria-label={label}>
-            {open[id] ? '▾' : '▸'}
+            <ChevronIcon />
           </button>
         ) : (
           <span className="twisty" />

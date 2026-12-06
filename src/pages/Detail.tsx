@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import Art from '../components/Art';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Mix, Song } from '../content/types';
@@ -40,7 +41,7 @@ function AudioHeader({ e, label, base }: { e: Song | Mix; label: string; base: s
     <>
       <Crumbs trail={[{ label, to: base }, { label: e.date.slice(0, 4), to: `${base}?year=${e.date.slice(0, 4)}` }, { label: title }]} />
       <header className="entry-head">
-        {e.image && <img className="entry-art" src={e.image} alt={`${title} artwork`} />}
+        {e.image && <Art className="entry-art" src={e.image} size={1200} alt={`${title} artwork`} />}
         <div className="entry-meta">
           <h1>{title}</h1>
           {lang === 'en' && e.title_ja && <div className="dim" lang="ja">{e.title_ja}</div>}
