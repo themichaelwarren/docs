@@ -2057,3 +2057,69 @@ button.twisty:hover {
 .menu-tile.is-wide {
   grid-column: span 2;
 }
+/* queue rows: cover, title, artist · mix */
+.queue-list li {
+  align-items: center;
+  padding: 0.25rem 0.4rem;
+}
+.queue-list li > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 0;
+}
+.q-art {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--side);
+}
+.q-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.q-title,
+.q-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.q-sub {
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+.q-remove {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1rem;
+}
+@media (pointer: coarse), (max-width: 52rem) {
+  .q-art {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .q-remove {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .queue-list li > button:first-child {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+}
+.full-head-actions .tool-btn {
+  white-space: nowrap;
+}
+@media (max-width: 52rem) {
+  .full-head > .dim {
+    display: none;
+  }
+  .full-head {
+    justify-content: flex-end;
+  }
+}

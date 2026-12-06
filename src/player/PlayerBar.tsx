@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, thumb, toSeconds } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
-import { usePlayer } from './PlayerContext';
+import { usePlayer, type PlayerItem } from './PlayerContext';
 import { toItem, trackItems } from './toItem';
 
 /** Shuffle every playable song + mix in the archive into the queue. */
@@ -82,8 +82,16 @@ function NowLine() {
   );
 }
 
+/** Second line for a queued item: artist · mix for a track, kind · date otherwise. */
+function queueSub(q: PlayerItem, t: ReturnType<typeof useT>) {
+  if (q.start != null) return q.subtitle;
+  const date = q.subtitle.split(' · ')[1] ?? '';
+  return [q.kind === 'mix' ? t.kindMix : t.kindSong, date].filter(Boolean).join(' · ');
+}
+
 function QueueList({ onPick }: { onPick?: () => void }) {
   const p = usePlayer();
+  const t = useT();
   return (
     <ol className="queue-list">
       {p.queue.map((q, i) => (
@@ -95,9 +103,13 @@ function QueueList({ onPick }: { onPick?: () => void }) {
               onPick?.();
             }}
           >
-            <span className="acc">{q.id.replace('#', ' · ')}</span> {q.title}
+            {q.image ? <Art className="q-art" src={q.image} alt="" loading="lazy" /> : <span className="q-art noart" />}
+            <span className="q-text">
+              <span className="q-title">{q.title}</span>
+              <span className="q-sub">{queueSub(q, t)}</span>
+            </span>
           </button>
-          <button className="linkish dim" aria-label="remove" onClick={() => p.remove(i)}>
+          <button className="linkish dim q-remove" aria-label="remove" onClick={() => p.remove(i)}>
             ×
           </button>
         </li>
