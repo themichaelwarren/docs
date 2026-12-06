@@ -6,16 +6,21 @@ import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, thumb, toSeconds } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
-import { usePlayer, type PlayerItem } from './PlayerContext';
+import { baseId, usePlayer, type PlayerItem } from './PlayerContext';
 import { toItem, trackItems } from './toItem';
 
-/** Shuffle every playable song + mix in the archive into the queue. */
-export function useRadio() {
+export type ShuffleMode = 'songs' | 'mixes' | 'tracks';
+
+/** The three shuffles: your songs, whole mixes, or single tracks cut from the mixes. */
+export function useShuffle() {
   const a = useArchive();
   const lang = useLang();
   const p = usePlayer();
-  return () => {
-    const all = [...a.songs, ...a.mixes].filter((e) => e.audio).map((e) => toItem(e, lang));
+  return (mode: ShuffleMode) => {
+    const all =
+      mode === 'tracks'
+        ? a.mixes.flatMap((m) => trackItems(m, lang))
+        : (mode === 'songs' ? a.songs : a.mixes).filter((e) => e.audio).map((e) => toItem(e, lang));
     for (let i = all.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [all[i], all[j]] = [all[j], all[i]];
@@ -25,20 +30,13 @@ export function useRadio() {
   };
 }
 
-/** Shuffle every timed track from every mix (each plays just its stretch of the mix file). */
-export function useTrackRadio() {
-  const a = useArchive();
-  const lang = useLang();
-  const p = usePlayer();
-  return () => {
-    const all = a.mixes.flatMap((m) => trackItems(m, lang));
-    for (let i = all.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [all[i], all[j]] = [all[j], all[i]];
-    }
-    p.playList(all);
-    p.setFullOpen(true);
-  };
+export function useShuffleModes() {
+  const t = useT();
+  return [
+    { mode: 'songs' as const, label: t.songs, hint: t.songsHint },
+    { mode: 'mixes' as const, label: t.mixes, hint: t.mixesHint },
+    { mode: 'tracks' as const, label: t.trackRadio, hint: t.tracksHint },
+  ];
 }
 
 function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
@@ -241,9 +239,11 @@ export function SidePlayer() {
   );
 }
 
-/** Shuffle button that offers the two shuffle modes in a small pop-up. */
-function ShuffleMenu({ onPick }: { onPick: (mode: 'radio' | 'tracks') => void }) {
+/** Shuffle button that offers the shuffle modes in a small pop-up. */
+export function ShuffleMenu({ label, className = 'tool-btn', onPicked }: { label?: string; className?: string; onPicked?: () => void }) {
   const t = useT();
+  const shuffle = useShuffle();
+  const modes = useShuffleModes();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -261,35 +261,34 @@ function ShuffleMenu({ onPick }: { onPick: (mode: 'radio' | 'tracks') => void })
       document.removeEventListener('keydown', close, true);
     };
   }, [open]);
-  const choose = (mode: 'radio' | 'tracks') => {
-    setOpen(false);
-    onPick(mode);
-  };
   return (
     <div className="shuffle-menu" ref={ref}>
-      <button className="tool-btn shuffle-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t.shuffle} title={t.shuffle}>
-        <ShuffleIcon />
+      <button className={`${className} shuffle-btn`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" title={t.shuffle} aria-label={label ? undefined : t.shuffle}>
+        <ShuffleIcon className={label ? 'ico' : undefined} />
+        {label && <> {label}</>}
       </button>
       {open && (
-        <div className="shuffle-pop" role="menu">
-          <button role="menuitem" onClick={() => choose('radio')}>
-            <span className="mt-icon">
-              <ShuffleIcon />
-            </span>
-            <span className="sp-text">
-              <span className="sp-label">{t.radio}</span>
-              <span className="sp-hint">{t.radioHint}</span>
-            </span>
-          </button>
-          <button role="menuitem" onClick={() => choose('tracks')}>
-            <span className="mt-icon">
-              <ShuffleIcon />
-            </span>
-            <span className="sp-text">
-              <span className="sp-label">{t.trackRadio}</span>
-              <span className="sp-hint">{t.tracksHint}</span>
-            </span>
-          </button>
+        <div className="shuffle-pop" role="menu" aria-label={t.shuffleWhat}>
+          <div className="sp-head">{t.shuffleWhat}</div>
+          {modes.map((m) => (
+            <button
+              key={m.mode}
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                shuffle(m.mode);
+                onPicked?.();
+              }}
+            >
+              <span className="mt-icon">
+                <ShuffleIcon />
+              </span>
+              <span className="sp-text">
+                <span className="sp-label">{m.label}</span>
+                <span className="sp-hint">{m.hint}</span>
+              </span>
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -301,8 +300,10 @@ export function FullPlayer() {
   const p = usePlayer();
   const t = useT();
   const href = useHref();
-  const radio = useRadio();
-  const trackRadio = useTrackRadio();
+  const shuffle = useShuffle();
+  const modes = useShuffleModes();
+  const a = useArchive();
+  const lang = useLang();
   const [pane, setPane] = useState<'tracks' | 'queue'>('tracks');
 
   useEffect(() => {
@@ -341,6 +342,8 @@ export function FullPlayer() {
   if (!p.fullOpen) return null;
   const c = p.current;
   const tracks = c?.tracks ?? [];
+  // Playing one track cut from a mix: offer to keep going with the whole mix
+  const fullMix = c?.start != null ? a.mixes.find((m) => m.accession === baseId(c.id)) : undefined;
   const showTracks = pane === 'tracks' && tracks.length > 0;
 
   return (
@@ -357,18 +360,15 @@ export function FullPlayer() {
 
       {!c ? (
         <div className="full-empty">
-          <p>
-            <button className="play-btn" onClick={radio}>
-              <ShuffleIcon className="ico" /> {t.radio}
-            </button>{' '}
-            <span className="dim small">{t.radioHint}</span>
-          </p>
-          <p>
-            <button className="play-btn" onClick={trackRadio}>
-              <ShuffleIcon className="ico" /> {t.trackRadio}
-            </button>{' '}
-            <span className="dim small">{t.tracksHint}</span>
-          </p>
+          <p className="dim">{t.shuffleWhat}</p>
+          {modes.map((m) => (
+            <p key={m.mode}>
+              <button className="play-btn" onClick={() => shuffle(m.mode)}>
+                <ShuffleIcon className="ico" /> {m.label}
+              </button>{' '}
+              <span className="dim small">{m.hint}</span>
+            </p>
+          ))}
         </div>
       ) : (
         <div className="full-body">
@@ -383,6 +383,11 @@ export function FullPlayer() {
                   <NowLine />
                 </Marquee>
               </div>
+              {fullMix && (
+                <button className="tool-btn full-mix-btn" onClick={() => p.swapCurrent(toItem(fullMix, lang))}>
+                  {t.playFullMix} →
+                </button>
+              )}
             </div>
             <Seek />
             <Controls size="lg" />
@@ -399,13 +404,7 @@ export function FullPlayer() {
                   {t.upNext} · {p.queue.length}
                 </button>
               </div>
-              <ShuffleMenu
-                onPick={(mode) => {
-                  if (mode === 'radio') radio();
-                  else trackRadio();
-                  setPane('queue');
-                }}
-              />
+              <ShuffleMenu onPicked={() => setPane('queue')} />
             </div>
             <div className="full-list">
               {showTracks ? (

@@ -54,6 +54,8 @@ interface PlayerApi extends PlayerState {
   remove: (i: number) => void;
   clear: () => void;
   isCurrent: (id: string) => boolean;
+  /** Swap the current item for another over the same file, keeping the playhead (track → its full mix). */
+  swapCurrent: (item: PlayerItem) => void;
 }
 
 const KEY = 'tmw.player';
@@ -230,6 +232,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const swapCurrent = useCallback((item: PlayerItem) => {
+    const el = audio.current;
+    pendingSeek.current = el ? el.currentTime : null;
+    setState((s) => {
+      if (!s.queue[s.index]) return s;
+      const queue = [...s.queue];
+      queue[s.index] = item;
+      return { ...s, queue };
+    });
+  }, []);
+
   const clear = useCallback(() => {
     audio.current?.pause();
     setState((s) => ({ ...s, queue: [], index: 0, time: 0, playing: false, duration: 0 }));
@@ -295,6 +308,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     remove,
     clear,
     isCurrent: (id) => current?.id === id,
+    swapCurrent,
   };
 
   return (

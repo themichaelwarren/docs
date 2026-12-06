@@ -2247,3 +2247,76 @@ svg.ico {
     min-width: 3rem;
   }
 }
+.sp-head {
+  font-size: 0.68rem;
+  color: var(--dim);
+  padding: 0.3rem 0.6rem 0.15rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.top-actions .shuffle-menu {
+  display: inline-flex;
+}
+.top-actions .shuffle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+}
+.top-actions .shuffle-pop {
+  top: calc(100% + 0.8rem);
+}
+.full-mix-btn {
+  margin-top: 0.4rem;
+  color: var(--link);
+  border-color: color-mix(in srgb, var(--link) 40%, transparent);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+
+/* phone menu: shuffle row */
+.menu-shuffle {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.7rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.ms-head {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ms-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-height: 3.5rem;
+  padding: 0.55rem 0.65rem;
+  background: var(--link-soft);
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--link);
+}
+.ms-btn:active {
+  transform: scale(0.97);
+}
+.ms-label {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.ms-hint {
+  font-size: 0.66rem;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}

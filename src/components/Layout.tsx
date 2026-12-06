@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { stamp } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
-import PlayerBar, { FullPlayer, SidePlayer, useRadio, useTrackRadio } from '../player/PlayerBar';
+import PlayerBar, { FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog from './SearchDialog';
 import Sidebar from './Sidebar';
@@ -41,8 +41,8 @@ export default function Layout() {
   const [navOpen, setNavOpen] = useState(false);
   const [sideHidden, setSideHidden] = useState(() => localStorage.getItem('tmw.side') === 'hidden');
   const [peek, setPeek] = useState(false);
-  const radio = useRadio();
-  const trackRadio = useTrackRadio();
+  const shuffle = useShuffle();
+  const shuffleModes = useShuffleModes();
   const toggleSide = () =>
     setSideHidden((h) => {
       localStorage.setItem('tmw.side', h ? 'shown' : 'hidden');
@@ -134,32 +134,24 @@ export default function Layout() {
                 <span className="mt-hint">{player.current.title}</span>
               </button>
             )}
-            <button
-              className="menu-tile"
-              onClick={() => {
-                setNavOpen(false);
-                radio();
-              }}
-            >
-              <span className="mt-icon">
-                <ShuffleIcon />
-              </span>
-              <span className="mt-label">{t.radio}</span>
-              <span className="mt-hint">{t.radioHint}</span>
-            </button>
-            <button
-              className="menu-tile"
-              onClick={() => {
-                setNavOpen(false);
-                trackRadio();
-              }}
-            >
-              <span className="mt-icon">
-                <ShuffleIcon />
-              </span>
-              <span className="mt-label">{t.trackRadio}</span>
-              <span className="mt-hint">{t.tracksHint}</span>
-            </button>
+            <div className="menu-shuffle">
+              <div className="ms-head">
+                <ShuffleIcon className="ico" /> {t.shuffle}
+              </div>
+              {shuffleModes.map((m) => (
+                <button
+                  key={m.mode}
+                  className="ms-btn"
+                  onClick={() => {
+                    setNavOpen(false);
+                    shuffle(m.mode);
+                  }}
+                >
+                  <span className="ms-label">{m.label}</span>
+                  <span className="ms-hint">{m.hint}</span>
+                </button>
+              ))}
+            </div>
             <button className="menu-tile" onClick={sw.go} lang={sw.other}>
               <span className="mt-icon">{sw.other === 'ja' ? 'あ' : 'A'}</span>
               <span className="mt-label">{sw.other === 'ja' ? '日本語' : 'English'}</span>
@@ -199,12 +191,7 @@ export default function Layout() {
             <kbd>/</kbd>
           </button>
           <div className="top-actions">
-            <button className="linkish" onClick={radio} title={t.radioHint}>
-              <ShuffleIcon className="ico" /> {t.radio}
-            </button>
-            <button className="linkish" onClick={trackRadio} title={t.tracksHint}>
-              <ShuffleIcon className="ico" /> {t.trackRadio}
-            </button>
+            <ShuffleMenu label={t.shuffle} className="linkish" />
             <button className="linkish" onClick={sw.go} lang={sw.other}>
               {sw.other === 'ja' ? '日本語' : 'English'}
             </button>
