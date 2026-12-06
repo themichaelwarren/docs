@@ -953,9 +953,10 @@ td {
     height: 3rem;
     gap: 0.75rem;
   }
-  .nav-open .topbar {
+  .topbar {
     display: none;
   }
+
   .search-btn {
     padding: 0.3rem 0.6rem;
     min-width: 0;
@@ -1013,12 +1014,6 @@ td {
   }
   .player-meta {
     flex: 1;
-  }
-  .catalogue th:nth-child(2),
-  .catalogue td:nth-child(2),
-  .catalogue th:nth-child(4),
-  .catalogue td:nth-child(4) {
-    display: none;
   }
   .search-btn kbd {
     display: none;
@@ -1618,4 +1613,116 @@ a.play-btn {
   gap: 0.5rem;
   align-items: center;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- phone menu ---------- */
+.side-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.head-search {
+  display: none;
+  background: none;
+  border: 0;
+  font-size: 1.2rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--text);
+}
+.menu-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.menu-tiles {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  padding: 1rem 1rem 0.5rem;
+}
+.menu-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.7rem;
+  align-items: center;
+  text-align: left;
+  min-height: 4.25rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--head);
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+.menu-tile:active {
+  transform: scale(0.97);
+  background: var(--link-soft);
+}
+.mt-icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--link-soft);
+  color: var(--link);
+  font-size: 1rem;
+}
+.menu-tile.is-radio .mt-icon {
+  background: var(--link);
+  color: #fff;
+}
+.mt-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.mt-hint {
+  font-size: 0.66rem;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+@media (max-width: 52rem) {
+  .head-search {
+    display: block;
+  }
+  .menu-tiles {
+    display: grid;
+  }
+}
+.catalogue td.acc {
+  white-space: nowrap;
+}
+.head-search,
+.mt-icon {
+  font-size: 1.25rem;
+}
+/* home: both ledgers share column widths so they line up */
+.catalogue.compact {
+  table-layout: fixed;
+  width: 100%;
+}
+.catalogue.compact td:nth-child(1) {
+  width: 7.5rem;
+}
+.catalogue.compact td:nth-child(2) {
+  width: 7rem;
+}
+.catalogue.compact td:nth-child(3) {
+  width: 4.5rem;
+}
+.catalogue.compact td:nth-child(5) {
+  width: 3rem;
+}
+@media (max-width: 52rem) {
+  .catalogue.compact td:nth-child(1) {
+    width: 6.5rem;
+  }
+  .catalogue.compact td:nth-child(3) {
+    width: 3.5rem;
+  }
 }

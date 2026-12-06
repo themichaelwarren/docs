@@ -19,9 +19,9 @@ function EntryTable({ entries }: { entries: Entry[] }) {
       <thead>
         <tr>
           <th>No.</th>
-          <th>{t.kindSong}/{t.kindMix}</th>
+          <th className="hide-mobile">{t.kindSong}/{t.kindMix}</th>
           <th></th>
-          <th>{t.released}</th>
+          <th className="hide-mobile">{t.released}</th>
           <th>{t.added}</th>
           <th></th>
         </tr>
@@ -30,11 +30,11 @@ function EntryTable({ entries }: { entries: Entry[] }) {
         {entries.map((e) => (
           <tr key={e.accession}>
             <td className="acc">{e.accession}</td>
-            <td className="dim">{kindLabel(e.kind, t)}</td>
+            <td className="dim hide-mobile">{kindLabel(e.kind, t)}</td>
             <td>
               <Link to={href(pathOf(e))}>{titleOf(e, lang)}</Link>
             </td>
-            <td className="dim nowrap">{dateOf(e) || '—'}</td>
+            <td className="dim nowrap hide-mobile">{dateOf(e) || '—'}</td>
             <td className="dim nowrap">{day(e.added)}</td>
             <td>{(e.kind === 'song' || e.kind === 'mix') && <PlayButton entry={e} compact />}</td>
           </tr>

@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { allEntries, day, pathOf } from '../content/util';
-import { pick, useHref, useLang, useT } from '../i18n/lang';
-import { FallbackNote, kindLabel, Md, PlayButton, RecordLine, titleOf } from '../components/bits';
+import { useHref, useLang, useT } from '../i18n/lang';
+import { kindLabel, PlayButton, titleOf } from '../components/bits';
 
 export default function Home() {
   const a = useArchive();
@@ -14,7 +14,7 @@ export default function Home() {
     document.title = t.siteTitle;
   }, [t.siteTitle]);
   const recent = allEntries(a).slice(0, 8);
-  const latest = a.news.slice(0, 3);
+  const latest = a.news.slice(0, 6);
 
   return (
     <article className="home">
@@ -32,7 +32,7 @@ export default function Home() {
             {recent.map((e) => (
               <tr key={e.accession}>
                 <td className="dim nowrap">{day(e.added)}</td>
-                <td className="acc">{e.accession}</td>
+                <td className="acc hide-mobile">{e.accession}</td>
                 <td className="dim">{kindLabel(e.kind, t)}</td>
                 <td>
                   <Link to={href(pathOf(e))}>{titleOf(e, lang)}</Link>
@@ -49,19 +49,21 @@ export default function Home() {
 
       <section>
         <h2>{t.latestNews}</h2>
-        {latest.map((n) => {
-          const body = pick(n, 'body', lang);
-          return (
-            <div key={n.slug} className="news-item">
-              <h3>
-                <Link to={href(pathOf(n))}>{titleOf(n, lang)}</Link>
-              </h3>
-              <RecordLine item={n} date={n.date} />
-              <FallbackNote show={body.fallback} />
-              <Md md={body.text} />
-            </div>
-          );
-        })}
+        <table className="catalogue compact">
+          <tbody>
+            {latest.map((n) => (
+              <tr key={n.slug}>
+                <td className="dim nowrap">{n.date}</td>
+                <td className="acc hide-mobile">{n.accession}</td>
+                <td className="dim">{kindLabel('news', t)}</td>
+                <td>
+                  <Link to={href(pathOf(n))}>{titleOf(n, lang)}</Link>
+                </td>
+                <td />
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <p className="small">
           <Link to={href('/news')}>→ {t.news}</Link>
         </p>

@@ -89,11 +89,52 @@ export default function Layout() {
           <button className="side-toggle" onClick={toggleSide} title={`${sideHidden ? t.showSidebar : t.hideSidebar} ( [ )`} aria-label={sideHidden ? t.showSidebar : t.hideSidebar}>
             {sideHidden ? '⇥' : '⇤'}
           </button>
-          <button className="menu-btn" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen}>
-            {navOpen ? '×' : '≡'} <span className="sr">{t.menu}</span>
-          </button>
+          <span className="side-head-actions">
+            <button className="head-search" onClick={() => setSearchOpen(true)} aria-label={t.search}>
+              ⌕
+            </button>
+            <button className="menu-btn" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen}>
+              {navOpen ? '×' : '≡'} <span className="sr">{t.menu}</span>
+            </button>
+          </span>
         </div>
         <div className="side-body">
+          {/* Phones: the top bar's controls live here as big tiles */}
+          <div className="menu-tiles">
+            <button
+              className="menu-tile"
+              onClick={() => {
+                setNavOpen(false);
+                setSearchOpen(true);
+              }}
+            >
+              <span className="mt-icon">⌕</span>
+              <span className="mt-label">{t.searchShort}</span>
+              <span className="mt-hint">{t.searchHint}</span>
+            </button>
+            <button
+              className="menu-tile is-radio"
+              onClick={() => {
+                setNavOpen(false);
+                if (player.current) player.setFullOpen(true);
+                else radio();
+              }}
+            >
+              <span className="mt-icon">{player.current ? (player.playing ? '❚❚' : '▶') : '⇄'}</span>
+              <span className="mt-label">{player.current ? t.nowPlaying : t.radio}</span>
+              <span className="mt-hint">{player.current ? player.current.title : t.radioHint}</span>
+            </button>
+            <button className="menu-tile" onClick={sw.go} lang={sw.other}>
+              <span className="mt-icon">{sw.other === 'ja' ? 'あ' : 'A'}</span>
+              <span className="mt-label">{sw.other === 'ja' ? '日本語' : 'English'}</span>
+              <span className="mt-hint">{t.langHint}</span>
+            </button>
+            <button className="menu-tile" onClick={() => setTheme(nextTheme[theme])}>
+              <span className="mt-icon">{theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐'}</span>
+              <span className="mt-label">{themeLabel}</span>
+              <span className="mt-hint">{t.theme}</span>
+            </button>
+          </div>
           <Sidebar onNavigate={() => setNavOpen(false)} />
           <div className="side-foot dim small">
             <div>
