@@ -1,0 +1,5 @@
+# Old Jekyll URLs → new archive routes (SPA handles the slug clean-up)
+/now            /en              301
+/about          /en/about        301
+/contact        /en/contact      301
+/articles       /en/reads        301

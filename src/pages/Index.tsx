@@ -1,0 +1,181 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useArchive } from '../content/ArchiveContext';
+import type { Entry } from '../content/types';
+import { allEntries, allTags, day, pathOf, tagPath, yearOf } from '../content/util';
+import { useHref, useLang, useT } from '../i18n/lang';
+import { Crumbs, kindLabel, PlayButton, titleOf } from '../components/bits';
+
+const dateOf = (e: Entry) => ('date' in e ? e.date : '');
+
+function EntryTable({ entries }: { entries: Entry[] }) {
+  const t = useT();
+  const lang = useLang();
+  const href = useHref();
+  return (
+    <table className="catalogue">
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>{t.kindSong}/{t.kindMix}</th>
+          <th></th>
+          <th>{t.released}</th>
+          <th>{t.added}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map((e) => (
+          <tr key={e.accession}>
+            <td className="acc">{e.accession}</td>
+            <td className="dim">{kindLabel(e.kind, t)}</td>
+            <td>
+              <Link to={href(pathOf(e))}>{titleOf(e, lang)}</Link>
+            </td>
+            <td className="dim nowrap">{dateOf(e) || '—'}</td>
+            <td className="dim nowrap">{day(e.added)}</td>
+            <td>{(e.kind === 'song' || e.kind === 'mix') && <PlayButton entry={e} compact />}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Every record in one ledger, sortable. */
+export function Catalogue() {
+  const a = useArchive();
+  const t = useT();
+  const [sort, setSort] = useState<'added' | 'released' | 'accession'>('added');
+  const [kind, setKind] = useState<string>('all');
+  let entries = allEntries(a);
+  if (kind !== 'all') entries = entries.filter((e) => e.kind === kind);
+  if (sort === 'released') entries = [...entries].sort((x, y) => dateOf(y).localeCompare(dateOf(x)));
+  if (sort === 'accession') entries = [...entries].sort((x, y) => x.accession.localeCompare(y.accession, undefined, { numeric: true }));
+  return (
+    <article>
+      <Crumbs trail={[{ label: t.index }, { label: t.catalogue }]} />
+      <header className="page-head">
+        <h1>{t.catalogue}</h1>
+        <div className="actions small">
+          <span className="seg">
+            {(['all', 'song', 'mix', 'news', 'band'] as const).map((k) => (
+              <button key={k} className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>
+                {k === 'all' ? t.everything : kindLabel(k, t)}
+              </button>
+            ))}
+          </span>
+          <span className="seg">
+            {(
+              [
+                ['added', t.sortAdded],
+                ['released', t.sortReleased],
+                ['accession', t.sortAccession],
+              ] as const
+            ).map(([k, l]) => (
+              <button key={k} className={sort === k ? 'is-on' : ''} onClick={() => setSort(k)}>
+                {l}
+              </button>
+            ))}
+          </span>
+          <span className="dim">
+            {entries.length} {t.entries}
+          </span>
+        </div>
+      </header>
+      <EntryTable entries={entries} />
+    </article>
+  );
+}
+
+export function TagsIndex() {
+  const a = useArchive();
+  const t = useT();
+  const href = useHref();
+  const tags = allTags(a);
+  const max = tags[0]?.[1] ?? 1;
+  return (
+    <article>
+      <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.tags }]} />
+      <header className="page-head">
+        <h1>{t.tags}</h1>
+      </header>
+      <ul className="tag-cloud">
+        {tags.map(([tag, n]) => (
+          <li key={tag} style={{ fontSize: `${0.8 + (n / max) * 0.8}rem` }}>
+            <Link to={href(tagPath(tag))}>
+              #{tag} <span className="dim small">{n}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+export function TagPage() {
+  const { tag = '' } = useParams();
+  const a = useArchive();
+  const t = useT();
+  const entries = allEntries(a).filter((e) => 'tags' in e && e.tags.includes(tag));
+  return (
+    <article>
+      <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.tags, to: '/tags' }, { label: `#${tag}` }]} />
+      <header className="page-head">
+        <h1>#{tag}</h1>
+        <span className="dim small">
+          {entries.length} {t.entries}
+        </span>
+      </header>
+      <EntryTable entries={entries} />
+    </article>
+  );
+}
+
+export function YearsIndex() {
+  const a = useArchive();
+  const t = useT();
+  const href = useHref();
+  const counts = new Map<string, number>();
+  for (const e of allEntries(a)) {
+    const d = dateOf(e);
+    if (d) counts.set(yearOf(d), (counts.get(yearOf(d)) ?? 0) + 1);
+  }
+  const years = [...counts.entries()].sort((x, y) => y[0].localeCompare(x[0]));
+  const max = Math.max(...counts.values());
+  return (
+    <article>
+      <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.years }]} />
+      <header className="page-head">
+        <h1>{t.years}</h1>
+      </header>
+      <ul className="years">
+        {years.map(([y, n]) => (
+          <li key={y}>
+            <Link to={href(`/years/${y}`)}>{y}</Link>
+            <span className="bar" style={{ width: `${(n / max) * 100}%` }} />
+            <span className="dim small">{n}</span>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+export function YearPage() {
+  const { year = '' } = useParams();
+  const a = useArchive();
+  const t = useT();
+  const entries = allEntries(a)
+    .filter((e) => dateOf(e).startsWith(year))
+    .sort((x, y) => dateOf(y).localeCompare(dateOf(x)));
+  return (
+    <article>
+      <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.years, to: '/years' }, { label: year }]} />
+      <header className="page-head">
+        <h1>{year}</h1>
+      </header>
+      <EntryTable entries={entries} />
+    </article>
+  );
+}

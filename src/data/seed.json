@@ -1,0 +1,3186 @@
+{
+  "generated": "2026-12-06T02:42:23.882Z",
+  "source": "git:gh-pages",
+  "site": {
+    "epigraph": "How we spend our days is, of course, how we spend our lives.\nWhat we do with this hour, and that one, is what we are doing.\nA schedule defends from chaos and whim. It is a net for catching days.",
+    "epigraph_by": "Annie Dillard",
+    "contact_form": "https://tally.so/embed/mKY1zk?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1",
+    "instagram": "https://instagram.com/themichaelwarren"
+  },
+  "about": {
+    "timeline": [
+      {
+        "years": "1984–2004",
+        "place": "Minnesota"
+      },
+      {
+        "years": "2004–2009",
+        "place": "California"
+      },
+      {
+        "years": "2009–2014",
+        "place": "Aomori"
+      },
+      {
+        "years": "2015–2016",
+        "place": "Tokyo"
+      },
+      {
+        "years": "2017–2020",
+        "place": "Tokyo ⇄ Aomori"
+      },
+      {
+        "years": "2020–2022",
+        "place": "Aomori"
+      },
+      {
+        "years": "2023–",
+        "place": "Tokyo"
+      }
+    ],
+    "bio": "+\t[Queen & Co.](https://www.queenand.co/) co-founder\n+\t[Long Now](http://longnow.org/) member #3602\n+\tMusic man in a handful of [bands](/bands)\n+\tDJ / Song selector and maker of [mixes](/mixes)\n+\tSnapping away on [Instagram](https://instagram.com/themichaelwarren)",
+    "bio_ja": "1984年、アメリカ・ミネソタ州生まれ。カリフォルニア大学ロサンゼルス校卒業。2009年に青森県へ。2016年にアレックス・クイーン氏と株式会社Queen & Co.を共同設立。十和田市現代美術館の広報をはじめ、翻訳等の言語サービス、DXによる業務改善事業を手がける。五戸国際ミュージックフェスティバル主催やDJ等、自身の音楽活動も精力的に行なっている。\n\nAfter 19 years in Minnesota, I spent the first half of my 20s in California. I graduated from [UCLA](http://www.ucla.edu/) and spent the second half of my 20s in Aomori, in Northern Japan.\n\nI currently split my time between Tokyo and Aomori.",
+    "image": "https://themichaelwarren.com/assets/images/mw-coffee.jpeg"
+  },
+  "news": [
+    {
+      "kind": "news",
+      "slug": "2025-06-12",
+      "title": "RIP Brian Wilson",
+      "title_ja": "",
+      "date": "2025-06-12",
+      "body": "Last year, as a songwriting exercise, I wrote a song from the perspective of Brian Wilson’s dad, Murry Wilson, in an alternative timeline where he never stopped making music, and even had the courage to apologize to Brian for all of the pain he had caused. (I’ll link to the demo in my profile)\n\nIt was emotional to read through Wikipedia and learn about Brian Wilson’s childhood (finding out that we both love the Four Freshman) and reflect on his relationship with his dad, and then try to “become” his dad and write a song that imagined him paying attention to Brian and his interests, and even asking for forgiveness from his son.\n\nLove and mercy, that’s what we all need tonight.\n\nRest easy, Brian Wilson.\n\nThank you for everything.  \n\n[Dad's Song For Brian](/songs/dads-song-for-brian)",
+      "body_ja": "",
+      "tags": [],
+      "added": "2025-06-12T12:00:00+09:00",
+      "updated": "2025-06-12T12:00:00+09:00",
+      "accession": "NEWS-007"
+    },
+    {
+      "kind": "news",
+      "slug": "2024-08-31",
+      "title": "Notes — 2024-08-31",
+      "title_ja": "",
+      "date": "2024-08-31",
+      "body": "+ Summer just about over here in Tokyo\n+ It's a big birthday week here, and there are two new mixes:\n  + [WORKIN' ON A DREAM](/mixes/workin-on-a-dream), for [Adrian](https://www.adrianhogan.com)\n  + [Switchin' in the Kitchen](/mixes/switchin-in-the-kitchen), for Dave\n+ Been in the studio with Max recording drums for some upcoming [Hatsukoi Four](/bands/hatsukoi-four) releases\n+ Woke up to a lovely video birthday card from friends all around the world. It was a great reminder that I need to stay in touch with all of the great people that I know. Love to everyone.",
+      "body_ja": "",
+      "tags": [],
+      "added": "2024-08-31T12:00:00+09:00",
+      "updated": "2024-08-31T12:00:00+09:00",
+      "accession": "NEWS-006"
+    },
+    {
+      "kind": "news",
+      "slug": "2024-07-18",
+      "title": "Notes — 2024-07-18",
+      "title_ja": "",
+      "date": "2024-07-18",
+      "body": "+ Hot summer days here in Tokyo\n+ Good time to be a Phish fan — [new album](https://album.link/i/1746984616), [Fallon](https://youtu.be/NyNpEcNbZM4?si=K9n8lzeQBlQxUc7m), [Tiny Desk](https://youtu.be/ad8bvpdoEqE?si=x1K4hW-LokFjzEyS), [interviews](https://www.rollingstone.com/music/music-features/trey-anastasio-phish-jerry-garcia-new-album-drugs-1235053957/), [interviews](https://www.wtfpod.com/podcast/episode-1556-trey-anastasio), [interviews](https://www.cbc.ca/arts/q/what-s-the-secret-to-phish-s-success-trey-anastasio-says-it-s-their-40-year-friendship-1.7260324), and [summer tour](https://phish.com/tours/summer-2024/) starts tomorrow\n+ Big changes happening at [honyaku.org](https://honyaku.org), system rebuild still underway using Xano and WeWeb\n+ New birthday mix up for my good pal, Max \"Says\" Serota — go have a listen to [ROMP 42 - So I Says To The Guy](/mixes/romp-42)",
+      "body_ja": "",
+      "tags": [],
+      "added": "2024-07-18T12:00:00+09:00",
+      "updated": "2024-07-18T12:00:00+09:00",
+      "accession": "NEWS-005"
+    },
+    {
+      "kind": "news",
+      "slug": "2024-05-03",
+      "title": "Notes — 2024-05-03",
+      "title_ja": "",
+      "date": "2024-05-03",
+      "body": "+ It is Golden Week here in Japan, headed to Aomori\n+ We've pivoted with the [honyaku.org](https://honyaku.org) system and are now building on Xano and WeWeb\n+ Working on building out a Projects page here for detailing my tour management and event planning experience",
+      "body_ja": "",
+      "tags": [],
+      "added": "2024-05-03T12:00:00+09:00",
+      "updated": "2024-05-03T12:00:00+09:00",
+      "accession": "NEWS-004"
+    },
+    {
+      "kind": "news",
+      "slug": "2024-04-23",
+      "title": "Notes — 2024-04-23",
+      "title_ja": "",
+      "date": "2024-04-23",
+      "body": "+ Finally building out the [Songs](/songs) and [Mixes](/mixes) pages\n+ Jekyll making more sense, slowly building out custom includes and pages\n+ Rehearsing for [advantage Lucy](/bands/advantage-lucy) shows in Tokyo this summer",
+      "body_ja": "",
+      "tags": [],
+      "added": "2024-04-23T12:00:00+09:00",
+      "updated": "2024-04-23T12:00:00+09:00",
+      "accession": "NEWS-003"
+    },
+    {
+      "kind": "news",
+      "slug": "2024-04-09",
+      "title": "Notes — 2024-04-09",
+      "title_ja": "",
+      "date": "2024-04-09",
+      "body": "+ Moving this site from Notion/Super back to GitHhub/Jekyll\n+ Doing a refresher on data normalization and database structures\n+ Prepping to rebuild the [honyaku.org](https://honyaku.org) translator portal using Xano and Wized v2\n+ In the middle of month number three of a big sonwriting binge with my [Hatsukoi Four](/bands/hatsukoi-four) bandmates Jake and Koby\n\t+ want to start adding more to [songs](/songs) soon\n+ Reassessing my record collection and developing digital listening rituals",
+      "body_ja": "",
+      "tags": [],
+      "added": "2024-04-09T12:00:00+09:00",
+      "updated": "2024-04-09T12:00:00+09:00",
+      "accession": "NEWS-002"
+    },
+    {
+      "kind": "news",
+      "slug": "2023-12-15",
+      "title": "Notes — 2023-12-15",
+      "title_ja": "",
+      "date": "2023-12-15",
+      "body": "+ Prepping to rebuild the honyaku.org translator portal using Wized v2\n+ Enjoying a nice new mix, [It’s Beginning To Look A Lot Like Christmas](/mixes/its-beginning-to-look-a-lot-like-christmas)\n+ Reading Harmony by Jiro Asada\n+ Mixing songs for [Hatsukoi Four](/bands/hatsukoi-four) to be released in 2024\n+ Reassessing my record collection and developing digital listening rituals",
+      "body_ja": "",
+      "tags": [],
+      "added": "2023-12-15T12:00:00+09:00",
+      "updated": "2023-12-15T12:00:00+09:00",
+      "accession": "NEWS-001"
+    }
+  ],
+  "songs": [
+    {
+      "kind": "song",
+      "slug": "walking-the-dog",
+      "title": "Walkin' the Dog",
+      "title_ja": "",
+      "date": "2024-09-30",
+      "description": "Life's a bone and we're here to chew",
+      "description_ja": "",
+      "tags": [
+        "demo",
+        "dance"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/walking-the-dog.jpg",
+      "audio": "https://www.dropbox.com/scl/fi/r2wgrieukeyp3xgnk4p74/2024-09-30-walking-the-dog.mp3?rlkey=p5we6uj1xjogtvrb5ky10l52v&st=nyis4pr0&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "lyrics": "yes I do\ngrab the leash and leave the rest to you\nyou choose the view \ncuz life’s a bone and we’re here to chew\n\njust let the right foot follow the left\nfrom one adventure on to the next\nthe song keeps hummin’ along\nwhen you’re walkin’ the dog\n\nyes I do\nhold the bag and pick up shit for you \nwe stop and greet\nany doggy that you wanna meet\n\nto the left then to the right\nlife’s a ball if you don’t give no fuss or fight\njust keep on keepin’ on\nthen you’re walkin’ the dog\n\nin the rain and in the cold\nall you gotta do is follow your nose\n\nyes I do\nroll out of bed and grab the leash for you\nwe stop and greet\nany doggy that you wanna meet\n\njust let the right foot follow the left\nfrom one adventure on to the next\nthe song keeps hummin’ along\nwhen you’re walkin’ the dog",
+      "band": "",
+      "added": "2024-10-02T09:21:00+09:00",
+      "updated": "2024-10-02T19:22:12+09:00",
+      "legacy_path": "/songs/2024-09-30-walking-the-dog",
+      "accession": "SONG-011"
+    },
+    {
+      "kind": "song",
+      "slug": "dads-song-for-brian",
+      "title": "Dad's Song for Brian",
+      "title_ja": "",
+      "date": "2024-05-15",
+      "description": "If I could find a way to take back what I said",
+      "description_ja": "",
+      "tags": [
+        "demo",
+        "alternative history"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/dads-song-for-brian.jpeg",
+      "audio": "https://themichaelwarren.com/assets/songs/2024-05-16%20Dad's%20Song%20for%20Brian%20-%20v6.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "lyrics": "June 20, 1942\nCentinela Hospital Medical Center\n\nYour perfect pitch, your eyes of blue\nMe and Audree were so proud of you\n\n--------------------\n\nIf I could find a way\nTo take back what I said\nIf you could find a way\nA way to forgive your dad \n\n--------------------\n\nYou grew up fast, you made the scene\nAt school functions, accordion lessons\n\nYou found your voice, you harmonized\nThe Four Freshmen, your first obsession\n\nYou proved me wrong, you found real joy\nSo love and mercy to you my boy\n \n--------------------\n\nIf I could find a way\nTo take back what I said\nIf you could find a way\nA way to forgive your dad",
+      "band": "",
+      "added": "2024-05-16T13:23:33+09:00",
+      "updated": "2024-05-16T22:13:37+09:00",
+      "legacy_path": "/songs/2024-05-15-dads-song-for-brian",
+      "accession": "SONG-010"
+    },
+    {
+      "kind": "song",
+      "slug": "leave-of-absence",
+      "title": "Leave of Absence",
+      "title_ja": "",
+      "date": "2024-02-10",
+      "description": "First you become someone, then you become nobody",
+      "description_ja": "",
+      "tags": [
+        "demo",
+        "life",
+        "death",
+        "taxes"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/leave-of-absence.jpg",
+      "audio": "https://themichaelwarren.com/assets/songs/2024-02-10%20Leave%20of%20Absence%20v3.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "lyrics": "The moon is new \nbefore it waxes\nGot lots of cash \nbefore the taxes\nAnd you can give your love\nto anybody\nFirst you become someone\nthen you become nobody\n\nDecisions — none left to make\nPositions — none left to stake\nMaybe one more rule left to break\nBefore I take my leave of absence\n\nThe time’s been spent\nThe well’s run dry\nTake the one seat\nto say goodbye\nto constructs and faith\nRise above it\nTransform the pain\nMoving right through it \n\nDecisions — none left to make\nPositions — none left to stake\nMaybe one more rule left to break\nBefore I take my leave of absence",
+      "band": "",
+      "added": "2024-04-22T21:57:04+09:00",
+      "updated": "2024-05-16T22:13:37+09:00",
+      "legacy_path": "/songs/2024-02-10-leave-of-absence",
+      "accession": "SONG-009"
+    },
+    {
+      "kind": "song",
+      "slug": "oddball-rising",
+      "title": "Oddball Rising",
+      "title_ja": "",
+      "date": "2023-02-07",
+      "description": "The game is infinite, so strap on in and hold on tight",
+      "description_ja": "",
+      "tags": [
+        "demo",
+        "california",
+        "tour"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/oddball-rising.jpg",
+      "audio": "https://themichaelwarren.com/assets/songs/2023-01-28%20Oddball%20Rising%20v3.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "lyrics": "looking in the mirror\ncan’t hold it forever\nfingers crossed again\n\noddball rising\ndancing in the shadows\nan illusion of connection\n\nI think, therefore, I am\nfuture ashes in a can\nearth to earth, dust to dust\n\ngrapevine out of LA\nstraight shot down the freeway\nto the bay and back again\n\nwe were weirdos in the night\nbut when it’s right, it’s right\nit is hard to comprehend\n\nbreaking bread, doing drugs\nwriting songs, making love\nreaching for both ends\n\nbe true to who you are\nyou're dust from a distant star\nfuture ashes in a can\n\n\"well, something’s lost but something’s gained\"\nyeah, that’s how the game is played\nyou better learn the rules or quit\n\nbecause the game is infinite\nso strap on in and hold on tight\nwe’re gonna ride it to the end\n\nthe times they are a-changin'\nyeah, it’s a novel combination\nof the same old deck of cards\n\nthey say life is what you make of it\nyou give or you don’t give a shit\nyou play the hand you’re dealt\n\nI think, therefore, I am\nfuture ashes in a can\nearth to earth, dust to dust",
+      "band": "",
+      "added": "2024-04-08T23:26:25+09:00",
+      "updated": "2024-05-16T22:13:37+09:00",
+      "legacy_path": "/songs/2023-02-07-oddball-rising",
+      "accession": "SONG-008"
+    },
+    {
+      "kind": "song",
+      "slug": "morbid-curiosity",
+      "title": "Morbid Curiosity",
+      "title_ja": "",
+      "date": "2023-01-21",
+      "description": "What can I say, it makes me feel strong, even if I know it's wrong",
+      "description_ja": "",
+      "tags": [
+        "demo",
+        "norepinephrine"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/morbid-curiosity.png",
+      "audio": "https://themichaelwarren.com/assets/songs/2023-01-21%20Morbid%20Curiosity.mp3",
+      "notes": "Written for a [School of Song](https://schoolofsong.org/) workshop with Scott McMicken, this song was pretty much entirely inspired by [the Vsauce video “Why Are We Morbidly Curious?”](https://www.youtube.com/watch?v=ZbdMMI6ty0o)",
+      "notes_ja": "",
+      "lyrics": "pick up the pen\nsign the dotted line\nit's no longer if but when\n\nI start to pick up the knife\nyeah, finally start to slice\nstart to look within\n\nat endless sights untold\nand stories to behold\nthat lie in wait just beneath the skin\n\nwhat can I say\nit makes me feel strong\neven if I know it’s wrong\nwhat can I say\nI just can’t look away\nI’ve got a morbid curiosity\n\npick up the pen\nsign the dotted line\nit's no longer if but when\n\nI start to pick up the knife\nyeah, finally start to slice\nstart to look within\n\nat endless sights untold\nand stories to behold\nthat lie in wait just beneath the skin\n\nwhat can I say\nit makes me feel strong\neven if I know it’s wrong\nI need that dopamine rush\nI want that norepinephrine crush\nwhat can I say\nI just can’t look away\nI’ve got a morbid curiosity\n\ntell Carney Landis\nI’ll play the kangling\ntell Eugène Doyen\nI want the real thing\nthat dopamine rush\nnorepinephrine crush",
+      "band": "",
+      "added": "2024-04-25T09:03:42+09:00",
+      "updated": "2025-10-28T14:55:10+09:00",
+      "legacy_path": "/songs/2023-01-21-morbid-curiosity",
+      "accession": "SONG-007"
+    },
+    {
+      "kind": "song",
+      "slug": "just-like-christmas",
+      "title": "Just Like Christmas (Low Cover)",
+      "title_ja": "",
+      "date": "2022-12-21",
+      "description": "a small tribute to a great band",
+      "description_ja": "",
+      "tags": [
+        "cover",
+        "christmas"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/just-like-christmas.jpeg",
+      "audio": "",
+      "notes": "Inspiration comes from unlikely places.\n\nI was in Tokyo last week on my way to see some friends who were visiting from Sweden.\n\nAt the bookstore, they were playing Christmas music, and a familiar song came on. It was a song by Low, a legendary, singular band from my home state of Minnesota. Low drummer/singer Mimi Parker sadly passed away last month, but here she was, coming through the speakers of a bookstore in Japan, singing about Stockholm, just as I was on my way to see some friends who had just come from there.\n\nHere we are, our third pandemic Christmas. I've been sending little video presents to friends and family the last couple of years and had been working on a different Christmas cover song for this year, but after hearing this song and being reminded of how interconnected we all are, I knew I had to try and sing Low's \"Just Like Christmas.\"\n\n♡ Michael\n\n2022-12-21 Tokyo\n\n- - - - - - - - - - - - - - -",
+      "notes_ja": "",
+      "lyrics": "JUST LIKE CHRISTMAS\n\nby Low\n\nArranged, performed, and recorded by Michael Warren\nat home in Towada (December 13, 2022)\n\nMixing and additional recording (pedal steel) by Mike Ries \nat home in Minneapolis (December 18, 2022)",
+      "band": "",
+      "added": "2024-04-22T21:57:04+09:00",
+      "updated": "2024-04-23T00:02:24+09:00",
+      "legacy_path": "/songs/2022-12-21-just-like-christmas",
+      "accession": "SONG-006"
+    },
+    {
+      "kind": "song",
+      "slug": "life-is-still-worth-living",
+      "title": "Life (Is Still Worth Living)",
+      "title_ja": "",
+      "date": "2022-01-29",
+      "description": "Time to make the most of what is left",
+      "description_ja": "",
+      "tags": [
+        "old demo",
+        "restoration"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/life-is-still-worth-living.jpeg",
+      "audio": "https://themichaelwarren.com/assets/songs/2022-01-29%20Life%20Is%20Still%20(Worth%20Living).mp3",
+      "notes": "This recording was made for a [School of Song](https://schoolofsong.org) workshop with Robin Pecknold.\n\nI chose the “fixer” prompt and wrote a new bridge for a 2009 demo I found on an old hard drive.\n\nI changed the last note of the chorus melody from the root to the third (G#) which allowed me to modulate from E major the C# major for the bridge. The bridge also modulates down to C major briefly before going to a B7 to modulate back to the original key of E major for one more chorus.\n\nThe line “breathe in, life is still worth living” is from a song a former bandmate wrote during high school, which was the inspiration for the original 2009 demo. That friend ran into some trouble and ended up in jail. This song was intended as a kind of meditation on him and our friendship. The new bridge is comprised of bits of lyrics from songs we wrote while in a band together.",
+      "notes_ja": "",
+      "lyrics": "you were a boy, now you’re a man\nyou were a stranger who became my friend\nand you taught me that we must work\n\nyou were a girl, now you’re grown up\nI didn’t know you and then we hooked up\nand you showed me how to love\n\nyou were so great but somehow you failed\nyou hit someone and they put you in jail\nbut you showed me how to breathe in\nlife is still worth living\n\nyou won’t find love\nin the past we’ve run past\nthere’s time to learn\ntime to laugh\ntime to rest\ntime to make the most of what is left\n\nso fly, black crow\nfrom your house of knives\nthere’s so much to know\nand nowhere to hide\nand all you are\nis nothing anymore\n\nyou won’t find love\nin the past we’ve run past\nthere’s time to learn\ntime to laugh\ntime to rest\ntime to make the most of what is left",
+      "band": "",
+      "added": "2024-04-22T21:57:04+09:00",
+      "updated": "2024-05-16T22:13:37+09:00",
+      "legacy_path": "/songs/2022-01-29-life-is-still-worth-living",
+      "accession": "SONG-005"
+    },
+    {
+      "kind": "song",
+      "slug": "run-run-run",
+      "title": "Run Run Run",
+      "title_ja": "",
+      "date": "2021-04-24",
+      "description": "Houdini on the wall",
+      "description_ja": "",
+      "tags": [
+        "demo",
+        "hatsukoi four"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/run-run-run.jpeg",
+      "audio": "https://themichaelwarren.com/assets/songs/2021-04-24%20hatsukoi%20four%20-%20run%20run%20run%20-%20full%20demo.mp3",
+      "notes": "Demo made for the [Hatsukoi Four](/bands/hatsukoi-four)\n\nWritten by Jake Ehrlich",
+      "notes_ja": "",
+      "lyrics": "You can't freak out in your living room\n\nYou are much too safe \nwith your awkward crooked shelves \nand your pictures\n\nHow could you freak out \nwith your blanket from Peru\nHoudini on the wall\n\nNear Washington Square\nBody feels like gum\non the bottom of the stairs\n\nSo you run run run run run\n\nCall the fancy car\nEven though you're cheap\nYou sink into the seat\n\nCity gliding by\nBuildings got too high\nYou feel like you are rich\n\nAnd you run run run run run\nrun run run run run away\n\nRun run run run run\nRun run run run run\nRun run run run run",
+      "band": "",
+      "added": "2024-04-23T00:02:24+09:00",
+      "updated": "2024-05-16T22:13:37+09:00",
+      "legacy_path": "/songs/2021-04-24-run-run-run",
+      "accession": "SONG-004"
+    },
+    {
+      "kind": "song",
+      "slug": "sweet-stranger",
+      "title": "Sweet Stranger",
+      "title_ja": "",
+      "date": "2020-11-15",
+      "description": "That is not something I was prepared to know",
+      "description_ja": "",
+      "tags": [
+        "demo",
+        "hatsukoi four",
+        "strangers"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/sweet-stranger.jpeg",
+      "audio": "https://themichaelwarren.com/assets/songs/2020-11-16%20Sweet%20Stranger%20v1.mp3",
+      "notes": "Demo made for the [Hatsukoi Four](/bands/hatsukoi-four)\n\nWritten by Jake Ehrlich",
+      "notes_ja": "",
+      "lyrics": "I saw you walking home from the bookstore \nWhere you wrote your poems about me\nWell, that’s an assumption\nThat I function for you as you do for me\n \nI wondered how you keep your desk \nOn which corner does your sweet head rest? \nWhen you get tired of Whitman, and strange men\nAnd estrangement from me\n\nI’ve been sick for oh so long \nI have tried to be stronger \nBut I’ll be sick til I hear you say\nThat every day you’ll be my lover \nSweet stranger \n\nAnd you have a lover in Ontario\nThat is not something I was prepared to know\nAbout you, but it’s the truth\nI am chasing a sunbeam \nIn a dream that is haunting me \nWe are walking alone in the woods behind my street \nAnd it is pleasing and easy \nAnd the trees and fallen leaves and the gentle summer breeze\nAre blushing, blushing, blushing, blushing",
+      "band": "",
+      "added": "2024-04-23T00:02:24+09:00",
+      "updated": "2024-05-16T22:13:37+09:00",
+      "legacy_path": "/songs/2020-11-15-sweet-stranger",
+      "accession": "SONG-003"
+    },
+    {
+      "kind": "song",
+      "slug": "you-are-on-a-journey",
+      "title": "You Are On A Journey",
+      "title_ja": "",
+      "date": "2017-05-31",
+      "description": "If you'd only sing your song, we'd sing along",
+      "description_ja": "",
+      "tags": [
+        "cover",
+        "strength"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/you-are-on-a-journey.jpg",
+      "audio": "https://themichaelwarren.com/assets/songs/2017-05-31-you-are-on-a-journey.mp3",
+      "notes": "Cover of a beautiful song written by my songwriting partner Max Serota.",
+      "notes_ja": "",
+      "lyrics": "Go to the place you must go, don’t worry\nTry not to hurry your time, why bother\nThrow all your weaponry down, please settle down\nDown to the valley you go to sleep there\n\nYou have come from far\nAnd you’re going far\nBut the in-between is long\nYou are caviar\nBright as the northern star\nBut you feel like you are wrong\n\nIf you begin once again, with patience\nDay after day you will grow, yes you will grow\nIf you could let down your guard, you will find trust\nTaking the rust off yourself, you are new\n\nYou have come from far\nAnd you’re going far\nBut the in-between is long\nYou are caviar\nBright as the northern star\nBut you feel like you are wrong\n\nBut you have strength and you are strong\n\nIf you’d only sing your song\nWe’d sing along",
+      "band": "",
+      "added": "2024-04-23T17:05:05+09:00",
+      "updated": "2024-05-16T22:13:37+09:00",
+      "legacy_path": "/songs/2017-05-31-you-are-on-a-journey",
+      "accession": "SONG-002"
+    },
+    {
+      "kind": "song",
+      "slug": "l-etoile-du-nord",
+      "title": "L'Étoile du Nord",
+      "title_ja": "",
+      "date": "2015-12-19",
+      "description": "What was inside me there was now inside me here",
+      "description_ja": "",
+      "tags": [
+        "demo",
+        "family",
+        "life"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/songs/l-etoile-du-nord.jpg",
+      "audio": "https://themichaelwarren.com/assets/songs/2015-12-19-l-etoile-du-nord.mp3",
+      "notes": "Demo from late 2015. Reflecting on the my life until that point, from Minnesota to California to Japan.",
+      "notes_ja": "",
+      "lyrics": "I grew up 30 miles\nsouth of Minneapolis\nI loved my family\nMark and Lani, Stephanie and Chris\nBut I had to run\nto Shasta and that California sun\nI threw my band away\nand long regretted that I could not stay\n\nI found love in Finland\ntil I got bored, wanted more, headed to Japan\nBut they never left\nall the hopes and the fears, knotted up, left in such a mess\nIt was never clear\nwhat was inside me there was now inside me here\nThere’s nowhere to hide, nowhere to run\nuntil you look inside",
+      "band": "",
+      "added": "2024-04-23T17:16:28+09:00",
+      "updated": "2024-05-16T22:13:37+09:00",
+      "legacy_path": "/songs/2015-12-19-l-etoile-du-nord",
+      "accession": "SONG-001"
+    }
+  ],
+  "mixes": [
+    {
+      "kind": "mix",
+      "slug": "peace-of-mind",
+      "title": "PEACE OF MIND",
+      "title_ja": "",
+      "date": "2025-09-30",
+      "description": "Maybe I will sing until the music has no edges",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "peace",
+        "mind"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/peace-of-mind.jpg",
+      "audio": "https://www.dropbox.com/scl/fi/5afit5h51vd9oiqk4qywn/PEACE-OF-MIND.mp3?rlkey=slerb8ak5i5mwb3jyx0jsdq7u&st=6zrz0iuh&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Erlend Øye & La Comitiva",
+          "title": "Bologna",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Heron",
+          "title": "Smiling Ladies",
+          "time": "2:29"
+        },
+        {
+          "n": 3,
+          "artist": "Alison Brown",
+          "title": "Foggy Morning Breaking (feat. Steve Martin)",
+          "time": "4:45"
+        },
+        {
+          "n": 4,
+          "artist": "Jack Fascinato",
+          "title": "Poolside Patter",
+          "time": "8:21"
+        },
+        {
+          "n": 5,
+          "artist": "Mathieu Boogaerts",
+          "title": "Your Smile",
+          "time": "10:32"
+        },
+        {
+          "n": 6,
+          "artist": "George Shearing Quintet",
+          "title": "Perfidia",
+          "time": "13:10"
+        },
+        {
+          "n": 7,
+          "artist": "Dr. Dog",
+          "title": "Peace of Mind",
+          "time": "16:32"
+        },
+        {
+          "n": 8,
+          "artist": "Azymuth",
+          "title": "Linha do Horizonte",
+          "time": "20:14"
+        },
+        {
+          "n": 9,
+          "artist": "Hot Chip",
+          "title": "Clear Blue Skies",
+          "time": "24:38"
+        },
+        {
+          "n": 10,
+          "artist": "Håkan Hellström",
+          "title": "Jag vill bara va med dej (feat. Noonie Bao)",
+          "time": "31:11"
+        },
+        {
+          "n": 11,
+          "artist": "Blur",
+          "title": "Sweet Song",
+          "time": "34:42"
+        }
+      ],
+      "added": "2025-09-30T09:43:27+09:00",
+      "updated": "2025-09-30T09:43:27+09:00",
+      "legacy_path": "/mixes/2025-09-30-peace-of-mind",
+      "accession": "MIX-028"
+    },
+    {
+      "kind": "mix",
+      "slug": "near-gaze",
+      "title": "near gaze",
+      "title_ja": "",
+      "date": "2024-10-28",
+      "description": "i'm not leaving, i've got no place to go",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "gazey",
+        "dreamy"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/NEAR%20GAZE.png",
+      "audio": "https://www.dropbox.com/scl/fi/qmf3e1thpguwepxj8g57b/NEAR-GAZE.mp3?rlkey=muau1lth2jasjlc584u5q3zpj&st=k31snlog&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Stars",
+          "title": "Set Yourself On Fire",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Asobi Seksu",
+          "title": "Thursday",
+          "time": "5:35"
+        },
+        {
+          "n": 3,
+          "artist": "Cookie Duster",
+          "title": "Two Feet Stand Up",
+          "time": "9:45"
+        },
+        {
+          "n": 4,
+          "artist": "Rilo Kiley",
+          "title": "Always",
+          "time": "13:49"
+        },
+        {
+          "n": 5,
+          "artist": "Johan Hedberg",
+          "title": "Vinden",
+          "time": "17:45"
+        },
+        {
+          "n": 6,
+          "artist": "Magdalena Bay",
+          "title": "Killing Time",
+          "time": "25:11"
+        },
+        {
+          "n": 7,
+          "artist": "Aphex Twin",
+          "title": "Fingerbib",
+          "time": "29:04"
+        },
+        {
+          "n": 8,
+          "artist": "Cerys Matthews",
+          "title": "Ruby",
+          "time": "32:45"
+        },
+        {
+          "n": 9,
+          "artist": "Pearl & The Oysters",
+          "title": "Side Quest",
+          "time": "36:00"
+        },
+        {
+          "n": 10,
+          "artist": "The Smashing Pumpkins",
+          "title": "Galapagos (Instrumental / Sadlands Demo)",
+          "time": "39:14"
+        },
+        {
+          "n": 11,
+          "artist": "Do Make Say Think",
+          "title": "Anything For Now",
+          "time": "43:00"
+        },
+        {
+          "n": 12,
+          "artist": "Harp",
+          "title": "Daughters of Albion",
+          "time": "52:12"
+        }
+      ],
+      "added": "2024-10-29T21:10:16+09:00",
+      "updated": "2024-10-30T00:42:47+09:00",
+      "legacy_path": "/mixes/2024-10-28-near-gaze",
+      "accession": "MIX-027"
+    },
+    {
+      "kind": "mix",
+      "slug": "dog-log-48",
+      "title": "DOG LOG 48",
+      "title_ja": "",
+      "date": "2024-09-11",
+      "description": "I just wanna ride on my motorcycle",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "dogs",
+        "logs"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/2024-09-11-dog-log-48.png",
+      "audio": "https://www.dropbox.com/scl/fi/84c4ch5diow7oxdd97tkf/2024-09-11-dog-log-48.mp3?rlkey=glj55urv3x5gqkcpjhs6cja7q&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "The Turtles",
+          "title": "Down in Suburbia",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Dantalian's Chariot",
+          "title": "The Madman Running Through the Fields",
+          "time": "4:04"
+        },
+        {
+          "n": 3,
+          "artist": "Paul McCartney",
+          "title": "Momma Miss America",
+          "time": "8:09"
+        },
+        {
+          "n": 4,
+          "artist": "Chuck Berry",
+          "title": "Festival",
+          "time": "12:13"
+        },
+        {
+          "n": 5,
+          "artist": "Leon Russell & Marc Benno",
+          "title": "When You Wish Upon a F*g",
+          "time": "16:19"
+        },
+        {
+          "n": 6,
+          "artist": "Dan Horne",
+          "title": "The Motorcycle Song",
+          "time": "20:21"
+        },
+        {
+          "n": 7,
+          "artist": "LA LOM",
+          "title": "El Sueno",
+          "time": "24:26"
+        },
+        {
+          "n": 8,
+          "artist": "Frank Nagai",
+          "title": "Tokyo Dodompa Ondo",
+          "time": "28:27"
+        },
+        {
+          "n": 9,
+          "artist": "Happy End",
+          "title": "Kaze Wo Atsumete",
+          "time": "32:32"
+        },
+        {
+          "n": 10,
+          "artist": "Leo Kottke & Mike Gordon",
+          "title": "Alphabet St.",
+          "time": "36:35"
+        },
+        {
+          "n": 11,
+          "artist": "Electric Light Orchestra",
+          "title": "It's Over",
+          "time": "40:36"
+        },
+        {
+          "n": 12,
+          "artist": "Nico",
+          "title": "The Fairest of the Seasons",
+          "time": "44:42"
+        },
+        {
+          "n": 13,
+          "artist": "Booker T. & The M.G.'s",
+          "title": "Sunday Sermon",
+          "time": "48:46"
+        }
+      ],
+      "added": "2024-09-10T13:12:05+09:00",
+      "updated": "2024-09-10T13:38:30+09:00",
+      "legacy_path": "/mixes/2024-09-11-dog-log-48",
+      "accession": "MIX-026"
+    },
+    {
+      "kind": "mix",
+      "slug": "switchin-in-the-kitchen",
+      "title": "Switchin' in the Kitchen",
+      "title_ja": "",
+      "date": "2024-09-01",
+      "description": "A cooking mix",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "cooking"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/2024-09-01-switchin-in-the-kitchen.jpg",
+      "audio": "https://www.dropbox.com/scl/fi/rpabz1fk6mlmypcew07rq/2024-09-01-switchin-in-the-kitchen.mp3?rlkey=iygysu1369fmaf6yifc9ukt4q&st=mnzaupuf&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "King Curtis",
+          "title": "Memphis Soul Stew",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Marijata",
+          "title": "Break Through",
+          "time": "2:52"
+        },
+        {
+          "n": 3,
+          "artist": "Girma Beyene & Akalé Wubé",
+          "title": "Enkèn Yelélebesh",
+          "time": "7:46"
+        },
+        {
+          "n": 4,
+          "artist": "Chubby Checker",
+          "title": "Rum and Coca Cola (Stereo)",
+          "time": "11:40"
+        },
+        {
+          "n": 5,
+          "artist": "Tal Farlow",
+          "title": "Blues In the Closet",
+          "time": "14:19"
+        },
+        {
+          "n": 6,
+          "artist": "Neil Young",
+          "title": "Good to See You",
+          "time": "17:06"
+        },
+        {
+          "n": 7,
+          "artist": "Bonk!",
+          "title": "Fridge Lightbulb",
+          "time": "19:46"
+        },
+        {
+          "n": 8,
+          "artist": "The Rwenzori's",
+          "title": "Handsome Boy (E Wara) [Pt. 1 & 2]",
+          "time": "22:50"
+        },
+        {
+          "n": 9,
+          "artist": "The Slickers",
+          "title": "Instru 1 (Remastered)",
+          "time": "29:31"
+        },
+        {
+          "n": 10,
+          "artist": "Os Originais do Samba",
+          "title": "Tenha Fé, Pois Amanhã um Lindo Dia Vai Nascer",
+          "time": "32:18"
+        },
+        {
+          "n": 11,
+          "artist": "Leo Valentine Trio",
+          "title": "Kitchen Sink",
+          "time": "35:00"
+        },
+        {
+          "n": 12,
+          "artist": "Sessa",
+          "title": "Vento a Favor",
+          "time": "37:55"
+        },
+        {
+          "n": 13,
+          "artist": "Yazmin Lacey",
+          "title": "Heaven",
+          "time": "40:31"
+        },
+        {
+          "n": 14,
+          "artist": "Butcher Brown",
+          "title": "Sticky July",
+          "time": "45:25"
+        },
+        {
+          "n": 15,
+          "artist": "Yazmin Lacey",
+          "title": "Fool's Gold",
+          "time": "51:45"
+        },
+        {
+          "n": 16,
+          "artist": "J.J. Cale",
+          "title": "Any Way the Wind Blows",
+          "time": "55:13"
+        },
+        {
+          "n": 17,
+          "artist": "The Rare Sounds",
+          "title": "Headwaters of the River Jordan",
+          "time": "58:30"
+        },
+        {
+          "n": 18,
+          "artist": "Lee \"Scratch\" Perry",
+          "title": "Tell Me Something Good",
+          "time": "1:04:20"
+        },
+        {
+          "n": 19,
+          "artist": "Jackie Mittoo",
+          "title": "Stereo Freeze",
+          "time": "1:07:41"
+        },
+        {
+          "n": 20,
+          "artist": "King Curtis, Pretty Boy & Lee Simms",
+          "title": "Switchen in the Kitchen",
+          "time": "1:10:50"
+        }
+      ],
+      "added": "2024-08-31T13:52:19+09:00",
+      "updated": "2024-08-31T14:56:29+09:00",
+      "legacy_path": "/mixes/2024-09-01-switchin-in-the-kitchen",
+      "accession": "MIX-025"
+    },
+    {
+      "kind": "mix",
+      "slug": "workin-on-a-dream",
+      "title": "WORKIN' ON A DREAM",
+      "title_ja": "",
+      "date": "2024-08-30",
+      "description": "For when you gotta lock in and get some work done. Whether it’s personal or professional, you don’t give up—cuz you’re WORKIN’ ON A DREAM.",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "work",
+        "dreams"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/2024-08-30-workin-on-a-dream.jpg",
+      "audio": "https://www.dropbox.com/scl/fi/ai8gvt64iioajsrtcqhec/2024-08-30-workin-on-a-dream.mp3?rlkey=durc1v62e8oxi5qrf2hwgax9t&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "The Lemon Twigs",
+          "title": "My Golden Years",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "The Byrds",
+          "title": "Goin' Back",
+          "time": "3:08"
+        },
+        {
+          "n": 3,
+          "artist": "Bruce Springsteen",
+          "title": "Working On a Dream",
+          "time": "6:33"
+        },
+        {
+          "n": 4,
+          "artist": "The Rolling Stones",
+          "title": "Tumbling Dice",
+          "time": "9:58"
+        },
+        {
+          "n": 5,
+          "artist": "Duane Eddy",
+          "title": "Eve of Destruction",
+          "time": "13:36"
+        },
+        {
+          "n": 6,
+          "artist": "Jimmy Cliff",
+          "title": "Hard Road To Travel",
+          "time": "16:06"
+        },
+        {
+          "n": 7,
+          "artist": "Pokey LaFarge",
+          "title": "You Make My Garden Grow",
+          "time": "18:40"
+        },
+        {
+          "n": 8,
+          "artist": "Lonnie Mack",
+          "title": "The Man In Me",
+          "time": "23:26"
+        },
+        {
+          "n": 9,
+          "artist": "Vulfmon",
+          "title": "Little Thunder",
+          "time": "26:28"
+        },
+        {
+          "n": 10,
+          "artist": "Trey Anastasio",
+          "title": "Are You There Colleen",
+          "time": "29:42"
+        },
+        {
+          "n": 11,
+          "artist": "Phoenix",
+          "title": "My Elixir",
+          "time": "32:06"
+        },
+        {
+          "n": 12,
+          "artist": "Bill Fay",
+          "title": "Filled With Wonder Once Again",
+          "time": "35:28"
+        },
+        {
+          "n": 13,
+          "artist": "Pedro the Lion",
+          "title": "Only Yesterday",
+          "time": "39:40"
+        }
+      ],
+      "added": "2024-08-31T13:52:19+09:00",
+      "updated": "2024-08-31T14:56:29+09:00",
+      "legacy_path": "/mixes/2024-08-30-workin-on-a-dream",
+      "accession": "MIX-024"
+    },
+    {
+      "kind": "mix",
+      "slug": "romp-42",
+      "title": "ROMP 42",
+      "title_ja": "",
+      "date": "2024-07-19",
+      "description": "So I says to the guy",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "pickle music"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/ROMP-42.jpeg",
+      "audio": "https://themichaelwarren.com/assets/mixes/2024-07-19-so-i-says-to-the-guy.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "The Midland Radio Orchestra",
+          "title": "It's a Lovely Day Today",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "New Classic Singers",
+          "title": "Call Me",
+          "time": "2:42"
+        },
+        {
+          "n": 3,
+          "artist": "Sadao Watanabe",
+          "title": "Samba Do Marcos",
+          "time": "4:59"
+        },
+        {
+          "n": 4,
+          "artist": "Helen Reddy",
+          "title": "Peaceful",
+          "time": "11:04"
+        },
+        {
+          "n": 5,
+          "artist": "Jack Fascinato",
+          "title": "Desert Dawn",
+          "time": "13:49"
+        },
+        {
+          "n": 6,
+          "artist": "Eugene Paul",
+          "title": "Beautiful Sunday",
+          "time": "16:12"
+        },
+        {
+          "n": 7,
+          "artist": "Taj Mahal",
+          "title": "When I Feel the Sea Beneath My Soul",
+          "time": "18:30"
+        },
+        {
+          "n": 8,
+          "artist": "Josimar y su Yambú",
+          "title": "La Mejor de Todas (En Vivo)",
+          "time": "21:31"
+        },
+        {
+          "n": 9,
+          "artist": "The Who",
+          "title": "Mary Anne With the Shaky Hand (Third Electric Version)",
+          "time": "28:36"
+        },
+        {
+          "n": 10,
+          "artist": "Lonnie Mack",
+          "title": "Wham!",
+          "time": "31:49"
+        },
+        {
+          "n": 11,
+          "artist": "Thomas Dutronc",
+          "title": "J'ai vu voler un éléphant",
+          "time": "33:58"
+        },
+        {
+          "n": 12,
+          "artist": "Little Tempo",
+          "title": "Genki",
+          "time": "37:00"
+        }
+      ],
+      "added": "2024-07-18T22:43:04+09:00",
+      "updated": "2024-08-31T14:56:29+09:00",
+      "legacy_path": "/mixes/2024-07-19-romp-42",
+      "accession": "MIX-023"
+    },
+    {
+      "kind": "mix",
+      "slug": "its-beginning-to-look-a-lot-like-christmas",
+      "title": "It's Beginning To Look A Lot Like Christmas",
+      "title_ja": "",
+      "date": "2023-12-23",
+      "description": "Some day soon we all will be together, if the fates allow",
+      "description_ja": "",
+      "tags": [
+        "snow",
+        "bossa nova",
+        "dancing"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/it's%20beginning%20to%20look%20a%20lot%20like%20christmas.jpg",
+      "audio": "https://themichaelwarren.com/assets/mixes/It's%20Beginning%20To%20Look%20A%20Lot%20Like%20Christmas.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Boris Karloff",
+          "title": "Welcome Christmas",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Bing Crosby, Peggy Lee & Danny Kaye",
+          "title": "Snow (feat. Trudy Stevens)",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Elvis Presley",
+          "title": "It's a Wonderful World",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Esquivel",
+          "title": "Snowfall",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Eddie Dunstedter",
+          "title": "I Saw Mommy Kissing Santa Claus / Jingle Bells Bossa Nova",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "The Andrews Sisters",
+          "title": "I'd Like To Hitch A Ride With Santa Claus",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Danny Kaye",
+          "title": "The Best Things Happen While You're Dancing",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Tal Farlow",
+          "title": "Swingin' Till the Girls Get Home",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Kenny Burrell",
+          "title": "My Favorite Things",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "Sven Wunder",
+          "title": "Asterism Waltz",
+          "time": "—:—"
+        },
+        {
+          "n": 11,
+          "artist": "Frank Sinatra",
+          "title": "Have Yourself a Merry Little Christmas",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-08T23:09:06+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2023-12-23-its-beginning-to-look-a-lot-like-christmas",
+      "accession": "MIX-022"
+    },
+    {
+      "kind": "mix",
+      "slug": "romp-41",
+      "title": "ROMP 41",
+      "title_ja": "",
+      "date": "2023-07-19",
+      "description": "Life is not so complicated",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "pickle music"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/ROMP-41.png",
+      "audio": "https://themichaelwarren.com/assets/mixes/ROMP%2041.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Andy Griffith",
+          "title": "The Fishin' Hole",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Tony Hatch",
+          "title": "Call Me",
+          "time": "1:56"
+        },
+        {
+          "n": 3,
+          "artist": "Vivat Virtute",
+          "title": "Tick Tock Ding Dong",
+          "time": "4:28"
+        },
+        {
+          "n": 4,
+          "artist": "Edouard Dugois",
+          "title": "La vie n'est pas si compliquée",
+          "time": "5:13"
+        },
+        {
+          "n": 5,
+          "artist": "Taj Mahal",
+          "title": "Zanzibar",
+          "time": "8:44"
+        },
+        {
+          "n": 6,
+          "artist": "Leo Kottke & Mike Gordon",
+          "title": "Flat Top",
+          "time": "11:13"
+        },
+        {
+          "n": 7,
+          "artist": "Hot Chip, Brian Eno & GODDESS",
+          "title": "Line in the Sand",
+          "time": "13:27"
+        },
+        {
+          "n": 8,
+          "artist": "Johnny Gentle",
+          "title": "Milk From the Coconut",
+          "time": "16:27"
+        },
+        {
+          "n": 9,
+          "artist": "Jean-Pierre Sabar",
+          "title": "Vaï - Vaï",
+          "time": "18:56"
+        },
+        {
+          "n": 10,
+          "artist": "Cleo Sol",
+          "title": "One Love",
+          "time": "22:02"
+        },
+        {
+          "n": 11,
+          "artist": "Rogê",
+          "title": "Existe Uma Voz",
+          "time": "23:21"
+        },
+        {
+          "n": 12,
+          "artist": "Jack Fascinato",
+          "title": "Tahquitz Canyon",
+          "time": "26:59"
+        },
+        {
+          "n": 13,
+          "artist": "Los 3 Sudamericanos",
+          "title": "Tombola",
+          "time": "29:35"
+        },
+        {
+          "n": 14,
+          "artist": "Greg Townson",
+          "title": "Fishin' Hole",
+          "time": "32:09"
+        }
+      ],
+      "added": "2024-04-20T13:04:45+09:00",
+      "updated": "2024-08-31T14:56:29+09:00",
+      "legacy_path": "/mixes/2023-07-19-romp-41",
+      "accession": "MIX-021"
+    },
+    {
+      "kind": "mix",
+      "slug": "true-blue",
+      "title": "TRUE BLUE",
+      "title_ja": "",
+      "date": "2022-08-29",
+      "description": "Oh, I love the way you dance, oh, how you move your feet",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "true blue"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/TRUE%20BLUE.JPEG",
+      "audio": "https://themichaelwarren.com/assets/mixes/TRUE-BLUE.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Sven Wunder",
+          "title": "Asterism Waltz (Celestra Version)",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Elliot Maginot",
+          "title": "Emilio (Any Day Now)",
+          "time": "2:25"
+        },
+        {
+          "n": 3,
+          "artist": "Ginger Root",
+          "title": "Over The Hill",
+          "time": "5:53"
+        },
+        {
+          "n": 4,
+          "artist": "Sirens of Lesbos",
+          "title": "How Many Miles",
+          "time": "8:40"
+        },
+        {
+          "n": 5,
+          "artist": "Dope Lemon",
+          "title": "Rose Pink Cadillac",
+          "time": "11:11"
+        },
+        {
+          "n": 6,
+          "artist": "Aaron Frazer",
+          "title": "Ride With Me",
+          "time": "15:31"
+        },
+        {
+          "n": 7,
+          "artist": "Yo And The South",
+          "title": "Orange",
+          "time": "19:18"
+        },
+        {
+          "n": 8,
+          "artist": "Mathieu Boogaerts",
+          "title": "Je sais",
+          "time": "23:37"
+        },
+        {
+          "n": 9,
+          "artist": "Vulfpeck",
+          "title": "Back Pocket",
+          "time": "26:16"
+        },
+        {
+          "n": 10,
+          "artist": "João Selva",
+          "title": "Meu Mundo",
+          "time": "29:17"
+        },
+        {
+          "n": 11,
+          "artist": "くるり (Quruli)",
+          "title": "宝探し (Treasure Hunting)",
+          "time": "32:51"
+        },
+        {
+          "n": 12,
+          "artist": "Sven Wunder",
+          "title": "Asterism Waltz (Celestra Version)",
+          "time": "37:51"
+        }
+      ],
+      "added": "2024-04-12T18:55:31+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2022-08-29-true-blue",
+      "accession": "MIX-020"
+    },
+    {
+      "kind": "mix",
+      "slug": "davey",
+      "title": "DAVEY",
+      "title_ja": "",
+      "date": "2019-09-01",
+      "description": "You can find me in town, any street, wandering towards...",
+      "description_ja": "",
+      "tags": [
+        "birthday",
+        "rocks",
+        "succulents"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/DAVEY.JPG",
+      "audio": "https://themichaelwarren.com/assets/mixes/DAVEY.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Les Paul & Mary Ford",
+          "title": "How High the Moon",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "The James Hunter Six",
+          "title": "If That Don't Tell You",
+          "time": "2:05"
+        },
+        {
+          "n": 3,
+          "artist": "JD McPherson",
+          "title": "North Side Gal",
+          "time": "4:36"
+        },
+        {
+          "n": 4,
+          "artist": "Kikagaku Moyo",
+          "title": "Nana",
+          "time": "7:06"
+        },
+        {
+          "n": 5,
+          "artist": "Dr. Dog",
+          "title": "Ladada",
+          "time": "10:18"
+        },
+        {
+          "n": 6,
+          "artist": "Ian Matthews",
+          "title": "Shake It",
+          "time": "13:55"
+        },
+        {
+          "n": 7,
+          "artist": "Jeff Tweedy",
+          "title": "I Know What It's Like",
+          "time": "17:14"
+        },
+        {
+          "n": 8,
+          "artist": "M. Ward",
+          "title": "Motorcycle Ride",
+          "time": "20:59"
+        },
+        {
+          "n": 9,
+          "artist": "Blake Mills",
+          "title": "History of My Life",
+          "time": "24:21"
+        },
+        {
+          "n": 10,
+          "artist": "Khruangbin",
+          "title": "Zionsville",
+          "time": "28:12"
+        }
+      ],
+      "added": "2024-04-20T13:04:45+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2019-09-01-DAVEY",
+      "accession": "MIX-019"
+    },
+    {
+      "kind": "mix",
+      "slug": "echoing-green",
+      "title": "Echoing Green",
+      "title_ja": "",
+      "date": "2019-04-01",
+      "description": "It's your young voice that's keeping me holding on",
+      "description_ja": "",
+      "tags": [
+        "spring",
+        "rain",
+        "time"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/Echoing%20Green.jpg",
+      "audio": "https://themichaelwarren.com/assets/mixes/ECHOING%20GREEN.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Andrew Bird",
+          "title": "Manifest",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Björn Olsson",
+          "title": "Instrumental",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Yo La Tengo",
+          "title": "Dream Dream Away",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Peter Paul & Mary",
+          "title": "No Other Name",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "The Jayhawks",
+          "title": "Save It for a Rainy Day",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "The Fleetwoods",
+          "title": "(He's) The Great Imposter",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Jim Croce",
+          "title": "Operator (That's Not the Way It Feels)",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Keira Knightley",
+          "title": "A Step You Can't Take Back",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Wilco",
+          "title": "The Lonely 1",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "King Creosote & Jon Hopkins",
+          "title": "Your Young Voice",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-21T08:32:26+09:00",
+      "updated": "2024-08-31T14:56:29+09:00",
+      "legacy_path": "/mixes/2019-04-01-echoing-green",
+      "accession": "MIX-018"
+    },
+    {
+      "kind": "mix",
+      "slug": "summer-surf",
+      "title": "SUMMER SURF",
+      "title_ja": "",
+      "date": "2018-07-18",
+      "description": "Love is like a heat wave, burning in my heart",
+      "description_ja": "",
+      "tags": [
+        "summer",
+        "surf",
+        "sun"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/SUMMER%20SURF.png",
+      "audio": "https://www.dropbox.com/scl/fi/svlkoryhor2c7vvxvcn4r/SUMMER-SURF.mp3?rlkey=m9doczdjw6ljjjiraowzv762k&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "12 Rods",
+          "title": "Universal Time",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "The Supremes",
+          "title": "Love Is Like a Heat Wave (Stereo Version)",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Tweedy",
+          "title": "Let's Find Each Other Tonight",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Copeland",
+          "title": "There Cannot Be a Close Second",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Eldkvarn",
+          "title": "Konfettiregn",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "Gorillaz",
+          "title": "Humility (feat. George Benson)",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Cornelius",
+          "title": "Dear Future Person",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Cornelius",
+          "title": "Surfing on Mind Wave pt 2",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Tweedy",
+          "title": "Summer Noon",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "12 Rods",
+          "title": "Summertime Vertigo",
+          "time": "—:—"
+        },
+        {
+          "n": 11,
+          "artist": "くるり (Quruli)",
+          "title": "その線は水平線 (Sonosen Wa Suiheisen)",
+          "time": "—:—"
+        },
+        {
+          "n": 12,
+          "artist": "Blur",
+          "title": "Ghost Ship",
+          "time": "—:—"
+        },
+        {
+          "n": 13,
+          "artist": "The Replacements",
+          "title": "Can't Hardly Wait",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-21T08:32:26+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2018-07-18-summer-surf",
+      "accession": "MIX-017"
+    },
+    {
+      "kind": "mix",
+      "slug": "come-on-summer",
+      "title": "Come On Summer",
+      "title_ja": "",
+      "date": "2018-07-01",
+      "description": "This summer is awesomer than all summers before",
+      "description_ja": "",
+      "tags": [
+        "summer",
+        "beach",
+        "awesomer"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/COME%20ON%20SUMMER.jpg",
+      "audio": "https://themichaelwarren.com/assets/mixes/Come%20On%20Summer.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Nat King Cole",
+          "title": "That Sunday, That Summer",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Lonnie Liston Smith",
+          "title": "Summer Days",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Velvet Crush",
+          "title": "Weird Summer",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Stephen Malkmus & The Jicks",
+          "title": "Middle America",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Mattias Alkberg",
+          "title": "Obeskjuten",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "Doris Troy",
+          "title": "Time",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Lawrence Welk",
+          "title": "Misty",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Eggstone",
+          "title": "Like So",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Golden Smog",
+          "title": "Long Time Ago",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "Lightships",
+          "title": "The Warmth of the Sun",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-20T15:50:38+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2018-07-01-come-on-summer",
+      "accession": "MIX-016"
+    },
+    {
+      "kind": "mix",
+      "slug": "summer-sentimental",
+      "title": "Summer Sentimental",
+      "title_ja": "",
+      "date": "2018-06-06",
+      "description": "If I saw you on the street, would I have you in my dreams tonight?",
+      "description_ja": "",
+      "tags": [
+        "summer",
+        "sentimental",
+        "light"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/Summer%20Sentimental.jpg",
+      "audio": "https://themichaelwarren.com/assets/mixes/Summer%20Sentimental.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Yogee New Waves",
+          "title": "Intro (Horo)",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Khruangbin",
+          "title": "Zionsville",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Kanye West",
+          "title": "Wouldn't Leave",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Daniel Caesar",
+          "title": "We Find Love",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Phoenix",
+          "title": "Fior di Latte",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "Duke Ellington and His Orchestra",
+          "title": "Fanfare (The Goutelas Suite)",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "John Mayer",
+          "title": "New Light",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Sufjan Stevens",
+          "title": "A Short Reprise for Mary Todd, Who Went Insane, But for Very Good Reasons",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Sufjan Stevens",
+          "title": "Death with Dignity",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "The Narcoleptic Dancers",
+          "title": "Bakerloo",
+          "time": "—:—"
+        },
+        {
+          "n": 11,
+          "artist": "Radiohead",
+          "title": "Untitled",
+          "time": "—:—"
+        },
+        {
+          "n": 12,
+          "artist": "Alvvays",
+          "title": "Dreams Tonite",
+          "time": "—:—"
+        },
+        {
+          "n": 13,
+          "artist": "Paul Simon",
+          "title": "The Clock",
+          "time": "—:—"
+        },
+        {
+          "n": 14,
+          "artist": "Kevin Johansen",
+          "title": "Anoche Soñé Contigo",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-18T14:42:09+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2018-06-06-summer-sentimental",
+      "accession": "MIX-015"
+    },
+    {
+      "kind": "mix",
+      "slug": "once-upon-a-time",
+      "title": "Once Upon A Time",
+      "title_ja": "",
+      "date": "2018-03-23",
+      "description": "When the spring is cold, where do robins go? What makes winters lonely?",
+      "description_ja": "",
+      "tags": [
+        "spring",
+        "time",
+        "birds"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/ONCE%20UPON%20A%20TIME.JPG",
+      "audio": "https://themichaelwarren.com/assets/mixes/ONCE%20UPON%20A%20TIME.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Frank Sinatra",
+          "title": "Once Upon a Time",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Eggstone",
+          "title": "Still All Stands Still",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Jorge Drexler",
+          "title": "Las Transeuntes",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Rhye",
+          "title": "Song For You",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Kamasi Washington",
+          "title": "Cherokee",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "くるり (Quruli)",
+          "title": "How Can I Do?",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Chuck Berry",
+          "title": "Blues for Hawaiians",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "mitsume",
+          "title": "Weather Report",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Feist",
+          "title": "Now At Last",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "細野晴臣 (Hosono Haruomi)",
+          "title": "Goodnight",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-08T23:05:06+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2018-03-23-once-upon-a-time",
+      "accession": "MIX-014"
+    },
+    {
+      "kind": "mix",
+      "slug": "slide-into-summer",
+      "title": "Slide Into Summer",
+      "title_ja": "",
+      "date": "2017-07-07",
+      "description": "While the bluebirds sing their magic song, we will love the summer long",
+      "description_ja": "",
+      "tags": [
+        "summer",
+        "bluebirds",
+        "grass"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/Slide%20Into%20Summer.jpg",
+      "audio": "https://themichaelwarren.com/assets/mixes/Slide%20Into%20Summer.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Los Straitjackets",
+          "title": "Lately I've Let Things Slide",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "PJ Morton",
+          "title": "First Began",
+          "time": "2:28"
+        },
+        {
+          "n": 3,
+          "artist": "Gary Lewis & The Playboys",
+          "title": "Green Grass",
+          "time": "6:22"
+        },
+        {
+          "n": 4,
+          "artist": "Nina Simone",
+          "title": "Here Comes the Sun",
+          "time": "8:34"
+        },
+        {
+          "n": 5,
+          "artist": "Donnie Trumpet & The Social Experiment",
+          "title": "Slip Slide",
+          "time": "12:07"
+        },
+        {
+          "n": 6,
+          "artist": "Mon Laferte",
+          "title": "Que Sí",
+          "time": "16:04"
+        },
+        {
+          "n": 7,
+          "artist": "Calvin Harris",
+          "title": "Slide (feat. Frank Ocean & Migos)",
+          "time": "19:25"
+        },
+        {
+          "n": 8,
+          "artist": "Solange",
+          "title": "Losing You",
+          "time": "23:16"
+        },
+        {
+          "n": 9,
+          "artist": "Momo",
+          "title": "Alvoreço",
+          "time": "27:36"
+        },
+        {
+          "n": 10,
+          "artist": "Teenage Fanclub",
+          "title": "Sweet Days Waiting",
+          "time": "30:51"
+        }
+      ],
+      "added": "2024-04-18T14:42:09+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2017-07-07-slide-into-summer",
+      "accession": "MIX-013"
+    },
+    {
+      "kind": "mix",
+      "slug": "sideways-sky",
+      "title": "SIDEWAYS SKY",
+      "title_ja": "",
+      "date": "2016-07-01",
+      "description": "くもり　はれま　くもり　はれま　くもり　はれま",
+      "description_ja": "",
+      "tags": [
+        "sky",
+        "sea"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/sideways%20sky.jpg",
+      "audio": "https://themichaelwarren.com/assets/mixes/SIDEWAYS%20SKY.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Rhye",
+          "title": "Open",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Takagi Masakatsu + Miu Sakamoto",
+          "title": "Dancer in the Sky",
+          "time": "3:32"
+        },
+        {
+          "n": 3,
+          "artist": "Cornelius",
+          "title": "Breezin'",
+          "time": "4:25"
+        },
+        {
+          "n": 4,
+          "artist": "HINDS",
+          "title": "Solar Gap",
+          "time": "8:15"
+        },
+        {
+          "n": 5,
+          "artist": "Marcelo Camelo",
+          "title": "Ôô",
+          "time": "10:37"
+        },
+        {
+          "n": 6,
+          "artist": "Ducktails",
+          "title": "Beach Point Pleasant",
+          "time": "13:25"
+        },
+        {
+          "n": 7,
+          "artist": "Antonio Carlos Jobim",
+          "title": "Look to the Sky",
+          "time": "18:20"
+        },
+        {
+          "n": 8,
+          "artist": "Nat King Cole Trio",
+          "title": "A Robin and a Rainbow and a Red, Red Rose",
+          "time": "20:36"
+        },
+        {
+          "n": 9,
+          "artist": "Arcade Fire",
+          "title": "Song on the Beach",
+          "time": "23:06"
+        },
+        {
+          "n": 10,
+          "artist": "Damon Albarn",
+          "title": "Heavy Seas of Love",
+          "time": "26:32"
+        },
+        {
+          "n": 11,
+          "artist": "Ryuichi Sakamoto",
+          "title": "Kizuna",
+          "time": "30:12"
+        }
+      ],
+      "added": "2024-04-20T15:50:38+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2016-07-01-sideways-sky",
+      "accession": "MIX-012"
+    },
+    {
+      "kind": "mix",
+      "slug": "summer-sauna",
+      "title": "SUMMER SAUNA",
+      "title_ja": "",
+      "date": "2016-06-01",
+      "description": "It's too hot to sleep, but not too hot to dream",
+      "description_ja": "",
+      "tags": [
+        "summer",
+        "heat",
+        "dreams"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/SUMMER%20SAUNA.png",
+      "audio": "https://themichaelwarren.com/assets/mixes/SUMMER%20SAUNA.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "The Beach Boys",
+          "title": "Wouldn't It Be Nice",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Bikeride",
+          "title": "Do You Like Ping Pong?",
+          "time": "2:32"
+        },
+        {
+          "n": 3,
+          "artist": "Super Furry Animals",
+          "title": "Miniature",
+          "time": "3:15"
+        },
+        {
+          "n": 4,
+          "artist": "The Appleseed Cast",
+          "title": "Messenger",
+          "time": "3:55"
+        },
+        {
+          "n": 5,
+          "artist": "Frank Ocean",
+          "title": "Fertilizer",
+          "time": "4:42"
+        },
+        {
+          "n": 6,
+          "artist": "Hot Chip",
+          "title": "Burning Up",
+          "time": "5:21"
+        },
+        {
+          "n": 7,
+          "artist": "Phoenix",
+          "title": "Heatwave",
+          "time": "9:30"
+        },
+        {
+          "n": 8,
+          "artist": "advantage Lucy",
+          "title": "真昼",
+          "time": "13:46"
+        },
+        {
+          "n": 9,
+          "artist": "Kassin",
+          "title": "O Que Você Quiser",
+          "time": "19:15"
+        },
+        {
+          "n": 10,
+          "artist": "Nina Simone",
+          "title": "African Mailman",
+          "time": "24:35"
+        },
+        {
+          "n": 11,
+          "artist": "Wilco",
+          "title": "Summer Teeth",
+          "time": "27:42"
+        },
+        {
+          "n": 12,
+          "artist": "Les Baxter",
+          "title": "Some Enchanted Evening",
+          "time": "30:59"
+        },
+        {
+          "n": 13,
+          "artist": "The Beach Boys",
+          "title": "All Summer Long",
+          "time": "34:11"
+        }
+      ],
+      "added": "2024-04-20T15:50:38+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2016-06-01-summer-sauna",
+      "accession": "MIX-011"
+    },
+    {
+      "kind": "mix",
+      "slug": "magic-hour",
+      "title": "MAGIC HOUR",
+      "title_ja": "",
+      "date": "2016-04-01",
+      "description": "Time has gone inside out.",
+      "description_ja": "",
+      "tags": [
+        "magic"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/magic-hour.png",
+      "audio": "https://www.dropbox.com/scl/fi/v5z1r4nmjoxa6r6srzipo/magic-hour.mp3?rlkey=740p0ui9t7g4w3sh3eaxvi9qu&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Damon Albarn",
+          "title": "Parakeet",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Louis Prima & Keely Smith",
+          "title": "That Old Black Magic",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Spoon",
+          "title": "Inside Out",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Sam Prekop",
+          "title": "Magic Step",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Grover Washington Jr.",
+          "title": "Mister Magic",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "Stevie Wonder",
+          "title": "If It's Magic",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "The Flaming Lips",
+          "title": "In The Morning Of The Magicians",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "The Beatles",
+          "title": "Flying",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Dinah Washington",
+          "title": "It's Magic",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "Julianna Barwick",
+          "title": "The Magic Place",
+          "time": "—:—"
+        },
+        {
+          "n": 11,
+          "artist": "Ben Kweller",
+          "title": "Magic",
+          "time": "—:—"
+        },
+        {
+          "n": 12,
+          "artist": "Joel Alme",
+          "title": "I Remember",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-18T14:42:09+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2016-04-01-magic-hour",
+      "accession": "MIX-010"
+    },
+    {
+      "kind": "mix",
+      "slug": "heart-of-gold",
+      "title": "Heart of Gold",
+      "title_ja": "",
+      "date": "2015-06-01",
+      "description": "heart and soul, I beg to be adored — yes, and I lost control and tumbled overboard, gladly — that magic night we kissed, there in the moon mist",
+      "description_ja": "",
+      "tags": [
+        "heart",
+        "gold",
+        "oldies"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/HEART-OF-GOLD.jpeg",
+      "audio": "https://themichaelwarren.com/assets/mixes/HEART%20OF%20GOLD.m4a",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "The Beatles",
+          "title": "Real Love",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Teenage Fanclub",
+          "title": "I Don't Want Control of You",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Bob Dylan",
+          "title": "You Changed My Life",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Erlend Øye",
+          "title": "Whistler",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Lloyd Price",
+          "title": "I'm Glad, Glad",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "The Cleftones",
+          "title": "Heart and Soul",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Esquivel",
+          "title": "My Number One Love",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Neil Young",
+          "title": "Razor Love",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Beck",
+          "title": "Heart Is a Drum",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "Ella Fitzgerald",
+          "title": "He Loves and She Loves",
+          "time": "—:—"
+        },
+        {
+          "n": 11,
+          "artist": "Belle and Sebastian",
+          "title": "There's Too Much Love",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-20T15:50:38+09:00",
+      "updated": "2025-10-02T22:40:37+09:00",
+      "legacy_path": "/mixes/2015-05-01-heart-of-gold",
+      "accession": "MIX-008"
+    },
+    {
+      "kind": "mix",
+      "slug": "long-time",
+      "title": "Faz Tempo",
+      "title_ja": "",
+      "date": "2015-06-01",
+      "description": "Um canto pra gente fica, na cidade ou pelo litoral",
+      "description_ja": "",
+      "tags": [
+        "ancient egypt",
+        "france",
+        "oldies"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/Long%20Time%20-%20Faz%20Tempo%20(2023).png",
+      "audio": "https://themichaelwarren.com/assets/mixes/Long%20Time%20%7C%20Faz%20Tempo.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Marcelo Camelo",
+          "title": "Copacabana",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Sloan",
+          "title": "Cleopatra",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Banda Do Mar",
+          "title": "Cicade Nova",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Monique Thubert",
+          "title": "Avec les Oreilles",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Louis Prima",
+          "title": "Just One Of Those Things",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "Slim Gaillard",
+          "title": "Lady Be Good",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Banda Do Mar",
+          "title": "Faz Tempo",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "James Ray",
+          "title": "I've Got My Mind Set On You",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Michael Jackson & Justin Timberlake",
+          "title": "Love Never Felt So Good",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "Sloan",
+          "title": "You've Got A Lot On Your Mind",
+          "time": "—:—"
+        },
+        {
+          "n": 11,
+          "artist": "Les Baxter",
+          "title": "I May Be Wrong",
+          "time": "—:—"
+        },
+        {
+          "n": 12,
+          "artist": "Banda Do Mar",
+          "title": "Dia Clarear",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-20T15:50:38+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2015-06-01-long-time",
+      "accession": "MIX-009"
+    },
+    {
+      "kind": "mix",
+      "slug": "primavera-ultimata",
+      "title": "PRIMAVERA ULTIMATA",
+      "title_ja": "",
+      "date": "2015-04-01",
+      "description": "Close your eyes and open your heart to the one who's dreaming of you",
+      "description_ja": "",
+      "tags": [
+        "spring",
+        "pure",
+        "quiet"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/PRIMAVERA%20ULTIMATA.jpg",
+      "audio": "https://themichaelwarren.com/assets/mixes/primavera%20ultimata.m4a",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Tom Waits",
+          "title": "You Can Never Hold Back Spring",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "キリンジ (Kirinji)",
+          "title": "早春 (Early Spring)",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "David Bowie",
+          "title": "Where Are We Now?",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Nat King Cole",
+          "title": "You Stepped Out of a Dream",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Bikeride",
+          "title": "A Dancer's Feet Are Not So Neat",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "Lawrence Welk",
+          "title": "Calcutta",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Marcelo Camelo",
+          "title": "Pretinha",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Esquivel",
+          "title": "Primavera",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Blossom Dearie",
+          "title": "They Say It's Spring",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "Moondog",
+          "title": "Single Foot",
+          "time": "—:—"
+        },
+        {
+          "n": 11,
+          "artist": "Bob Dorough",
+          "title": "It Could Happen to You",
+          "time": "—:—"
+        },
+        {
+          "n": 12,
+          "artist": "Ken Nordine",
+          "title": "Green",
+          "time": "—:—"
+        },
+        {
+          "n": 13,
+          "artist": "The Sea and Cake",
+          "title": "Mirrors",
+          "time": "—:—"
+        },
+        {
+          "n": 14,
+          "artist": "キリンジ (Kirinji)",
+          "title": "きもだめし (Test of Courage)",
+          "time": "—:—"
+        },
+        {
+          "n": 15,
+          "artist": "Tom Waits",
+          "title": "World Keeps Turning",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-20T16:43:23+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2015-04-01-primavera-ultimata",
+      "accession": "MIX-007"
+    },
+    {
+      "kind": "mix",
+      "slug": "thinking-of-you-dear",
+      "title": "THINKING OF YOU DEAR",
+      "title_ja": "",
+      "date": "2015-03-01",
+      "description": "Some lights never go out",
+      "description_ja": "",
+      "tags": [
+        "sugary sweet",
+        "hip hop",
+        "pop"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/Thinking-Of-You-Dear.jpeg",
+      "audio": "https://themichaelwarren.com/assets/mixes/THINKING%20OF%20YOU%20DEAR.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Oskar Linnros",
+          "title": "Från och med Du",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "The Sapphires",
+          "title": "Oh So Soon",
+          "time": "3:10"
+        },
+        {
+          "n": 3,
+          "artist": "くるり (Quruli)",
+          "title": "旅の途中 (On a Journey)",
+          "time": "5:53"
+        },
+        {
+          "n": 4,
+          "artist": "Ray Barbee",
+          "title": "Yeppers",
+          "time": "8.27"
+        },
+        {
+          "n": 5,
+          "artist": "Johnny Greenwood",
+          "title": "Electric Counterpoint: II. Slow",
+          "time": "13:41"
+        },
+        {
+          "n": 6,
+          "artist": "She & Him",
+          "title": "I Could've Been Your Girl",
+          "time": "17:04"
+        },
+        {
+          "n": 7,
+          "artist": "L.C. Cooke",
+          "title": "Put Me Down Easy",
+          "time": "20:13"
+        },
+        {
+          "n": 8,
+          "artist": "Nina Simone",
+          "title": "Trouble In Mind",
+          "time": "22:42"
+        },
+        {
+          "n": 9,
+          "artist": "田我流 (Dengaryu)",
+          "title": "アレかも、、 (This Might Be...)",
+          "time": "25:21"
+        },
+        {
+          "n": 10,
+          "artist": "Youth Lagoon",
+          "title": "Afternoon",
+          "time": "29:55"
+        }
+      ],
+      "added": "2024-04-20T15:50:38+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2015-thinking-of-you-dear",
+      "accession": "MIX-006"
+    },
+    {
+      "kind": "mix",
+      "slug": "homewalk",
+      "title": "Homewalk",
+      "title_ja": "",
+      "date": "2014-10-01",
+      "description": "",
+      "description_ja": "",
+      "tags": [
+        "fall",
+        "walking",
+        "home"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/HOMEWALK.jpeg",
+      "audio": "",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Arcade Fire",
+          "title": "We're All Leaving",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "Blossom Dearie",
+          "title": "I Walk A Little Faster",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Erroll Garner Trio",
+          "title": "Penthouse Serenade (When We're Alone)",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Les Baxter",
+          "title": "Walking My Baby Back Home",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "Duke Ellington",
+          "title": "African Flowers",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "Art Tatum",
+          "title": "Flying Home",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Cannonbal Adderley Quintet",
+          "title": "Limehouse Blues",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Dustin O'Halloran",
+          "title": "The Walk Home",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "Vashti Bunyan",
+          "title": "Wayward",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "Takagi Masakatsu + Miu Sakamoto",
+          "title": "Sky Walker",
+          "time": "—:—"
+        },
+        {
+          "n": 11,
+          "artist": "Pat Metheny",
+          "title": "Last Train Home",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-21T08:32:26+09:00",
+      "updated": "2024-08-31T14:56:29+09:00",
+      "legacy_path": "/mixes/2014-10-01-homewalk",
+      "accession": "MIX-005"
+    },
+    {
+      "kind": "mix",
+      "slug": "must-be-alright",
+      "title": "MUST BE ALRIGHT",
+      "title_ja": "",
+      "date": "2014-05-01",
+      "description": "Come clouds of gray on rainy days, no, nothin' seems to bother me",
+      "description_ja": "",
+      "tags": [
+        "brazil",
+        "girl groups",
+        "doo wop"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/must-be-alright.png",
+      "audio": "https://themichaelwarren.com/assets/mixes/must-be-alright.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Marcelo Camelo",
+          "title": "A noite",
+          "time": "—:—"
+        },
+        {
+          "n": 2,
+          "artist": "The Isley Brothers",
+          "title": "My Love Is Your Love (Forever)",
+          "time": "—:—"
+        },
+        {
+          "n": 3,
+          "artist": "Geoff Muldaur and Michael Kamen",
+          "title": "Brazil",
+          "time": "—:—"
+        },
+        {
+          "n": 4,
+          "artist": "Blossom Dearie",
+          "title": "It's Love",
+          "time": "—:—"
+        },
+        {
+          "n": 5,
+          "artist": "The Bobbettes",
+          "title": "Rock And Ree An Zole",
+          "time": "—:—"
+        },
+        {
+          "n": 6,
+          "artist": "The Commands",
+          "title": "Must Be Alright",
+          "time": "—:—"
+        },
+        {
+          "n": 7,
+          "artist": "Häkan Hellström",
+          "title": "Ett goddag glider in i ett adjo",
+          "time": "—:—"
+        },
+        {
+          "n": 8,
+          "artist": "Benjamin Gibbard",
+          "title": "Duncan, Where Have You Gone?",
+          "time": "—:—"
+        },
+        {
+          "n": 9,
+          "artist": "The Drifters",
+          "title": "Honey Love",
+          "time": "—:—"
+        },
+        {
+          "n": 10,
+          "artist": "Kassin + 2",
+          "title": "Futurismo",
+          "time": "—:—"
+        }
+      ],
+      "added": "2024-04-13T16:56:32+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2014-must-be-alright",
+      "accession": "MIX-004"
+    },
+    {
+      "kind": "mix",
+      "slug": "journey-home",
+      "title": "JOURNEY HOME",
+      "title_ja": "",
+      "date": "2012-06-01",
+      "description": "over the green shadow of the forest",
+      "description_ja": "",
+      "tags": [
+        "journey",
+        "home"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/Journey-Home.jpeg",
+      "audio": "https://www.dropbox.com/scl/fi/bhlwiztm5egyxp90tibaw/journey-home.mp3?rlkey=izhf4109823ij2epo1nehvib4&raw=1",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Björn Olsson",
+          "title": "Juli",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "advantage Lucy",
+          "title": "weekend wonder",
+          "time": "3:15"
+        },
+        {
+          "n": 3,
+          "artist": "Mose Se 'Fan Fan'",
+          "title": "Molema",
+          "time": "5:24"
+        },
+        {
+          "n": 4,
+          "artist": "Maria Schneider Jazz Orchestra",
+          "title": "Hang Gliding",
+          "time": "14:58"
+        },
+        {
+          "n": 5,
+          "artist": "Björn Olsson",
+          "title": "Anna Norling",
+          "time": "28:08"
+        },
+        {
+          "n": 6,
+          "artist": "Miklós Perényi and Zoltán Kocsis",
+          "title": "Saint-Saëns: Carnival Of The Animals, The Swan",
+          "time": "30:54"
+        },
+        {
+          "n": 7,
+          "artist": "Haruka Nakamura",
+          "title": "Sign",
+          "time": "35:55"
+        },
+        {
+          "n": 8,
+          "artist": "advantage Lucy",
+          "title": "my little holiday",
+          "time": "38:00"
+        },
+        {
+          "n": 9,
+          "artist": "Maria Schneider Jazz Orchestra",
+          "title": "Journey Home",
+          "time": "42:26"
+        }
+      ],
+      "added": "2024-04-20T15:50:38+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2012-journey-home",
+      "accession": "MIX-003"
+    },
+    {
+      "kind": "mix",
+      "slug": "in-search-of-ordinary-things",
+      "title": "In Search of Ordinary Things",
+      "title_ja": "",
+      "date": "2010-08-01",
+      "description": "I started out in search of ordinary things, how much of a tree bends in the wind?",
+      "description_ja": "",
+      "tags": [
+        "ordinary",
+        "quiet"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/IN%20SEARCH%20OF%20ORDINARY%20THINGS.jpeg",
+      "audio": "https://themichaelwarren.com/assets/mixes/in%20search%20of%20ordinary%20things.m4a",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "The Low Anthem",
+          "title": "Charlie Darwin",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Riceboy Sleeps",
+          "title": "Indian Summer",
+          "time": "4:29"
+        },
+        {
+          "n": 3,
+          "artist": "Bill Callahan",
+          "title": "Jim Cain",
+          "time": "13:33"
+        },
+        {
+          "n": 4,
+          "artist": "Tom Waits",
+          "title": "Fawn",
+          "time": "18:09"
+        },
+        {
+          "n": 5,
+          "artist": "Midlake",
+          "title": "Fortune",
+          "time": "19:50"
+        },
+        {
+          "n": 6,
+          "artist": "Kiln",
+          "title": "Airplaneshadow",
+          "time": "21:52"
+        },
+        {
+          "n": 7,
+          "artist": "Max Richter",
+          "title": "Cradle Song for A (Interstate B3)",
+          "time": "27:10"
+        },
+        {
+          "n": 8,
+          "artist": "Rocky Votolato",
+          "title": "White Daisy Passing",
+          "time": "29:21"
+        },
+        {
+          "n": 9,
+          "artist": "Kings of Convenience",
+          "title": "24-25",
+          "time": "32:30"
+        },
+        {
+          "n": 10,
+          "artist": "The Beatles",
+          "title": "Let It Be (Demo)",
+          "time": "36:05"
+        }
+      ],
+      "added": "2024-04-20T15:50:38+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2010-in-search-of-ordinary-things",
+      "accession": "MIX-002"
+    },
+    {
+      "kind": "mix",
+      "slug": "everyone-and-friends-and-family",
+      "title": "Everyone and Friends and Family",
+      "title_ja": "",
+      "date": "2009-08-01",
+      "description": "Listen up and I'll tell a story about an artist growing old",
+      "description_ja": "",
+      "tags": [
+        "friends",
+        "family",
+        "groove"
+      ],
+      "image": "https://themichaelwarren.com/assets/images/mixes/Everyone%20and%20Friends%20and%20Family.png",
+      "audio": "https://themichaelwarren.com/assets/mixes/Everyone%20and%20Friends%20and%20Family.mp3",
+      "notes": "",
+      "notes_ja": "",
+      "tracks": [
+        {
+          "n": 1,
+          "artist": "Hallelujah Chicken Run Band",
+          "title": "Mudzimu Ndiringe",
+          "time": "0:00"
+        },
+        {
+          "n": 2,
+          "artist": "Lemon Jelly",
+          "title": "Elements",
+          "time": "3:14"
+        },
+        {
+          "n": 3,
+          "artist": "The Zombies",
+          "title": "She Does Everything For Me",
+          "time": "11:55"
+        },
+        {
+          "n": 4,
+          "artist": "Harry Nilsson",
+          "title": "Down to the Valley (uned.)",
+          "time": "14:07"
+        },
+        {
+          "n": 5,
+          "artist": "Jorge Ben",
+          "title": "Sem Essa No. 5",
+          "time": "16:40"
+        },
+        {
+          "n": 6,
+          "artist": "The Who",
+          "title": "Miracle Cure",
+          "time": "19:30"
+        },
+        {
+          "n": 7,
+          "artist": "Sondre Lerche",
+          "title": "John, Let Me Go",
+          "time": "19:42"
+        },
+        {
+          "n": 8,
+          "artist": "Marching Band",
+          "title": "For Your Love",
+          "time": "23:46"
+        },
+        {
+          "n": 9,
+          "artist": "Ladysmith Black Mambazo",
+          "title": "Izithembiso Zenkosi",
+          "time": "27:22"
+        },
+        {
+          "n": 10,
+          "artist": "The Band",
+          "title": "The Night They Drove Old Dixie Down",
+          "time": "30:53"
+        },
+        {
+          "n": 11,
+          "artist": "Daniel Johnston",
+          "title": "Story of an Artist",
+          "time": "34:24"
+        },
+        {
+          "n": 12,
+          "artist": "Hallelujah Chicken Run Band",
+          "title": "Chaminuka Mukuru",
+          "time": "39:20"
+        }
+      ],
+      "added": "2024-04-12T19:11:52+09:00",
+      "updated": "2024-04-26T09:57:05+09:00",
+      "legacy_path": "/mixes/2009-08-01-everyone-and-friends-and-family",
+      "accession": "MIX-001"
+    }
+  ],
+  "bands": [
+    {
+      "kind": "band",
+      "slug": "advantage-lucy",
+      "title": "advantage Lucy",
+      "title_ja": "",
+      "order": 1,
+      "description": "I play keyboards for these Japanese indie-pop veterans. Currently working on new songs.",
+      "description_ja": "",
+      "url": "https://advantagelucy.com",
+      "years": "",
+      "added": "2024-04-09T09:49:33+09:00",
+      "updated": "2024-04-23T13:15:34+09:00",
+      "accession": "BAND-001"
+    },
+    {
+      "kind": "band",
+      "slug": "hatsukoi-four",
+      "title": "Hatsukoi Four",
+      "title_ja": "",
+      "order": 2,
+      "description": "Songwriting project with the wonderful Jake Eddie Ehrlich. Mostly love songs.",
+      "description_ja": "",
+      "url": "https://hatsukoifour.com",
+      "years": "",
+      "added": "2024-04-09T09:49:33+09:00",
+      "updated": "2024-04-23T13:15:34+09:00",
+      "accession": "BAND-002"
+    },
+    {
+      "kind": "band",
+      "slug": "honest-people",
+      "title": "Honest People",
+      "title_ja": "",
+      "order": 3,
+      "description": "I lead this revolving team of international rock 'n rollers. Last album Stay Light was released in 2013. New single [Oddball Rising](/songs/oddball-rising) released in January 2023. Working on new songs now.",
+      "description_ja": "",
+      "url": "http://honestpeople.org",
+      "years": "",
+      "added": "2024-04-09T09:49:33+09:00",
+      "updated": "2024-04-23T13:15:34+09:00",
+      "accession": "BAND-003"
+    },
+    {
+      "kind": "band",
+      "slug": "quarry-men",
+      "title": "Quarry Men (クオリー麺)",
+      "title_ja": "",
+      "order": 4,
+      "description": "Beatles cover band. We’ve been called one of the best in Japan. As of September 2019, we’ve covered 165 songs.",
+      "description_ja": "",
+      "url": "https://thequarrymen.jp",
+      "years": "",
+      "added": "2024-04-09T09:49:33+09:00",
+      "updated": "2024-04-23T13:15:34+09:00",
+      "accession": "BAND-004"
+    },
+    {
+      "kind": "band",
+      "slug": "polar-state",
+      "title": "polar state",
+      "title_ja": "",
+      "order": 5,
+      "description": "I played guitar and moog in this band from 2004–2008. Some of the best house shows of all time. First band I ever sang in.",
+      "description_ja": "",
+      "url": "",
+      "years": "2004–2008",
+      "added": "2024-04-09T09:49:33+09:00",
+      "updated": "2024-04-23T13:15:34+09:00",
+      "accession": "BAND-005"
+    },
+    {
+      "kind": "band",
+      "slug": "somerset",
+      "title": "Somerset",
+      "title_ja": "",
+      "order": 6,
+      "description": "I played guitar in this Minneapolis punk rock band from 2002–2004 alongside Matt Broadbent, Forrest Olsen, and Claudio Rivera.",
+      "description_ja": "",
+      "url": "",
+      "years": "2002–2004",
+      "added": "2024-04-09T09:49:33+09:00",
+      "updated": "2024-04-23T13:15:34+09:00",
+      "accession": "BAND-006"
+    },
+    {
+      "kind": "band",
+      "slug": "flipsyde",
+      "title": "flipsyde",
+      "title_ja": "",
+      "order": 7,
+      "description": "Cut my teeth in this ska/punk band from 2000–2002. They were in college, I was in high school, and they gave me shot.",
+      "description_ja": "",
+      "url": "",
+      "years": "2000–2002",
+      "added": "2024-04-09T09:49:33+09:00",
+      "updated": "2024-04-23T13:15:34+09:00",
+      "accession": "BAND-007"
+    }
+  ],
+  "reads": [
+    {
+      "kind": "read",
+      "title": "Kevin Kelly — Better Than Free",
+      "url": "https://kk.org/thetechnium/better-than-fre/",
+      "note": "",
+      "accession": "READ-001"
+    },
+    {
+      "kind": "read",
+      "title": "Grateful Dead Concerts Are Like Baseball Games",
+      "url": "http://www.levity.com/gans/baseball.html",
+      "note": "",
+      "accession": "READ-002"
+    },
+    {
+      "kind": "read",
+      "title": "How to Know If You're Living in a Doom Loop",
+      "url": "https://www.honest-broker.com/p/how-to-know-if-youre-living-in-a",
+      "note": "",
+      "accession": "READ-003"
+    },
+    {
+      "kind": "read",
+      "title": "How We'll Forget John Lennon",
+      "url": "https://web.archive.org/web/20220218084256/https://nautil.us/how-well-forget-john-lennon-7906/",
+      "note": "",
+      "accession": "READ-004"
+    },
+    {
+      "kind": "read",
+      "title": "How We Sort the World: Gregory Murphy on the Psychology of Categories",
+      "url": "https://thereader.mitpress.mit.edu/how-we-sort-the-world-gregory-murphy-on-the-psychology-of-categories/",
+      "note": "",
+      "accession": "READ-005"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
+import type { Archive, Entry, Lang } from './types';
+
+marked.setOptions({ gfm: true, breaks: false });
+
+/** Markdown → sanitised HTML. Internal links get the current language prefix. */
+export function renderMd(md: string, lang: Lang): string {
+  if (!md) return '';
+  const html = marked.parse(md, { async: false }) as string;
+  const clean = DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+  return clean
+    .replace(/href="\/(?!en\/|ja\/)([^"]*)"/g, `href="/${lang}/$1"`)
+    .replace(/<a href="(https?:[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
+}
+
+const JST = 'Asia/Tokyo';
+
+/** "2024-10-29 21:10" in JST — the archive's clock. */
+export function stamp(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(+d)) return '—';
+  const p = new Intl.DateTimeFormat('en-CA', {
+    timeZone: JST,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(d);
+  const g = (t: string) => p.find((x) => x.type === t)?.value ?? '';
+  return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
+}
+
+export const day = (iso: string | null | undefined) => (iso ? stamp(iso).slice(0, 10) : '—');
+export const yearOf = (date: string) => date?.slice(0, 4) || '—';
+
+/** "1:02:03" / "12:34" → seconds */
+export function toSeconds(t: string): number {
+  const parts = t.split(':').map(Number);
+  if (parts.some(isNaN)) return 0;
+  return parts.reduce((acc, n) => acc * 60 + n, 0);
+}
+
+export function fmtTime(s: number): string {
+  if (!isFinite(s) || s < 0) s = 0;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = Math.floor(s % 60);
+  const mm = h ? String(m).padStart(2, '0') : String(m);
+  return `${h ? h + ':' : ''}${mm}:${String(sec).padStart(2, '0')}`;
+}
+
+export function groupByYear<T extends { date: string }>(items: T[]): [string, T[]][] {
+  const map = new Map<string, T[]>();
+  for (const it of items) {
+    const y = yearOf(it.date);
+    if (!map.has(y)) map.set(y, []);
+    map.get(y)!.push(it);
+  }
+  return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+}
+
+export const pathOf = (e: Entry): string =>
+  e.kind === 'song' ? `/songs/${e.slug}` : e.kind === 'mix' ? `/mixes/${e.slug}` : e.kind === 'band' ? `/bands/${e.slug}` : `/news/${e.slug}`;
+
+/** Everything with a record line, newest-filed first. */
+export function allEntries(a: Archive): Entry[] {
+  return [...a.news, ...a.songs, ...a.mixes, ...a.bands].sort((x, y) => (y.added ?? '').localeCompare(x.added ?? ''));
+}
+
+export function allTags(a: Archive): [string, number][] {
+  const counts = new Map<string, number>();
+  for (const e of [...a.songs, ...a.mixes, ...a.news]) for (const t of e.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+}
+
+export const tagPath = (t: string) => `/tags/${encodeURIComponent(t)}`;

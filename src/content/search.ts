@@ -1,0 +1,142 @@
+import type { Archive, Lang } from './types';
+import { pathOf } from './util';
+
+export interface Hit {
+  kind: 'song' | 'mix' | 'band' | 'news' | 'read' | 'track' | 'page';
+  title: string;
+  sub: string; // context line (matched snippet, artist, etc.)
+  href: string; // language-less path, or absolute URL for reads
+  accession?: string;
+  date?: string;
+  score: number;
+  at?: number; // seconds into a mix, for tracklist hits
+}
+
+interface Doc {
+  kind: Hit['kind'];
+  title: string;
+  href: string;
+  accession?: string;
+  date?: string;
+  fields: { text: string; weight: number }[];
+  sub?: string;
+  at?: number;
+}
+
+/** Lowercase, strip accents, fold full-width → half-width so "Étoile" ≈ "etoile" and "ＡＢＣ" ≈ "abc". */
+const norm = (s: string) =>
+  s
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+
+export function buildIndex(a: Archive, lang: Lang): Doc[] {
+  const docs: Doc[] = [];
+  const both = (en: string, ja: string) => (lang === 'ja' ? `${ja} ${en}` : `${en} ${ja}`);
+  for (const s of a.songs)
+    docs.push({
+      kind: 'song',
+      title: (lang === 'ja' && s.title_ja) || s.title,
+      href: pathOf(s),
+      accession: s.accession,
+      date: s.date,
+      fields: [
+        { text: both(s.title, s.title_ja), weight: 10 },
+        { text: s.tags.join(' ') + ' ' + s.accession, weight: 5 },
+        { text: both(s.description, s.description_ja), weight: 3 },
+        { text: s.lyrics, weight: 2 },
+        { text: both(s.notes, s.notes_ja), weight: 1 },
+      ],
+    });
+  for (const m of a.mixes) {
+    docs.push({
+      kind: 'mix',
+      title: (lang === 'ja' && m.title_ja) || m.title,
+      href: pathOf(m),
+      accession: m.accession,
+      date: m.date,
+      fields: [
+        { text: both(m.title, m.title_ja), weight: 10 },
+        { text: m.tags.join(' ') + ' ' + m.accession, weight: 5 },
+        { text: both(m.description, m.description_ja), weight: 3 },
+        { text: both(m.notes, m.notes_ja), weight: 1 },
+      ],
+    });
+    for (const t of m.tracks)
+      docs.push({
+        kind: 'track',
+        title: `${t.artist} — ${t.title}`,
+        sub: `${m.title} · ${t.time}`,
+        href: pathOf(m) + `#t${t.n}`,
+        accession: m.accession,
+        date: m.date,
+        fields: [{ text: `${t.artist} ${t.title}`, weight: 6 }],
+      });
+  }
+  for (const b of a.bands)
+    docs.push({
+      kind: 'band',
+      title: b.title,
+      href: pathOf(b),
+      accession: b.accession,
+      fields: [
+        { text: both(b.title, b.title_ja), weight: 10 },
+        { text: both(b.description, b.description_ja), weight: 2 },
+      ],
+    });
+  for (const n of a.news)
+    docs.push({
+      kind: 'news',
+      title: (lang === 'ja' && n.title_ja) || n.title,
+      href: pathOf(n),
+      accession: n.accession,
+      date: n.date,
+      fields: [
+        { text: both(n.title, n.title_ja) + ' ' + n.date, weight: 8 },
+        { text: both(n.body, n.body_ja), weight: 2 },
+      ],
+    });
+  for (const r of a.reads)
+    docs.push({ kind: 'read', title: r.title, href: r.url, accession: r.accession, fields: [{ text: `${r.title} ${r.note}`, weight: 6 }] });
+  return docs;
+}
+
+function snippet(text: string, q: string): string {
+  const flat = text.replace(/\s+/g, ' ');
+  const i = norm(flat).indexOf(q);
+  if (i < 0) return '';
+  const start = Math.max(0, i - 30);
+  return (start > 0 ? '…' : '') + flat.slice(start, i + q.length + 50) + (i + q.length + 50 < flat.length ? '…' : '');
+}
+
+/** Every term must match somewhere; score by field weight, title-prefix bonus. */
+export function search(docs: Doc[], query: string, limit = 40): Hit[] {
+  const terms = norm(query).split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  const hits: Hit[] = [];
+  for (const d of docs) {
+    let score = 0;
+    let sub = d.sub ?? '';
+    let ok = true;
+    for (const t of terms) {
+      let best = 0;
+      for (const f of d.fields) {
+        const hay = norm(f.text);
+        if (hay.includes(t)) {
+          best = Math.max(best, f.weight);
+          if (!sub && f.weight <= 3) sub = snippet(f.text, t);
+        }
+      }
+      if (!best) {
+        ok = false;
+        break;
+      }
+      score += best;
+    }
+    if (!ok) continue;
+    if (norm(d.title).startsWith(terms[0])) score += 4;
+    if (d.kind === 'track') score -= 1; // full entries outrank tracklist rows
+    hits.push({ kind: d.kind, title: d.title, sub, href: d.href, accession: d.accession, date: d.date, score, at: d.at });
+  }
+  return hits.sort((a, b) => b.score - a.score || (b.date ?? '').localeCompare(a.date ?? '')).slice(0, limit);
+}

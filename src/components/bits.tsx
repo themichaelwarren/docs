@@ -1,0 +1,120 @@
+import { Link } from 'react-router-dom';
+import type { Lang, Mix, Recorded, Song } from '../content/types';
+import { renderMd, stamp, tagPath } from '../content/util';
+import { useHref, useLang, useT } from '../i18n/lang';
+import { usePlayer } from '../player/PlayerContext';
+import { toItem } from '../player/toItem';
+
+/** The archival record line: accession · released · filed · updated (JST). */
+export function RecordLine({ item, date }: { item: Recorded; date?: string }) {
+  const t = useT();
+  return (
+    <dl className="record">
+      <div>
+        <dt>No.</dt>
+        <dd className="acc">{item.accession}</dd>
+      </div>
+      {date && (
+        <div>
+          <dt>{t.released}</dt>
+          <dd>{date}</dd>
+        </div>
+      )}
+      <div>
+        <dt>{t.added}</dt>
+        <dd>
+          <time dateTime={item.added ?? undefined}>{stamp(item.added)}</time>
+        </dd>
+      </div>
+      <div>
+        <dt>{t.updated}</dt>
+        <dd>
+          <time dateTime={item.updated ?? undefined}>{stamp(item.updated)}</time> {t.timezone}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+export function Tags({ tags }: { tags: string[] }) {
+  const href = useHref();
+  if (!tags.length) return null;
+  return (
+    <ul className="tags">
+      {tags.map((tag) => (
+        <li key={tag}>
+          <Link to={href(tagPath(tag))}>#{tag}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Md({ md, className }: { md: string; className?: string }) {
+  const lang = useLang();
+  if (!md) return null;
+  return <div className={`md ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: renderMd(md, lang) }} />;
+}
+
+export function FallbackNote({ show }: { show: boolean }) {
+  const t = useT();
+  return show ? <span className="fallback">[{t.englishOnly}]</span> : null;
+}
+
+export function PlayButton({ entry, compact }: { entry: Song | Mix; compact?: boolean }) {
+  const p = usePlayer();
+  const t = useT();
+  const lang = useLang();
+  if (!entry.audio) return <span className="dim small">{t.noAudio}</span>;
+  const isCur = p.isCurrent(entry.accession);
+  const playing = isCur && p.playing;
+  return (
+    <span className="play-group">
+      <button
+        className={`play-btn${playing ? ' is-playing' : ''}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isCur) p.toggle();
+          else p.play(toItem(entry, lang));
+        }}
+        aria-label={playing ? t.pause : t.play}
+      >
+        {playing ? '❚❚' : '▶'}
+        {!compact && <span> {playing ? t.pause : t.play}</span>}
+      </button>
+      {!compact && !isCur && (
+        <button
+          className="linkish small"
+          onClick={() => p.enqueue(toItem(entry, lang))}
+          title={t.queue}
+          aria-label={t.queue}
+        >
+          + {t.queue}
+        </button>
+      )}
+    </span>
+  );
+}
+
+export function Crumbs({ trail }: { trail: { label: string; to?: string }[] }) {
+  const href = useHref();
+  const t = useT();
+  return (
+    <nav className="crumbs" aria-label="breadcrumb">
+      <Link to={href('/')}>{t.archive}</Link>
+      {trail.map((c, i) => (
+        <span key={i}>
+          <span className="sep">/</span>
+          {c.to ? <Link to={href(c.to)}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+export function kindLabel(kind: string, t: ReturnType<typeof useT>) {
+  return ({ song: t.kindSong, mix: t.kindMix, band: t.kindBand, news: t.kindNews, read: t.kindRead, track: t.tracklist } as Record<string, string>)[kind] ?? kind;
+}
+
+export const titleOf = (e: { title: string; title_ja?: string }, lang: Lang) => (lang === 'ja' && e.title_ja) || e.title;

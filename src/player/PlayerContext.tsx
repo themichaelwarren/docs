@@ -1,0 +1,256 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Track } from '../content/types';
+import { toSeconds } from '../content/util';
+
+/**
+ * One <audio> element lives here, above the router, so playback keeps going
+ * while you click around the archive. Queue + position persist in
+ * localStorage so a reload comes back (paused) where you left off.
+ */
+export interface PlayerItem {
+  id: string; // accession, e.g. MIX-027
+  kind: 'song' | 'mix';
+  title: string;
+  subtitle: string;
+  image: string;
+  src: string;
+  path: string; // language-less in-app path to its archive page
+  tracks?: Track[];
+}
+
+interface PlayerState {
+  queue: PlayerItem[];
+  index: number;
+  playing: boolean;
+  time: number;
+  duration: number;
+  buffering: boolean;
+}
+
+interface PlayerApi extends PlayerState {
+  current: PlayerItem | null;
+  currentTrack: Track | null;
+  play: (item: PlayerItem, at?: number) => void;
+  playList: (items: PlayerItem[], start?: number) => void;
+  enqueue: (item: PlayerItem) => void;
+  toggle: () => void;
+  seek: (t: number) => void;
+  next: () => void;
+  prev: () => void;
+  jump: (i: number) => void;
+  remove: (i: number) => void;
+  clear: () => void;
+  isCurrent: (id: string) => boolean;
+}
+
+const KEY = 'tmw.player';
+const Ctx = createContext<PlayerApi | null>(null);
+
+function load(): Pick<PlayerState, 'queue' | 'index' | 'time'> {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && Array.isArray(s.queue)) return { queue: s.queue, index: Math.min(s.index ?? 0, s.queue.length - 1), time: s.time ?? 0 };
+  } catch {
+    /* ignore */
+  }
+  return { queue: [], index: 0, time: 0 };
+}
+
+export function PlayerProvider({ children }: { children: ReactNode }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const restored = useRef(load());
+  const pendingSeek = useRef<number | null>(restored.current.time || null);
+  const autoplay = useRef(false);
+  const [state, setState] = useState<PlayerState>({
+    ...restored.current,
+    playing: false,
+    duration: 0,
+    buffering: false,
+  });
+
+  const current = state.queue[state.index] ?? null;
+
+  // Persist queue + position (throttled by the timeupdate cadence)
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify({ queue: state.queue, index: state.index, time: Math.floor(state.time) }));
+  }, [state.queue, state.index, Math.floor(state.time / 5)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Load a new source when the current item changes
+  useEffect(() => {
+    const el = audio.current;
+    if (!el) return;
+    if (!current) {
+      el.removeAttribute('src');
+      el.load();
+      return;
+    }
+    if (el.dataset.id !== current.id) {
+      el.dataset.id = current.id;
+      el.src = current.src;
+      el.load();
+    }
+    if (autoplay.current) el.play().catch(() => undefined);
+  }, [current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const set = (p: Partial<PlayerState>) => setState((s) => ({ ...s, ...p }));
+
+  const play = useCallback((item: PlayerItem, at?: number) => {
+    autoplay.current = true;
+    pendingSeek.current = at ?? null;
+    setState((s) => {
+      const i = s.queue.findIndex((q) => q.id === item.id);
+      if (i === s.index && audio.current?.dataset.id === item.id) {
+        // already loaded: just seek / resume
+        if (at != null && audio.current) audio.current.currentTime = at;
+        audio.current?.play().catch(() => undefined);
+        pendingSeek.current = null;
+        return s;
+      }
+      if (i >= 0) return { ...s, index: i, time: 0 };
+      const queue = [...s.queue.slice(0, s.index + 1), item, ...s.queue.slice(s.index + 1)];
+      return { ...s, queue, index: s.queue.length ? s.index + 1 : 0, time: 0 };
+    });
+  }, []);
+
+  const playList = useCallback((items: PlayerItem[], start = 0) => {
+    if (!items.length) return;
+    autoplay.current = true;
+    pendingSeek.current = null;
+    if (audio.current) audio.current.dataset.id = '';
+    setState((s) => ({ ...s, queue: items, index: start, time: 0 }));
+  }, []);
+
+  const enqueue = useCallback((item: PlayerItem) => {
+    setState((s) => (s.queue.some((q) => q.id === item.id) ? s : { ...s, queue: [...s.queue, item] }));
+  }, []);
+
+  const toggle = useCallback(() => {
+    const el = audio.current;
+    if (!el || !el.src) return;
+    autoplay.current = true;
+    if (el.paused) el.play().catch(() => undefined);
+    else el.pause();
+  }, []);
+
+  const seek = useCallback((t: number) => {
+    if (audio.current) audio.current.currentTime = t;
+    set({ time: t });
+  }, []);
+
+  const jump = useCallback((i: number) => {
+    autoplay.current = true;
+    pendingSeek.current = null;
+    setState((s) => (i >= 0 && i < s.queue.length ? { ...s, index: i, time: 0 } : s));
+  }, []);
+
+  const next = useCallback(() => {
+    setState((s) => {
+      if (s.index + 1 >= s.queue.length) return s;
+      autoplay.current = true;
+      pendingSeek.current = null;
+      return { ...s, index: s.index + 1, time: 0 };
+    });
+  }, []);
+
+  const prev = useCallback(() => {
+    const el = audio.current;
+    if (el && el.currentTime > 5) {
+      el.currentTime = 0;
+      return;
+    }
+    setState((s) => {
+      if (s.index === 0) return s;
+      autoplay.current = true;
+      pendingSeek.current = null;
+      return { ...s, index: s.index - 1, time: 0 };
+    });
+  }, []);
+
+  const remove = useCallback((i: number) => {
+    setState((s) => {
+      const queue = s.queue.filter((_, j) => j !== i);
+      const index = i < s.index ? s.index - 1 : Math.min(s.index, Math.max(0, queue.length - 1));
+      return { ...s, queue, index };
+    });
+  }, []);
+
+  const clear = useCallback(() => {
+    audio.current?.pause();
+    setState((s) => ({ ...s, queue: [], index: 0, time: 0, playing: false, duration: 0 }));
+  }, []);
+
+  // Which track of a mix is playing, from the tracklist's timestamps
+  const currentTrack = useMemo(() => {
+    const tracks = current?.tracks;
+    if (!tracks?.length) return null;
+    let found: Track | null = null;
+    for (const t of tracks) if (toSeconds(t.time) <= state.time + 0.5) found = t;
+    return found;
+  }, [current, state.time]);
+
+  // Lock screen / media keys
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !current) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: currentTrack ? `${currentTrack.artist} — ${currentTrack.title}` : current.title,
+      artist: currentTrack ? current.title : current.subtitle,
+      album: '(the) Michael Warren Archives',
+      artwork: current.image ? [{ src: current.image, sizes: '512x512' }] : [],
+    });
+    navigator.mediaSession.setActionHandler('play', toggle);
+    navigator.mediaSession.setActionHandler('pause', toggle);
+    navigator.mediaSession.setActionHandler('nexttrack', next);
+    navigator.mediaSession.setActionHandler('previoustrack', prev);
+    navigator.mediaSession.setActionHandler('seekto', (d) => d.seekTime != null && seek(d.seekTime));
+  }, [current, currentTrack, toggle, next, prev, seek]);
+
+  const api: PlayerApi = {
+    ...state,
+    current,
+    currentTrack,
+    play,
+    playList,
+    enqueue,
+    toggle,
+    seek,
+    next,
+    prev,
+    jump,
+    remove,
+    clear,
+    isCurrent: (id) => current?.id === id,
+  };
+
+  return (
+    <Ctx.Provider value={api}>
+      {children}
+      <audio
+        ref={audio}
+        preload="metadata"
+        onLoadedMetadata={(e) => {
+          const el = e.currentTarget;
+          if (pendingSeek.current != null) {
+            el.currentTime = pendingSeek.current;
+            pendingSeek.current = null;
+          }
+          set({ duration: el.duration });
+        }}
+        onTimeUpdate={(e) => set({ time: e.currentTarget.currentTime })}
+        onPlay={() => set({ playing: true })}
+        onPause={() => set({ playing: false })}
+        onWaiting={() => set({ buffering: true })}
+        onPlaying={() => set({ buffering: false, playing: true })}
+        onEnded={() => {
+          set({ playing: false });
+          next();
+        }}
+      />
+    </Ctx.Provider>
+  );
+}
+
+export function usePlayer() {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('usePlayer outside PlayerProvider');
+  return c;
+}
