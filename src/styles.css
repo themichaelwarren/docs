@@ -2320,3 +2320,14 @@ svg.ico {
   text-overflow: ellipsis;
   max-width: 100%;
 }
+
+/* ---------- search: tags, pages, actions ---------- */
+.search-hits li.no-hits {
+  display: block;
+  cursor: default;
+}
+.search-hits li.hit-tag .hit-title,
+.search-hits li.hit-page .hit-title,
+.search-hits li.hit-action .hit-title {
+  color: var(--link);
+}

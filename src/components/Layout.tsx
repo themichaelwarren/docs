@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
@@ -6,7 +6,7 @@ import { stamp } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
 import PlayerBar, { FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
-import SearchDialog from './SearchDialog';
+import SearchDialog, { type SearchAction } from './SearchDialog';
 import Sidebar from './Sidebar';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -80,6 +80,23 @@ export default function Layout() {
 
   const nextTheme: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' };
   const themeLabel = { system: t.system, light: t.light, dark: t.dark }[theme];
+
+  // Search doubles as a command palette: theme, language, shuffle
+  const searchActions = useMemo<SearchAction[]>(
+    () => [
+      { id: 'theme:dark', title: `${t.theme}: ${t.dark} ☾`, keywords: 'dark mode night theme ダーク テーマ 暗い', sub: theme === 'dark' ? '✓' : undefined },
+      { id: 'theme:light', title: `${t.theme}: ${t.light} ☀`, keywords: 'light mode day theme ライト テーマ 明るい', sub: theme === 'light' ? '✓' : undefined },
+      { id: 'theme:system', title: `${t.theme}: ${t.system} ◐`, keywords: 'auto system mode theme 自動 テーマ', sub: theme === 'system' ? '✓' : undefined },
+      { id: 'lang', title: sw.other === 'ja' ? '日本語で表示' : 'View in English', keywords: 'language japanese english 言語 日本語 英語 nihongo' },
+      ...shuffleModes.map((m) => ({ id: `shuffle:${m.mode}`, title: `${t.shuffle}: ${m.label}`, sub: m.hint, keywords: 'shuffle random play radio シャッフル ランダム' })),
+    ],
+    [t, theme, sw.other, shuffleModes]
+  );
+  const runAction = (id: string) => {
+    if (id.startsWith('theme:')) setTheme(id.slice(6) as Theme);
+    else if (id === 'lang') sw.go();
+    else if (id.startsWith('shuffle:')) shuffle(id.slice(8) as Parameters<typeof shuffle>[0]);
+  };
 
   return (
     <div
@@ -215,7 +232,7 @@ export default function Layout() {
 
       <PlayerBar />
       <FullPlayer />
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} actions={searchActions} onAction={runAction} />
     </div>
   );
 }

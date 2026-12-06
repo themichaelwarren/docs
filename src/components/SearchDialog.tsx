@@ -1,11 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
-import { buildIndex, search } from '../content/search';
+import { actionDocs, buildIndex, pageDocs, search } from '../content/search';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { kindLabel } from './bits';
 
-export default function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export interface SearchAction {
+  id: string;
+  title: string;
+  sub?: string;
+  keywords: string;
+}
+
+export default function SearchDialog({
+  open,
+  onClose,
+  actions = [],
+  onAction,
+}: {
+  open: boolean;
+  onClose: () => void;
+  actions?: SearchAction[];
+  onAction?: (id: string) => void;
+}) {
   const a = useArchive();
   const lang = useLang();
   const t = useT();
@@ -14,7 +31,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const index = useMemo(() => buildIndex(a, lang), [a, lang]);
+  const index = useMemo(() => [...buildIndex(a, lang), ...pageDocs(lang), ...actionDocs(actions)], [a, lang, actions]);
   const hits = useMemo(() => search(index, q), [index, q]);
 
   useEffect(() => {
@@ -31,7 +48,8 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
     const h = hits[i];
     if (!h) return;
     onClose();
-    if (/^https?:/.test(h.href)) window.open(h.href, '_blank', 'noopener');
+    if (h.action) onAction?.(h.action);
+    else if (/^https?:/.test(h.href)) window.open(h.href, '_blank', 'noopener');
     else nav(href(h.href));
   };
 
@@ -58,12 +76,15 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
         />
         {q && (
           <ol className="search-hits">
-            {hits.length === 0 && <li className="dim">{t.noResults}</li>}
+            {hits.length === 0 && <li className="dim no-hits">{t.noResults}</li>}
             {hits.map((h, i) => (
-              <li key={h.kind + h.href + i} className={i === sel ? 'is-sel' : ''} onMouseEnter={() => setSel(i)} onClick={() => go(i)}>
+              <li key={h.kind + h.href + (h.action ?? '') + i} className={`${i === sel ? 'is-sel' : ''} hit-${h.kind}`} onMouseEnter={() => setSel(i)} onClick={() => go(i)}>
                 <span className="hit-kind">{kindLabel(h.kind, t)}</span>
                 <span className="hit-main">
-                  <span className="hit-title">{h.title}</span>
+                  <span className="hit-title">
+                    {h.kind === 'tag' ? '#' : ''}
+                    {h.title}
+                  </span>
                   {h.sub && <span className="hit-sub">{h.sub}</span>}
                 </span>
                 <span className="acc dim">{h.accession}</span>

@@ -115,7 +115,7 @@ export function Crumbs({ trail }: { trail: { label: string; to?: string }[] }) {
 }
 
 export function kindLabel(kind: string, t: ReturnType<typeof useT>) {
-  return ({ song: t.kindSong, mix: t.kindMix, band: t.kindBand, news: t.kindNews, read: t.kindRead, track: t.tracklist } as Record<string, string>)[kind] ?? kind;
+  return ({ song: t.kindSong, mix: t.kindMix, band: t.kindBand, news: t.kindNews, read: t.kindRead, track: t.tracklist, tag: t.kindTag, page: t.kindPage, action: t.kindAction } as Record<string, string>)[kind] ?? kind;
 }
 
 export const titleOf = (e: { title: string; title_ja?: string }, lang: Lang) => (lang === 'ja' && e.title_ja) || e.title;

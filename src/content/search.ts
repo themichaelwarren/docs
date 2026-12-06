@@ -1,8 +1,9 @@
 import type { Archive, Lang } from './types';
-import { pathOf } from './util';
+import { STRINGS } from '../i18n/strings';
+import { allTags, pathOf, tagPath } from './util';
 
 export interface Hit {
-  kind: 'song' | 'mix' | 'band' | 'news' | 'read' | 'track' | 'page';
+  kind: 'song' | 'mix' | 'band' | 'news' | 'read' | 'track' | 'tag' | 'page' | 'action';
   title: string;
   sub: string; // context line (matched snippet, artist, etc.)
   href: string; // language-less path, or absolute URL for reads
@@ -10,9 +11,10 @@ export interface Hit {
   date?: string;
   score: number;
   at?: number; // seconds into a mix, for tracklist hits
+  action?: string; // for 'action' hits: what to run instead of navigating
 }
 
-interface Doc {
+export interface Doc {
   kind: Hit['kind'];
   title: string;
   href: string;
@@ -21,6 +23,7 @@ interface Doc {
   fields: { text: string; weight: number }[];
   sub?: string;
   at?: number;
+  action?: string;
 }
 
 /** Lowercase, strip accents, fold full-width → half-width so "Étoile" ≈ "etoile" and "ＡＢＣ" ≈ "abc". */
@@ -93,12 +96,43 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
       date: n.date,
       fields: [
         { text: both(n.title, n.title_ja) + ' ' + n.date, weight: 8 },
+        { text: n.tags.join(' '), weight: 5 },
         { text: both(n.body, n.body_ja), weight: 2 },
       ],
     });
   for (const r of a.reads)
     docs.push({ kind: 'read', title: r.title, href: r.url, accession: r.accession, fields: [{ text: `${r.title} ${r.note}`, weight: 6 }] });
+  for (const [tag, n] of allTags(a))
+    docs.push({ kind: 'tag', title: tag, sub: `${n} ${STRINGS[lang].entries}`, href: tagPath(tag), fields: [{ text: tag, weight: 10 }] });
   return docs;
+}
+
+/** The site's own pages (sidebar sections), matched in both languages. */
+const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
+  ['/', 'now', 'home top'],
+  ['/news', 'news', 'notes blog'],
+  ['/songs', 'songs', 'music'],
+  ['/mixes', 'mixes', 'dj radio'],
+  ['/bands', 'bands', ''],
+  ['/reads', 'reads', 'links reading'],
+  ['/tags', 'tags', ''],
+  ['/catalogue', 'catalogue', 'index all everything'],
+  ['/years', 'years', 'archive'],
+  ['/about', 'about', 'bio profile'],
+  ['/contact', 'contact', 'email'],
+];
+export function pageDocs(lang: Lang): Doc[] {
+  return PAGES.map(([path, key, extra]) => ({
+    kind: 'page' as const,
+    title: STRINGS[lang][key] as string,
+    href: path,
+    fields: [{ text: `${STRINGS[lang][key]} ${STRINGS[lang === 'ja' ? 'en' : 'ja'][key]} ${extra}`, weight: 10 }],
+  }));
+}
+
+/** Things to do rather than places to go (theme, language, shuffle). */
+export function actionDocs(actions: { id: string; title: string; sub?: string; keywords: string }[]): Doc[] {
+  return actions.map((x) => ({ kind: 'action' as const, title: x.title, sub: x.sub, href: '', action: x.id, fields: [{ text: `${x.title} ${x.keywords}`, weight: 10 }] }));
 }
 
 function snippet(text: string, q: string): string {
@@ -136,7 +170,8 @@ export function search(docs: Doc[], query: string, limit = 40): Hit[] {
     if (!ok) continue;
     if (norm(d.title).startsWith(terms[0])) score += 4;
     if (d.kind === 'track') score -= 1; // full entries outrank tracklist rows
-    hits.push({ kind: d.kind, title: d.title, sub, href: d.href, accession: d.accession, date: d.date, score, at: d.at });
+    if ((d.kind === 'tag' || d.kind === 'page') && norm(d.title) === terms.join(' ')) score += 6; // exact name wins
+    hits.push({ kind: d.kind, title: d.title, sub, href: d.href, accession: d.accession, date: d.date, score, at: d.at, action: d.action });
   }
   return hits.sort((a, b) => b.score - a.score || (b.date ?? '').localeCompare(a.date ?? '')).slice(0, limit);
 }

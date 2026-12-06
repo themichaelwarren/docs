@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
@@ -32,11 +32,14 @@ export function useShuffle() {
 
 export function useShuffleModes() {
   const t = useT();
-  return [
-    { mode: 'songs' as const, label: t.songs, hint: t.songsHint },
-    { mode: 'mixes' as const, label: t.mixes, hint: t.mixesHint },
-    { mode: 'tracks' as const, label: t.trackRadio, hint: t.tracksHint },
-  ];
+  return useMemo(
+    () => [
+      { mode: 'songs' as const, label: t.songs, hint: t.songsHint },
+      { mode: 'mixes' as const, label: t.mixes, hint: t.mixesHint },
+      { mode: 'tracks' as const, label: t.trackRadio, hint: t.tracksHint },
+    ],
+    [t]
+  );
 }
 
 function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
