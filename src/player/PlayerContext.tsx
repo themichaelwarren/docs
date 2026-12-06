@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Track } from '../content/types';
 import { toSeconds } from '../content/util';
+import { useArchive } from '../content/ArchiveContext';
 
 /**
  * One <audio> element lives here, above the router, so playback keeps going
@@ -87,6 +88,25 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(KEY, JSON.stringify({ queue: state.queue, index: state.index, time: Math.floor(state.time) }));
   }, [state.queue, state.index, Math.floor(state.time / 5)]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The saved queue is a snapshot: refresh artwork, audio and tracklists from
+  // the live archive so edits (and moved media) show up in the player.
+  const archive = useArchive();
+  useEffect(() => {
+    const byId = new Map([...archive.songs, ...archive.mixes].map((e) => [e.accession, e]));
+    setState((s) => {
+      let changed = false;
+      const queue = s.queue.map((q) => {
+        const e = byId.get(q.id);
+        if (!e) return q;
+        const tracks = e.kind === 'mix' ? e.tracks : undefined;
+        if (q.image === e.image && q.src === e.audio && JSON.stringify(q.tracks) === JSON.stringify(tracks)) return q;
+        changed = true;
+        return { ...q, image: e.image, src: e.audio, tracks };
+      });
+      return changed ? { ...s, queue } : s;
+    });
+  }, [archive]);
+
   // Load a new source when the current item changes
   useEffect(() => {
     const el = audio.current;
@@ -96,13 +116,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       el.load();
       return;
     }
-    if (el.dataset.id !== current.id) {
+    if (el.dataset.id !== current.id || el.getAttribute('src') !== current.src) {
       el.dataset.id = current.id;
       el.src = current.src;
       el.load();
     }
     if (autoplay.current) el.play().catch(() => undefined);
-  }, [current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current?.id, current?.src]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (p: Partial<PlayerState>) => setState((s) => ({ ...s, ...p }));
 
