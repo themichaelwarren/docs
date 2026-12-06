@@ -2054,3 +2054,6 @@ button.twisty:hover {
 .player-controls button:disabled {
   opacity: 0.35;
 }
+.menu-tile.is-wide {
+  grid-column: span 2;
+}

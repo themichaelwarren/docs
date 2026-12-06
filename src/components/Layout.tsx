@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { stamp } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
-import PlayerBar, { FullPlayer, SidePlayer, useRadio } from '../player/PlayerBar';
+import PlayerBar, { FullPlayer, SidePlayer, useRadio, useTrackRadio } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog from './SearchDialog';
 import Sidebar from './Sidebar';
@@ -42,6 +42,7 @@ export default function Layout() {
   const [sideHidden, setSideHidden] = useState(() => localStorage.getItem('tmw.side') === 'hidden');
   const [peek, setPeek] = useState(false);
   const radio = useRadio();
+  const trackRadio = useTrackRadio();
   const toggleSide = () =>
     setSideHidden((h) => {
       localStorage.setItem('tmw.side', h ? 'shown' : 'hidden');
@@ -108,7 +109,7 @@ export default function Layout() {
           {/* Phones: the top bar's controls live here as big tiles */}
           <div className="menu-tiles">
             <button
-              className="menu-tile"
+              className={`menu-tile${player.current ? '' : ' is-wide'}`}
               onClick={() => {
                 setNavOpen(false);
                 setSearchOpen(true);
@@ -120,17 +121,40 @@ export default function Layout() {
               <span className="mt-label">{t.searchShort}</span>
               <span className="mt-hint">{t.searchHint}</span>
             </button>
+            {player.current && (
+              <button
+                className="menu-tile is-radio"
+                onClick={() => {
+                  setNavOpen(false);
+                  player.setFullOpen(true);
+                }}
+              >
+                <span className="mt-icon">{player.playing ? <PauseIcon /> : <PlayIcon />}</span>
+                <span className="mt-label">{t.nowPlaying}</span>
+                <span className="mt-hint">{player.current.title}</span>
+              </button>
+            )}
             <button
-              className="menu-tile is-radio"
+              className="menu-tile"
               onClick={() => {
                 setNavOpen(false);
-                if (player.current) player.setFullOpen(true);
-                else radio();
+                radio();
               }}
             >
-              <span className="mt-icon">{player.current ? player.playing ? <PauseIcon /> : <PlayIcon /> : '⇄'}</span>
-              <span className="mt-label">{player.current ? t.nowPlaying : t.radio}</span>
-              <span className="mt-hint">{player.current ? player.current.title : t.radioHint}</span>
+              <span className="mt-icon">⇄</span>
+              <span className="mt-label">{t.radio}</span>
+              <span className="mt-hint">{t.radioHint}</span>
+            </button>
+            <button
+              className="menu-tile"
+              onClick={() => {
+                setNavOpen(false);
+                trackRadio();
+              }}
+            >
+              <span className="mt-icon">⇄</span>
+              <span className="mt-label">{t.trackRadio}</span>
+              <span className="mt-hint">{t.tracksHint}</span>
             </button>
             <button className="menu-tile" onClick={sw.go} lang={sw.other}>
               <span className="mt-icon">{sw.other === 'ja' ? 'あ' : 'A'}</span>
@@ -171,8 +195,11 @@ export default function Layout() {
             <kbd>/</kbd>
           </button>
           <div className="top-actions">
-            <button className="linkish" onClick={() => (player.current ? player.setFullOpen(true) : radio())} title={t.radioHint}>
-              ⇄ <span className="hide-narrow">{t.radio}</span>
+            <button className="linkish" onClick={radio} title={t.radioHint}>
+              ⇄ {t.radio}
+            </button>
+            <button className="linkish" onClick={trackRadio} title={t.tracksHint}>
+              ⇄ {t.trackRadio}
             </button>
             <button className="linkish" onClick={sw.go} lang={sw.other}>
               {sw.other === 'ja' ? '日本語' : 'English'}

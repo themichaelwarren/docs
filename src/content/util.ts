@@ -94,3 +94,6 @@ export function thumb(url: string, w: (typeof THUMB_SIZES)[number]) {
   const key = decodeURIComponent(url.slice(MEDIA.length));
   return MEDIA + thumbKey(key, w).split('/').map(encodeURIComponent).join('/');
 }
+
+/** A real timestamp (m:ss or h:mm:ss), not a placeholder like "—:—". */
+export const isTime = (s: string | undefined) => !!s && /^\d{1,2}(:\d{2}){1,2}$/.test(s.trim());

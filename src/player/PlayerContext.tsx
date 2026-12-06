@@ -17,7 +17,13 @@ export interface PlayerItem {
   src: string;
   path: string; // language-less in-app path to its archive page
   tracks?: Track[];
+  /** A single track inside a longer file (a mix): play from start to end, in seconds. */
+  start?: number;
+  end?: number;
 }
+
+/** Accession of the archive entry an item comes from (track items are ACC#n). */
+export const baseId = (id: string) => id.split('#')[0];
 
 interface PlayerState {
   queue: PlayerItem[];
@@ -68,6 +74,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const restored = useRef(load());
   const pendingSeek = useRef<number | null>(restored.current.time || null);
   const autoplay = useRef(false);
+  const endedRef = useRef<string | null>(null);
   const [state, setState] = useState<PlayerState>({
     ...restored.current,
     playing: false,
@@ -96,8 +103,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState((s) => {
       let changed = false;
       const queue = s.queue.map((q) => {
-        const e = byId.get(q.id);
+        const e = byId.get(baseId(q.id));
         if (!e) return q;
+        if (q.start != null) {
+          if (q.image === e.image && q.src === e.audio) return q;
+          changed = true;
+          return { ...q, image: e.image, src: e.audio };
+        }
         const tracks = e.kind === 'mix' ? e.tracks : undefined;
         if (q.image === e.image && q.src === e.audio && JSON.stringify(q.tracks) === JSON.stringify(tracks)) return q;
         changed = true;
@@ -116,10 +128,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       el.load();
       return;
     }
-    if (el.dataset.id !== current.id || el.getAttribute('src') !== current.src) {
+    if (el.getAttribute('src') !== current.src) {
       el.dataset.id = current.id;
+      if (pendingSeek.current == null && current.start) pendingSeek.current = current.start;
       el.src = current.src;
       el.load();
+    } else if (el.dataset.id !== current.id) {
+      // Same file (another track from the same mix): just move the playhead
+      el.dataset.id = current.id;
+      el.currentTime = pendingSeek.current ?? current.start ?? 0;
+      pendingSeek.current = null;
     }
     if (autoplay.current) el.play().catch(() => undefined);
   }, [current?.id, current?.src]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -128,12 +146,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const play = useCallback((item: PlayerItem, at?: number) => {
     autoplay.current = true;
-    pendingSeek.current = at ?? null;
+    const base = item.start ?? 0;
+    pendingSeek.current = at != null ? base + at : item.start ?? null;
     setState((s) => {
       const i = s.queue.findIndex((q) => q.id === item.id);
       if (i === s.index && audio.current?.dataset.id === item.id) {
         // already loaded: just seek / resume
-        if (at != null && audio.current) audio.current.currentTime = at;
+        if (at != null && audio.current) audio.current.currentTime = base + at;
         audio.current?.play().catch(() => undefined);
         pendingSeek.current = null;
         return s;
@@ -147,7 +166,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const playList = useCallback((items: PlayerItem[], start = 0) => {
     if (!items.length) return;
     autoplay.current = true;
-    pendingSeek.current = null;
+    pendingSeek.current = items[start]?.start ?? null;
     if (audio.current) audio.current.dataset.id = '';
     setState((s) => ({ ...s, queue: items, index: start, time: 0 }));
   }, []);
@@ -164,9 +183,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     else el.pause();
   }, []);
 
+  // Times outside the player are relative to the item (a track's own 0:00)
+  const currentRef = useRef(current);
+  currentRef.current = current;
   const seek = useCallback((t: number) => {
-    if (audio.current) audio.current.currentTime = t;
-    set({ time: t });
+    const abs = (currentRef.current?.start ?? 0) + t;
+    if (audio.current) audio.current.currentTime = abs;
+    set({ time: abs });
   }, []);
 
   const jump = useCallback((i: number) => {
@@ -186,8 +209,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const prev = useCallback(() => {
     const el = audio.current;
-    if (el && el.currentTime > 5) {
-      el.currentTime = 0;
+    const start = currentRef.current?.start ?? 0;
+    if (el && el.currentTime - start > 5) {
+      el.currentTime = start;
       return;
     }
     setState((s) => {
@@ -236,8 +260,24 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     navigator.mediaSession.setActionHandler('seekto', (d) => d.seekTime != null && seek(d.seekTime));
   }, [current, currentTrack, toggle, next, prev, seek]);
 
+  const start = current?.start ?? 0;
+  const relDuration = current?.start != null ? Math.max(0, (current.end ?? state.duration) - start) : state.duration;
+  const relTime = Math.max(0, state.time - start);
+
+  // Lock-screen scrubber shows the item's own length (a track, not the whole mix)
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !current || !relDuration || !isFinite(relDuration)) return;
+    try {
+      navigator.mediaSession.setPositionState({ duration: relDuration, position: Math.min(relTime, relDuration), playbackRate: 1 });
+    } catch {
+      /* ignore */
+    }
+  }, [current?.id, relDuration, Math.floor(relTime / 5)]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const api: PlayerApi = {
     ...state,
+    time: relTime,
+    duration: relDuration,
     dock,
     setDock,
     fullOpen,
@@ -271,7 +311,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           }
           set({ duration: el.duration });
         }}
-        onTimeUpdate={(e) => set({ time: e.currentTarget.currentTime })}
+        onTimeUpdate={(e) => {
+          const t = e.currentTarget.currentTime;
+          set({ time: t });
+          // A track inside a mix ends where the next one starts
+          const cur = currentRef.current;
+          if (cur?.end != null && endedRef.current === cur.id && t < cur.end - 1) endedRef.current = null;
+          if (cur?.end != null && t >= cur.end && endedRef.current !== cur.id) {
+            endedRef.current = cur.id;
+            if (state.index + 1 < state.queue.length) next();
+            else e.currentTarget.pause();
+          }
+        }}
         onPlay={() => set({ playing: true })}
         onPause={() => set({ playing: false })}
         onWaiting={() => set({ buffering: true })}

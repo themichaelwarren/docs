@@ -7,7 +7,7 @@ import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, thumb, toSeconds } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from './PlayerContext';
-import { toItem } from './toItem';
+import { toItem, trackItems } from './toItem';
 
 /** Shuffle every playable song + mix in the archive into the queue. */
 export function useRadio() {
@@ -16,6 +16,22 @@ export function useRadio() {
   const p = usePlayer();
   return () => {
     const all = [...a.songs, ...a.mixes].filter((e) => e.audio).map((e) => toItem(e, lang));
+    for (let i = all.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [all[i], all[j]] = [all[j], all[i]];
+    }
+    p.playList(all);
+    p.setFullOpen(true);
+  };
+}
+
+/** Shuffle every timed track from every mix (each plays just its stretch of the mix file). */
+export function useTrackRadio() {
+  const a = useArchive();
+  const lang = useLang();
+  const p = usePlayer();
+  return () => {
+    const all = a.mixes.flatMap((m) => trackItems(m, lang));
     for (let i = all.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [all[i], all[j]] = [all[j], all[i]];
@@ -79,7 +95,7 @@ function QueueList({ onPick }: { onPick?: () => void }) {
               onPick?.();
             }}
           >
-            <span className="acc">{q.id}</span> {q.title}
+            <span className="acc">{q.id.replace('#', ' · ')}</span> {q.title}
           </button>
           <button className="linkish dim" aria-label="remove" onClick={() => p.remove(i)}>
             ×
@@ -219,6 +235,7 @@ export function FullPlayer() {
   const t = useT();
   const href = useHref();
   const radio = useRadio();
+  const trackRadio = useTrackRadio();
   const [pane, setPane] = useState<'tracks' | 'queue'>('tracks');
 
   useEffect(() => {
@@ -268,6 +285,9 @@ export function FullPlayer() {
           <button className="tool-btn" onClick={radio} title={t.radioHint}>
             ⇄ {t.radio}
           </button>
+          <button className="tool-btn" onClick={trackRadio} title={t.tracksHint}>
+            ⇄ {t.trackRadio}
+          </button>
           <button className="tool-btn" onClick={() => p.setFullOpen(false)} aria-label={t.close}>
             ✕
           </button>
@@ -276,10 +296,18 @@ export function FullPlayer() {
 
       {!c ? (
         <div className="full-empty">
-          <p>{t.radioHint}</p>
-          <button className="play-btn" onClick={radio}>
-            ⇄ {t.radio}
-          </button>
+          <p>
+            <button className="play-btn" onClick={radio}>
+              ⇄ {t.radio}
+            </button>{' '}
+            <span className="dim small">{t.radioHint}</span>
+          </p>
+          <p>
+            <button className="play-btn" onClick={trackRadio}>
+              ⇄ {t.trackRadio}
+            </button>{' '}
+            <span className="dim small">{t.tracksHint}</span>
+          </p>
         </div>
       ) : (
         <div className="full-body">

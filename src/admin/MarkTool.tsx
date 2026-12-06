@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../content/types';
-import { fmtTime, toSeconds } from '../content/util';
+import { fmtTime, isTime, toSeconds } from '../content/util';
 import { usePlayer } from '../player/PlayerContext';
 
 /**
@@ -24,7 +24,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
 
   // Next track to mark = first one after track 1 without a time (track 1 is 0:00)
   const nextIdx = (() => {
-    const i = tracks.findIndex((t, k) => k > 0 && !t.time);
+    const i = tracks.findIndex((t, k) => k > 0 && !isTime(t.time));
     return i >= 0 ? i : tracks.length;
   })();
 
@@ -35,7 +35,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
 
   useEffect(() => {
     // Track 1 starts at the top of the mix
-    if (tracks.length && !tracks[0].time) setTracks((ts) => ts.map((t, k) => (k === 0 ? { ...t, time: '0:00' } : t)));
+    if (tracks.length && !isTime(tracks[0].time)) setTracks((ts) => ts.map((t, k) => (k === 0 ? { ...t, time: '0:00' } : t)));
   }, [tracks.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seek = (t: number) => {
@@ -77,7 +77,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
   };
 
   const nudge = (i: number, d: number) =>
-    setTracks((ts) => ts.map((t, k) => (k === i && t.time ? { ...t, time: fmtTime(Math.max(0, toSeconds(t.time) + d)) } : t)));
+    setTracks((ts) => ts.map((t, k) => (k === i && isTime(t.time) ? { ...t, time: fmtTime(Math.max(0, toSeconds(t.time) + d)) } : t)));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -189,7 +189,7 @@ function MarkRows({
   // Which row is playing now
   let playingIdx = -1;
   tracks.forEach((t, i) => {
-    if (t.time && toSeconds(t.time) <= time + 0.25) playingIdx = i;
+    if (isTime(t.time) && toSeconds(t.time) <= time + 0.25) playingIdx = i;
   });
   return (
     <ol className="mark-rows">
@@ -206,17 +206,17 @@ function MarkRows({
             )}
           </span>
           <span className="mark-row-time">
-            <button className="linkish dim" onClick={() => onNudge(i, -1)} disabled={!t.time} title="−1s">
+            <button className="linkish dim" onClick={() => onNudge(i, -1)} disabled={!isTime(t.time)} title="−1s">
               −
             </button>
-            {t.time ? (
+            {isTime(t.time) ? (
               <button className="linkish" onClick={() => onSeek(toSeconds(t.time))} title="Jump here">
                 {t.time}
               </button>
             ) : (
               <span className="dim">—:—</span>
             )}
-            <button className="linkish dim" onClick={() => onNudge(i, 1)} disabled={!t.time} title="+1s">
+            <button className="linkish dim" onClick={() => onNudge(i, 1)} disabled={!isTime(t.time)} title="+1s">
               +
             </button>
             <button className="linkish" onClick={() => onSetNow(i)} title="Set to current time">
