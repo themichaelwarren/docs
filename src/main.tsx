@@ -16,6 +16,12 @@ import './styles.css';
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 /** /songs/2023-02-07-oddball-rising(.html) → /en/songs/oddball-rising, and any lang-less path → preferred lang */
+/** /en/admin/… and /ja/admin/… → /admin/… (the admin is language-independent) */
+function ToAdmin() {
+  const loc = useLocation();
+  return <Navigate to={loc.pathname.replace(/^\/(en|ja)/, '') + loc.search} replace />;
+}
+
 function Legacy() {
   const loc = useLocation();
   const path = loc.pathname
@@ -59,6 +65,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="years/:year" element={<YearPage />} />
                 <Route path="about" element={<About />} />
                 <Route path="contact" element={<Contact />} />
+                <Route path="admin/*" element={<ToAdmin />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             ))}
