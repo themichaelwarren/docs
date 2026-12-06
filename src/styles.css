@@ -2331,3 +2331,23 @@ svg.ico {
 .search-hits li.hit-action .hit-title {
   color: var(--link);
 }
+
+/* ---------- tags index: A–Z ---------- */
+.tag-letter {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0 1rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border);
+}
+.tag-letter h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.tag-letter .tag-cloud {
+  margin: 0;
+}
+.tag-letter .tag-cloud li {
+  font-size: 0.95rem !important;
+}

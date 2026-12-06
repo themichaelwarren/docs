@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Entry, Mix, Song } from '../content/types';
 import { usePlayer } from '../player/PlayerContext';
@@ -94,23 +94,64 @@ export function TagsIndex() {
   const a = useArchive();
   const t = useT();
   const href = useHref();
+  const [params, setParams] = useSearchParams();
+  const sort = params.get('sort') === 'az' ? 'az' : 'count';
   const tags = allTags(a);
   const max = tags[0]?.[1] ?? 1;
+  const cloud = (list: [string, number][]) => (
+    <ul className="tag-cloud">
+      {list.map(([tag, n]) => (
+        <li key={tag} style={{ fontSize: `${0.8 + (n / max) * 0.8}rem` }}>
+          <Link to={href(tagPath(tag))}>
+            #{tag} <span className="dim small">{n}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  // A–Z: grouped under their first letter (anything not a–z under "#")
+  const letters = new Map<string, [string, number][]>();
+  if (sort === 'az')
+    for (const x of [...tags].sort((p, q) => p[0].localeCompare(q[0], undefined, { sensitivity: 'base', numeric: true }))) {
+      const c = x[0].normalize('NFKD')[0]?.toUpperCase() ?? '#';
+      const k = /[A-Z]/.test(c) ? c : '#';
+      letters.set(k, [...(letters.get(k) ?? []), x]);
+    }
   return (
     <article>
       <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.tags }]} />
       <header className="page-head">
         <h1>{t.tags}</h1>
+        <div className="actions small">
+          <span className="seg">
+            {(
+              [
+                ['count', t.sortCount],
+                ['az', t.sortAZ],
+              ] as const
+            ).map(([k, l]) => (
+              <button key={k} className={sort === k ? 'is-on' : ''} onClick={() => setParams(k === 'az' ? { sort: 'az' } : {}, { replace: true })}>
+                {l}
+              </button>
+            ))}
+          </span>
+          <span className="dim">{tags.length}</span>
+        </div>
       </header>
-      <ul className="tag-cloud">
-        {tags.map(([tag, n]) => (
-          <li key={tag} style={{ fontSize: `${0.8 + (n / max) * 0.8}rem` }}>
-            <Link to={href(tagPath(tag))}>
-              #{tag} <span className="dim small">{n}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {sort === 'count' ? (
+        cloud(tags)
+      ) : (
+        <div className="tag-letters">
+          {[...letters.entries()]
+            .sort(([x], [y]) => (x === '#' ? 1 : y === '#' ? -1 : x.localeCompare(y)))
+            .map(([k, list]) => (
+              <section key={k} className="tag-letter">
+                <h2 className="acc">{k}</h2>
+                {cloud(list)}
+              </section>
+            ))}
+        </div>
+      )}
     </article>
   );
 }
