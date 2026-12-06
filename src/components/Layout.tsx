@@ -115,18 +115,21 @@ export default function Layout() {
             </button>
           )}
           <button className="search-btn" onClick={() => setSearchOpen(true)}>
-            <span>⌕ {t.search}</span>
+            <span className="search-label">
+              ⌕ <span className="hide-mobile">{t.search}</span>
+              <span className="show-mobile">{t.searchShort}</span>
+            </span>
             <kbd>/</kbd>
           </button>
           <div className="top-actions">
             <button className="linkish" onClick={() => (player.current ? player.setFullOpen(true) : radio())} title={t.radioHint}>
-              ⇄ {t.radio}
+              ⇄ <span className="hide-narrow">{t.radio}</span>
             </button>
             <button className="linkish" onClick={sw.go} lang={sw.other}>
               {sw.other === 'ja' ? '日本語' : 'English'}
             </button>
             <button className="linkish" onClick={() => setTheme(nextTheme[theme])} title={t.theme}>
-              {theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐'} {themeLabel}
+              {theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐'} <span className="hide-mobile">{themeLabel}</span>
             </button>
           </div>
         </header>

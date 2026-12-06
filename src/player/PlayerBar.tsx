@@ -28,13 +28,13 @@ function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   return (
     <div className={`player-controls is-${size}`}>
       <button onClick={p.prev} aria-label="previous" disabled={p.index === 0 && p.time < 5}>
-        ⏮
+        {'\u23EE\uFE0E'}
       </button>
       <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play}>
         {p.buffering && p.playing ? '…' : p.playing ? '❚❚' : '▶'}
       </button>
       <button onClick={p.next} aria-label="next" disabled={p.index + 1 >= p.queue.length}>
-        ⏭
+        {'\u23ED\uFE0E'}
       </button>
     </div>
   );
@@ -137,7 +137,7 @@ export default function PlayerBar() {
         <Controls />
         <Seek />
         <div className="player-tools">
-          <button className="tool-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={t.upNext}>
+          <button className="tool-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={t.upNext}>
             ☰ {p.queue.length}
           </button>
           <button className="tool-btn hide-mobile" onClick={() => p.setDock('side')} title={t.dockSide}>
@@ -233,9 +233,18 @@ export function FullPlayer() {
     };
   }, [p.fullOpen, p]);
 
-  // Keep the playing track in view
+  // Keep the playing track in view. Scroll only the list: scrollIntoView would
+  // also scroll the (overflow: hidden) overlay and push the header off screen.
   useEffect(() => {
-    if (p.fullOpen && p.currentTrack) document.getElementById(`full-t${p.currentTrack.n}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (!p.fullOpen || !p.currentTrack) return;
+    const li = document.getElementById(`full-t${p.currentTrack.n}`);
+    // Desktop scrolls the list; phones scroll the whole body
+    let list = li?.closest('.full-list') as HTMLElement | null;
+    if (list && list.scrollHeight <= list.clientHeight) list = li?.closest('.full-body') as HTMLElement | null;
+    if (!li || !list) return;
+    const top = li.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    if (top < list.scrollTop || top + li.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTo({ top: Math.max(0, top - list.clientHeight / 3), behavior: 'smooth' });
   }, [p.fullOpen, p.currentTrack]);
 
   if (!p.fullOpen) return null;
