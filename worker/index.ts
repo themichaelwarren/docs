@@ -110,10 +110,13 @@ export async function save(env: Env, body: SaveBody) {
   const row = { ...body.row };
 
   for (const k of Object.keys(row)) row[k] = String(row[k] ?? '').trim();
-  if (tab !== 'reads') {
+  // New entries need a title (and get a slug from it); edits can be partial
+  if (tab !== 'reads' && !row.accession) {
     if (!row.title) throw new HttpError(400, 'Title is required');
     if (!row.slug) row.slug = slugify(row.title) || (row.date ?? now.slice(0, 10));
   }
+  if ('title' in row && !row.title && tab !== 'reads') throw new HttpError(400, 'Title can’t be empty');
+  if ('slug' in row && !row.slug) delete row.slug;
 
   let i = row.accession ? rows.findIndex((r) => r.accession === row.accession) : -1;
   if (i < 0 && row.accession) throw new HttpError(404, `${row.accession} not found`);
