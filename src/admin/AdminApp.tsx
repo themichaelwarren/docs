@@ -164,6 +164,7 @@ export default function AdminApp() {
               {TAB_LABEL[t]}
             </Link>
           ))}
+          <Link to="/admin/tags">Tags</Link>
         </nav>
         <span className="dim small">
           {me} ·{' '}
@@ -186,6 +187,7 @@ export default function AdminApp() {
         ) : (
           <Routes>
             <Route index element={<Dashboard data={data} />} />
+            <Route path="tags" element={<TagsAdmin data={data} onSaved={reload} />} />
             <Route path=":tab" element={<List data={data} />} />
             <Route path=":tab/new" element={<Editor data={data} onSaved={reload} />} />
             <Route path=":tab/:acc" element={<Editor data={data} onSaved={reload} />} />
@@ -265,6 +267,123 @@ function List({ data }: { data: AdminData }) {
         </Link>
       </h1>
       <EntryRows data={data} tab={tab} />
+    </div>
+  );
+}
+
+// ---------- tags ----------
+
+/** Every tag with a box for its Japanese name. Saved to the sheet's "tags" tab. */
+function TagsAdmin({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void> }) {
+  const saved = data.archive.tags_ja ?? {};
+  const tags = allTags(data.archive);
+  const [ja, setJa] = useState<Record<string, string>>(saved);
+  const [filter, setFilter] = useState('');
+  const [onlyMissing, setOnlyMissing] = useState(false);
+  const [sort, setSort] = useState<'count' | 'az'>('count');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const changed = tags.filter(([t]) => (ja[t] ?? '').trim() !== (saved[t] ?? '')).length;
+  const done = tags.filter(([t]) => (ja[t] ?? '').trim()).length;
+  let rows = tags.filter(([t]) => (!filter || t.includes(filter.toLowerCase()) || (ja[t] ?? '').includes(filter)) && (!onlyMissing || !(saved[t] ?? '')));
+  if (sort === 'az') rows = [...rows].sort((x, y) => x[0].localeCompare(y[0]));
+
+  // Leaving with unsaved names: ask first
+  useEffect(() => {
+    if (!changed) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [changed]);
+
+  const save = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      // Only tags still in use; empty boxes drop out
+      const out = Object.fromEntries(tags.map(([t]) => [t, (ja[t] ?? '').trim()]).filter(([, v]) => v));
+      const n = await api<{ saved: number }>('/tags', { method: 'POST', body: JSON.stringify({ tags: out }) });
+      await onSaved();
+      setMsg({ ok: true, text: `Saved ${n.saved} Japanese names. The site updates within about a minute.` });
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="admin-tags-page">
+      <h1>
+        Tags <span className="dim small">{done} of {tags.length} have a Japanese name</span>
+      </h1>
+      <p className="dim small">
+        The Japanese site shows these names wherever a tag appears; tags left empty stay in English. Links keep using the English tag, so nothing breaks. Rename or
+        merge English tags on the entries themselves.
+      </p>
+      <div className="admin-tags-tools">
+        <input type="search" placeholder="Filter…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <label className="small">
+          <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} /> Only missing
+        </label>
+        <span className="seg small">
+          <button className={sort === 'count' ? 'is-on' : ''} onClick={() => setSort('count')}>
+            Most used
+          </button>
+          <button className={sort === 'az' ? 'is-on' : ''} onClick={() => setSort('az')}>
+            A–Z
+          </button>
+        </span>
+      </div>
+      <table className="catalogue compact admin-tag-table">
+        <thead>
+          <tr>
+            <th>Tag</th>
+            <th>Used</th>
+            <th>日本語</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([t, n]) => {
+            const dirty = (ja[t] ?? '').trim() !== (saved[t] ?? '');
+            return (
+              <tr key={t} className={dirty ? 'is-dirty' : ''}>
+                <td>
+                  <a href={`/en/tags/${encodeURIComponent(t)}`} target="_blank" rel="noopener">
+                    #{t}
+                  </a>
+                </td>
+                <td className="dim">{n}</td>
+                <td>
+                  <input
+                    lang="ja"
+                    value={ja[t] ?? ''}
+                    placeholder="—"
+                    onChange={(e) => setJa((m) => ({ ...m, [t]: e.target.value }))}
+                    onKeyDown={(e) => {
+                      // Enter moves down the list, like a spreadsheet
+                      if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                        e.preventDefault();
+                        const inputs = [...document.querySelectorAll<HTMLInputElement>('.admin-tag-table input')];
+                        inputs[inputs.indexOf(e.currentTarget) + (e.shiftKey ? -1 : 1)]?.focus();
+                      }
+                    }}
+                    aria-label={`Japanese name for ${t}`}
+                  />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="admin-savebar">
+        <button className="play-btn" onClick={save} disabled={busy || !changed}>
+          {changed ? `Save ${changed} change${changed === 1 ? '' : 's'}` : 'Saved'}
+        </button>
+        {busy && <span className="dim">Saving…</span>}
+        {msg && <span className={msg.ok ? 'admin-ok' : 'admin-error'}>{msg.text}</span>}
+      </div>
     </div>
   );
 }

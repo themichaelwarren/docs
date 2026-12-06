@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { PauseIcon, PlayIcon } from './icons';
 import type { Lang, Mix, Recorded, Song } from '../content/types';
-import { renderMd, stamp, tagPath } from '../content/util';
+import { useArchive } from '../content/ArchiveContext';
+import { renderMd, stamp, tagName, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
@@ -37,14 +38,22 @@ export function RecordLine({ item, date }: { item: Recorded; date?: string }) {
   );
 }
 
+/** tag → its name in the current language */
+export function useTagName() {
+  const a = useArchive();
+  const lang = useLang();
+  return (tag: string) => tagName(a, tag, lang);
+}
+
 export function Tags({ tags }: { tags: string[] }) {
   const href = useHref();
+  const name = useTagName();
   if (!tags.length) return null;
   return (
     <ul className="tags">
       {tags.map((tag) => (
         <li key={tag}>
-          <Link to={href(tagPath(tag))}>#{tag}</Link>
+          <Link to={href(tagPath(tag))}>#{name(tag)}</Link>
         </li>
       ))}
     </ul>

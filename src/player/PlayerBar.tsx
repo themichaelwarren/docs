@@ -4,7 +4,7 @@ import { NextIcon, PauseIcon, PlayIcon, PrevIcon, ShuffleIcon } from '../compone
 import Marquee from '../components/Marquee';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
-import { fmtTime, thumb, toSeconds } from '../content/util';
+import { fmtTime, isTime, thumb, toSeconds } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { baseId, usePlayer, type PlayerItem } from './PlayerContext';
 import { toItem, trackItems } from './toItem';
@@ -399,7 +399,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                 <ol className="full-tracks">
                   {tracks.map((tr) => (
                     <li key={tr.n} data-n={tr.n} className={p.currentTrack?.n === tr.n ? 'is-current' : ''}>
-                      <button className="linkish" onClick={() => p.seek(toSeconds(tr.time))}>
+                      <button className="linkish" onClick={() => isTime(tr.time) && p.seek(toSeconds(tr.time))} disabled={!isTime(tr.time)}>
                         <span className="acc">{String(tr.n).padStart(2, '0')}</span>
                         <span className="ft-main">
                           <span className="ft-artist">{tr.artist}</span>

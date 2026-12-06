@@ -2369,3 +2369,59 @@ svg.ico {
   white-space: nowrap;
   padding-inline: 0.4rem;
 }
+
+/* ---------- admin: tag names ---------- */
+.admin-tags-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.admin-tags-tools input[type='search'] {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.admin-tag-table td:nth-child(2) {
+  width: 4rem;
+}
+.admin-tag-table td:last-child {
+  width: 55%;
+}
+.admin-tag-table input {
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.admin-tag-table tr.is-dirty input {
+  border-color: var(--link);
+  background: var(--link-soft);
+}
+
+/* Tracks without a time yet: listed, not clickable */
+.full-tracks button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* Desktop: the top bar has the search box, so no second search icon in the sidebar head */
+@media (min-width: 52.01rem) {
+  .head-search {
+    display: none !important;
+  }
+}
+/* collapse button sits right next to the search box */
+.topbar .search-btn {
+  margin-right: auto;
+}
+.topbar .side-toggle {
+  margin-right: -0.5rem;
+}

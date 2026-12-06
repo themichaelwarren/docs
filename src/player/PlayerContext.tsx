@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Track } from '../content/types';
-import { thumb, toSeconds } from '../content/util';
+import { thumb, toSeconds, isTime } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
 
 /**
@@ -254,7 +254,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const tracks = current?.tracks;
     if (!tracks?.length) return null;
     let found: Track | null = null;
-    for (const t of tracks) if (toSeconds(t.time) <= state.time + 0.5) found = t;
+    // Only rows with a real time count: a "—:—" placeholder would read as 0:00
+    // and make every track look started, so the last one always won
+    for (const t of tracks) if (isTime(t.time) && toSeconds(t.time) <= state.time + 0.5) found = t;
     return found;
   }, [current, state.time]);
 

@@ -1,6 +1,6 @@
 import type { Archive, Lang } from './types';
 import { STRINGS } from '../i18n/strings';
-import { allTags, pathOf, tagPath } from './util';
+import { allTags, pathOf, tagName, tagPath } from './util';
 
 export interface Hit {
   kind: 'song' | 'mix' | 'band' | 'news' | 'read' | 'track' | 'tag' | 'page' | 'action';
@@ -35,6 +35,7 @@ const norm = (s: string) =>
 
 export function buildIndex(a: Archive, lang: Lang): Doc[] {
   const docs: Doc[] = [];
+  const tagText = (tags: string[]) => tags.map((t) => `${t} ${a.tags_ja?.[t] ?? ''}`).join(' ');
   const both = (en: string, ja: string) => (lang === 'ja' ? `${ja} ${en}` : `${en} ${ja}`);
   for (const s of a.songs)
     docs.push({
@@ -45,7 +46,7 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
       date: s.date,
       fields: [
         { text: both(s.title, s.title_ja), weight: 10 },
-        { text: s.tags.join(' ') + ' ' + s.accession, weight: 5 },
+        { text: tagText(s.tags) + ' ' + s.accession, weight: 5 },
         { text: both(s.description, s.description_ja), weight: 3 },
         { text: s.lyrics, weight: 2 },
         { text: both(s.notes, s.notes_ja), weight: 1 },
@@ -60,7 +61,7 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
       date: m.date,
       fields: [
         { text: both(m.title, m.title_ja), weight: 10 },
-        { text: m.tags.join(' ') + ' ' + m.accession, weight: 5 },
+        { text: tagText(m.tags) + ' ' + m.accession, weight: 5 },
         { text: both(m.description, m.description_ja), weight: 3 },
         { text: both(m.notes, m.notes_ja), weight: 1 },
       ],
@@ -96,14 +97,20 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
       date: n.date,
       fields: [
         { text: both(n.title, n.title_ja) + ' ' + n.date, weight: 8 },
-        { text: n.tags.join(' '), weight: 5 },
+        { text: tagText(n.tags), weight: 5 },
         { text: both(n.body, n.body_ja), weight: 2 },
       ],
     });
   for (const r of a.reads)
     docs.push({ kind: 'read', title: r.title, href: r.url, accession: r.accession, fields: [{ text: `${r.title} ${r.note}`, weight: 6 }] });
   for (const [tag, n] of allTags(a))
-    docs.push({ kind: 'tag', title: tag, sub: `${n} ${STRINGS[lang].entries}`, href: tagPath(tag), fields: [{ text: tag, weight: 10 }] });
+    docs.push({
+      kind: 'tag',
+      title: tagName(a, tag, lang),
+      sub: `${n} ${STRINGS[lang].entries}`,
+      href: tagPath(tag),
+      fields: [{ text: `${tag} ${a.tags_ja?.[tag] ?? ''}`, weight: 10 }],
+    });
   return docs;
 }
 

@@ -118,9 +118,6 @@ export default function Layout() {
           <Link to={href('/')} className="site-title">
             {t.siteTitle}
           </Link>
-          <button className="side-toggle" onClick={toggleSide} title={`${sideHidden ? t.showSidebar : t.hideSidebar} ( [ )`} aria-label={sideHidden ? t.showSidebar : t.hideSidebar}>
-            {sideHidden ? '⇥' : '⇤'}
-          </button>
           <span className="side-head-actions">
             <button className="head-search" onClick={() => setSearchOpen(true)} aria-label={t.search}>
               <SearchIcon />
@@ -202,11 +199,14 @@ export default function Layout() {
 
       <div className="main">
         <header className="topbar">
-          {sideHidden && (
-            <button className="side-toggle show-desktop" onClick={toggleSide} title={`${t.showSidebar} ( [ )`} aria-label={t.showSidebar}>
-              ⇥
-            </button>
-          )}
+          <button
+            className="side-toggle show-desktop"
+            onClick={toggleSide}
+            title={`${sideHidden ? t.showSidebar : t.hideSidebar} ( [ )`}
+            aria-label={sideHidden ? t.showSidebar : t.hideSidebar}
+          >
+            {sideHidden ? '⇥' : '⇤'}
+          </button>
           <button className="search-btn" onClick={() => setSearchOpen(true)}>
             <span className="search-label">
               <SearchIcon className="search-ico" /> <span className="hide-mobile">{t.search}</span>

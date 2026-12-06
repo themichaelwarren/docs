@@ -6,7 +6,7 @@ import { usePlayer } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
 import { allEntries, allTags, day, pathOf, tagPath, yearOf } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
-import { Crumbs, kindLabel, PlayButton, titleOf } from '../components/bits';
+import { Crumbs, kindLabel, PlayButton, titleOf, useTagName } from '../components/bits';
 
 const dateOf = (e: Entry) => ('date' in e ? e.date : '');
 
@@ -94,6 +94,8 @@ export function TagsIndex() {
   const a = useArchive();
   const t = useT();
   const href = useHref();
+  const lang = useLang();
+  const name = useTagName();
   const [params, setParams] = useSearchParams();
   const sort = params.get('sort') === 'az' ? 'az' : 'count';
   const tags = allTags(a);
@@ -103,7 +105,7 @@ export function TagsIndex() {
       {list.map(([tag, n]) => (
         <li key={tag} style={{ fontSize: `${0.8 + (n / max) * 0.8}rem` }}>
           <Link to={href(tagPath(tag))}>
-            #{tag} <span className="dim small">{n}</span>
+            #{name(tag)} <span className="dim small">{n}</span>
           </Link>
         </li>
       ))}
@@ -111,7 +113,8 @@ export function TagsIndex() {
   );
   // A–Z: grouped under their first letter (anything not a–z under "#")
   const letters = new Map<string, [string, number][]>();
-  if (sort === 'az')
+  const byName = lang === 'ja' ? [...tags].sort((p, q) => name(p[0]).localeCompare(name(q[0]), 'ja')) : [];
+  if (sort === 'az' && lang !== 'ja')
     for (const x of [...tags].sort((p, q) => p[0].localeCompare(q[0], undefined, { sensitivity: 'base', numeric: true }))) {
       const c = x[0].normalize('NFKD')[0]?.toUpperCase() ?? '#';
       const k = /[A-Z]/.test(c) ? c : '#';
@@ -140,6 +143,8 @@ export function TagsIndex() {
       </header>
       {sort === 'count' ? (
         cloud(tags)
+      ) : lang === 'ja' ? (
+        cloud(byName)
       ) : (
         <div className="tag-letters">
           {[...letters.entries()]
@@ -171,11 +176,14 @@ export function TagPage() {
     .filter(([other]) => other !== tag && entries.some((e) => 'tags' in e && e.tags.includes(other)))
     .slice(0, 12);
   const href = useHref();
+  const name = useTagName();
   return (
     <article>
-      <Crumbs trail={[{ label: t.tags, to: '/tags' }, { label: `#${tag}` }]} />
+      <Crumbs trail={[{ label: t.tags, to: '/tags' }, { label: `#${name(tag)}` }]} />
       <header className="page-head">
-        <h1>#{tag}</h1>
+        <h1>
+          #{name(tag)} {name(tag) !== tag && <span className="dim small">#{tag}</span>}
+        </h1>
         <div className="actions">
           {playable.length > 0 && (
             <button className="play-btn" onClick={() => player.playList(playable.map((e) => toItem(e, lang)))}>
@@ -202,7 +210,7 @@ export function TagPage() {
           <ul className="tags">
             {related.map(([r]) => (
               <li key={r}>
-                <Link to={href(tagPath(r))}>#{r}</Link>
+                <Link to={href(tagPath(r))}>#{name(r)}</Link>
               </li>
             ))}
           </ul>

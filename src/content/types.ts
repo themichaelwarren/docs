@@ -95,6 +95,8 @@ export interface SiteSettings {
 export interface Archive {
   generated: string;
   source: string;
+  /** Japanese names for tags (tag → name). Tags without one show in English. */
+  tags_ja?: Record<string, string>;
   site: SiteSettings;
   about: About;
   news: NewsPost[];

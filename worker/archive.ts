@@ -15,10 +15,13 @@ export const TABS = {
   bands: ['accession', 'slug', 'title', 'title_ja', 'order', 'description', 'description_ja', 'url', 'years', 'published', 'added', 'updated'],
   reads: ['accession', 'title', 'url', 'note'],
   site: ['key', 'value'],
+  tags: ['tag', 'ja'], // Japanese names for tags; optional, added by the admin on first save
 } as const;
 
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
+/** Tabs every sheet has. The rest may not exist yet and are read separately. */
+export const CORE_TABS = TAB_NAMES.filter((t) => t !== 'tags');
 
 type Row = Record<string, string>;
 
@@ -135,9 +138,16 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     /* keep empty */
   }
 
+  const tags_ja = Object.fromEntries(
+    gridToRows(grids.tags ?? [])
+      .filter((r) => r.tag && r.ja)
+      .map((r) => [r.tag.trim().toLowerCase(), r.ja.trim()]),
+  );
+
   return {
     generated: new Date().toISOString(),
     source: 'sheet',
+    tags_ja,
     site: {
       epigraph: site.epigraph ?? '',
       epigraph_by: site.epigraph_by ?? '',
@@ -178,6 +188,7 @@ export function archiveToGrids(a: Archive): Record<TabName, Grid> {
       a.bands.map((b) => ({ ...b, order: String(b.order), published: 'TRUE', added: b.added ?? '', updated: b.updated ?? '' })),
     ),
     reads: rowsToGrid('reads', a.reads.map((r) => ({ ...r }))),
+    tags: rowsToGrid('tags', Object.entries(a.tags_ja ?? {}).map(([tag, ja]) => ({ tag, ja }))),
     site: rowsToGrid('site', [
       { key: 'epigraph', value: a.site.epigraph },
       { key: 'epigraph_by', value: a.site.epigraph_by },

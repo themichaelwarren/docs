@@ -13,8 +13,8 @@
  *
  * Everything else is the static site (assets, SPA fallback).
  */
-import { gridsToArchive, gridToRows, rowsToGrid, TAB_NAMES, type TabName } from './archive.ts';
-import { readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
+import { CORE_TABS, gridsToArchive, gridToRows, rowsToGrid, type TabName } from './archive.ts';
+import { batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 
 interface Env {
   ASSETS: Fetcher;
@@ -39,12 +39,21 @@ const creds = (env: Env): GoogleCreds => ({ email: env.GOOGLE_SERVICE_ACCOUNT_EM
 
 // ---------- public content ----------
 
+/** Every tab. The optional ones (tags) are read on their own, so a sheet without them still works. */
+async function readAll(env: Env) {
+  const [grids, extra] = await Promise.all([
+    readTabs(creds(env), env.SHEET_ID, CORE_TABS),
+    readTabs(creds(env), env.SHEET_ID, ['tags']).catch(() => ({}) as Record<string, string[][]>),
+  ]);
+  return { ...grids, ...extra };
+}
+
 async function content(env: Env, ctx: ExecutionContext): Promise<Response> {
   const cache = caches.default;
   const hit = await cache.match(CONTENT_KEY);
   if (hit) return hit;
   try {
-    const grids = await readTabs(creds(env), env.SHEET_ID, TAB_NAMES);
+    const grids = await readAll(env);
     const body = JSON.stringify(gridsToArchive(grids));
     const fresh = new Response(body, {
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' },
@@ -153,6 +162,21 @@ export async function save(env: Env, body: SaveBody) {
   return rows[i];
 }
 
+/** Replace the tags tab (tag → Japanese name), creating it the first time. */
+async function saveTags(env: Env, body: { tags: Record<string, string> }) {
+  if (!body?.tags || typeof body.tags !== 'object') throw new HttpError(400, 'Expected { tags: { tag: ja } }');
+  const c = creds(env);
+  if (!(await listTabs(c, env.SHEET_ID)).some((t) => t.title === 'tags'))
+    await batchUpdate(c, env.SHEET_ID, [{ addSheet: { properties: { title: 'tags', gridProperties: { frozenRowCount: 1 } } } }]);
+  const rows = Object.entries(body.tags)
+    .map(([tag, ja]) => ({ tag: String(tag).trim().toLowerCase(), ja: String(ja ?? '').trim() }))
+    .filter((r) => r.tag && r.ja)
+    .sort((x, y) => x.tag.localeCompare(y.tag));
+  await writeTabs(c, env.SHEET_ID, { tags: rowsToGrid('tags', rows) });
+  await caches.default.delete(CONTENT_KEY);
+  return rows.length;
+}
+
 function mediaKey(url: URL): string {
   const key = url.searchParams.get('key') ?? '';
   if (!/^(songs|mixes|images|news|bands|thumbs)\/[^\0]+$/.test(key) || key.includes('..')) throw new HttpError(400, 'Bad key');
@@ -166,13 +190,15 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/me') return json({ email });
 
   if (path === '/archive' && req.method === 'GET') {
-    const grids = await readTabs(creds(env), env.SHEET_ID, TAB_NAMES);
+    const grids = await readAll(env);
     const a = gridsToArchive(grids, true);
     const published = Object.fromEntries(
       (['songs', 'mixes', 'news', 'bands'] as const).flatMap((t) => gridToRows(grids[t]).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
     );
     return json({ archive: a, published });
   }
+
+  if (path === '/tags' && req.method === 'POST') return json({ saved: await saveTags(env, (await req.json()) as { tags: Record<string, string> }) });
 
   if (path === '/save' && req.method === 'POST') return json({ saved: await save(env, (await req.json()) as SaveBody) });
 

@@ -79,6 +79,9 @@ export function allTags(a: Archive): [string, number][] {
 
 export const tagPath = (t: string) => `/tags/${encodeURIComponent(t)}`;
 
+/** A tag's display name: its Japanese name on the Japanese site when one is set. Links keep the English tag. */
+export const tagName = (a: Archive, tag: string, lang: Lang) => (lang === 'ja' && a.tags_ja?.[tag]) || tag;
+
 /** Thumbnail sizes kept next to every image in the media bucket. */
 export const THUMB_SIZES = [480, 1200] as const;
 const MEDIA = 'https://media.themichaelwarren.com/';

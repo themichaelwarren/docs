@@ -8,7 +8,7 @@ import {
 } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useArchive } from "../content/ArchiveContext";
-import { allTags, groupByYear, pathOf, tagPath } from "../content/util";
+import { allTags, groupByYear, pathOf, tagName, tagPath } from "../content/util";
 import { useHref, useLang, useT } from "../i18n/lang";
 import { titleOf } from "./bits";
 import { ChevronIcon } from "./icons";
@@ -177,7 +177,7 @@ export default memo(function Sidebar({
                 <Branch
                   key={tag}
                   id={`tags/${tag}`}
-                  label={`#${tag}`}
+                  label={`#${tagName(a, tag, lang)}`}
                   to={tagPath(tag)}
                   count={n}
                 >
