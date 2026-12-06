@@ -2132,3 +2132,33 @@ button.twisty:hover {
   flex: 1 1 50%;
   text-align: center;
 }
+/* full player: Radio / Tracks with a line explaining each */
+.mode-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  text-align: left;
+  padding: 0.35rem 0.75rem;
+}
+.mode-label {
+  font-size: 0.85rem;
+  color: var(--head);
+}
+.mode-hint {
+  font-size: 0.68rem;
+  color: var(--dim);
+  white-space: normal;
+}
+@media (max-width: 52rem) {
+  .full-head-actions {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 0.5rem;
+  }
+  .full-head-actions .mode-btn {
+    white-space: normal;
+    min-width: 0;
+  }
+}

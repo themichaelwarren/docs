@@ -294,11 +294,13 @@ export function FullPlayer() {
       <header className="full-head">
         <span className="dim small">{t.siteTitle}</span>
         <span className="full-head-actions">
-          <button className="tool-btn" onClick={radio} title={t.radioHint}>
-            ⇄ {t.radio}
+          <button className="tool-btn mode-btn" onClick={radio}>
+            <span className="mode-label">⇄ {t.radio}</span>
+            <span className="mode-hint">{t.radioHint}</span>
           </button>
-          <button className="tool-btn" onClick={trackRadio} title={t.tracksHint}>
-            ⇄ {t.trackRadio}
+          <button className="tool-btn mode-btn" onClick={trackRadio}>
+            <span className="mode-label">⇄ {t.trackRadio}</span>
+            <span className="mode-hint">{t.tracksHint}</span>
           </button>
           <button className="tool-btn" onClick={() => p.setFullOpen(false)} aria-label={t.close}>
             ✕
