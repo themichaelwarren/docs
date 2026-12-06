@@ -1802,3 +1802,52 @@ a.play-btn {
     gap: 1rem 0.75rem;
   }
 }
+/* svg icons inside round buttons: centre them exactly */
+.play-btn,
+.player-controls button,
+.mt-icon,
+.head-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.play-btn svg {
+  width: 0.85em;
+  height: 0.85em;
+}
+.player-controls .player-play svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.player-controls.is-lg .player-play svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.mt-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.search-ico {
+  vertical-align: -0.12em;
+}
+/* bigger tap target for the header search */
+.head-search {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+.head-search svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.head-search:active {
+  background: var(--link-soft);
+}
+@media (max-width: 52rem) {
+  .head-search {
+    display: inline-flex;
+  }
+}
+.play-btn {
+  gap: 0.4em;
+}

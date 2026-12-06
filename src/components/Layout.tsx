@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PauseIcon, PlayIcon, SearchIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { stamp } from '../content/util';
@@ -91,7 +92,7 @@ export default function Layout() {
           </button>
           <span className="side-head-actions">
             <button className="head-search" onClick={() => setSearchOpen(true)} aria-label={t.search}>
-              ⌕
+              <SearchIcon />
             </button>
             <button className="menu-btn" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen}>
               {navOpen ? '×' : '≡'} <span className="sr">{t.menu}</span>
@@ -108,7 +109,9 @@ export default function Layout() {
                 setSearchOpen(true);
               }}
             >
-              <span className="mt-icon">⌕</span>
+              <span className="mt-icon">
+                <SearchIcon />
+              </span>
               <span className="mt-label">{t.searchShort}</span>
               <span className="mt-hint">{t.searchHint}</span>
             </button>
@@ -120,7 +123,7 @@ export default function Layout() {
                 else radio();
               }}
             >
-              <span className="mt-icon">{player.current ? (player.playing ? '❚❚' : '▶') : '⇄'}</span>
+              <span className="mt-icon">{player.current ? player.playing ? <PauseIcon /> : <PlayIcon /> : '⇄'}</span>
               <span className="mt-label">{player.current ? t.nowPlaying : t.radio}</span>
               <span className="mt-hint">{player.current ? player.current.title : t.radioHint}</span>
             </button>
@@ -157,7 +160,7 @@ export default function Layout() {
           )}
           <button className="search-btn" onClick={() => setSearchOpen(true)}>
             <span className="search-label">
-              ⌕ <span className="hide-mobile">{t.search}</span>
+              <SearchIcon className="search-ico" /> <span className="hide-mobile">{t.search}</span>
               <span className="show-mobile">{t.searchShort}</span>
             </span>
             <kbd>/</kbd>

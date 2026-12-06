@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { PauseIcon, PlayIcon } from './icons';
 import type { Lang, Mix, Recorded, Song } from '../content/types';
 import { renderMd, stamp, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
@@ -80,7 +81,7 @@ export function PlayButton({ entry, compact }: { entry: Song | Mix; compact?: bo
         }}
         aria-label={playing ? t.pause : t.play}
       >
-        {playing ? '❚❚' : '▶'}
+        {playing ? <PauseIcon /> : <PlayIcon />}
         {!compact && <span> {playing ? t.pause : t.play}</span>}
       </button>
       {!compact && !isCur && (

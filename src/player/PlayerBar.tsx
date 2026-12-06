@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PauseIcon, PlayIcon } from '../components/icons';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, toSeconds } from '../content/util';
@@ -31,7 +32,7 @@ function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
         {'\u23EE\uFE0E'}
       </button>
       <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play}>
-        {p.buffering && p.playing ? '…' : p.playing ? '❚❚' : '▶'}
+        {p.buffering && p.playing ? '…' : p.playing ? <PauseIcon /> : <PlayIcon />}
       </button>
       <button onClick={p.next} aria-label="next" disabled={p.index + 1 >= p.queue.length}>
         {'\u23ED\uFE0E'}
