@@ -1726,3 +1726,11 @@ a.play-btn {
     width: 3.5rem;
   }
 }
+/* iOS Safari zooms into any field under 16px: keep them at 16px on phones */
+@media (max-width: 52rem) {
+  input:not([type='range']):not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
