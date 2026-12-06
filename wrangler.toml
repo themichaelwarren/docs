@@ -1,6 +1,12 @@
 name = "themichaelwarren"
 compatibility_date = "2026-11-01"
 
+# Cloudflare creates the DNS records + certificates for these on deploy
+routes = [
+  { pattern = "themichaelwarren.com", custom_domain = true },
+  { pattern = "www.themichaelwarren.com", custom_domain = true },
+]
+
 # Static site on Workers: serve the Vite build, and fall back to index.html
 # for app routes like /en/mixes/near-gaze. public/_redirects is honoured too.
 [assets]
