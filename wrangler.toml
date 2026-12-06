@@ -1,4 +1,5 @@
 name = "themichaelwarren"
+main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 
 # Cloudflare creates the DNS records + certificates for these on deploy
@@ -7,13 +8,22 @@ routes = [
   { pattern = "www.themichaelwarren.com", custom_domain = true },
 ]
 
-# Static site on Workers: serve the Vite build, and fall back to index.html
-# for app routes like /en/mixes/near-gaze. public/_redirects is honoured too.
+# Static site from the Vite build; /api/* goes to the Worker first,
+# everything else is a file or falls back to index.html (SPA).
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
 
-# Phase 2: audio + artwork uploads from /admin
-# [[r2_buckets]]
-# binding = "MEDIA"
-# bucket_name = "themichaelwarren-media"
+# Audio + artwork, served publicly at https://media.themichaelwarren.com
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "themichaelwarren-media"
+
+[vars]
+# Public (it's in the sign-in button too)
+GOOGLE_CLIENT_ID = "971402021916-kegdmiinb2thu5ujr1fftotg8er0h8h0.apps.googleusercontent.com"
+
+# Secrets (set with `npx wrangler secret put NAME`, locally in .dev.vars):
+#   GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY, SHEET_ID, ADMIN_EMAILS

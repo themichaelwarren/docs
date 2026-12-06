@@ -13,7 +13,6 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState({ archive: seed as Archive, live: false });
 
   useEffect(() => {
-    if (import.meta.env.VITE_LIVE_CONTENT !== '1') return; // set once /api/content (Sheets) exists
     let cancelled = false;
     fetch('/api/content', { headers: { accept: 'application/json' } })
       .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null))

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ArchiveProvider } from './content/ArchiveContext';
@@ -12,6 +12,8 @@ import { Catalogue, TagPage, TagsIndex, YearPage, YearsIndex } from './pages/Ind
 import { About, Contact } from './pages/Static';
 import NotFound from './pages/NotFound';
 import './styles.css';
+
+const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 /** /songs/2023-02-07-oddball-rising(.html) → /en/songs/oddball-rising, and any lang-less path → preferred lang */
 function Legacy() {
@@ -36,6 +38,14 @@ createRoot(document.getElementById('root')!).render(
         <PlayerProvider>
           <Routes>
             <Route path="/" element={<Legacy />} />
+            <Route
+              path="/admin/*"
+              element={
+                <Suspense fallback={null}>
+                  <AdminApp />
+                </Suspense>
+              }
+            />
             <Route path="/:lang" element={<LangGate />}>
               <Route index element={<Home />} />
               <Route path="news" element={<News />} />

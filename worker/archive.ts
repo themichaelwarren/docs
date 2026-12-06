@@ -1,0 +1,192 @@
+/**
+ * The Google Sheet layout, and conversion between sheet rows and the
+ * Archive the site renders. Row 1 of each tab is the header; columns are
+ * matched by header name, so they can be reordered (or extra columns added)
+ * in the sheet without breaking anything.
+ */
+import type { Archive, Band, Mix, NewsPost, Read, Song, Track } from '../src/content/types';
+import type { Grid } from './google.ts';
+
+export const TABS = {
+  songs: ['accession', 'slug', 'title', 'title_ja', 'date', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'lyrics', 'band', 'published', 'added', 'updated'],
+  mixes: ['accession', 'slug', 'title', 'title_ja', 'date', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'published', 'added', 'updated'],
+  tracks: ['mix', 'n', 'artist', 'title', 'time'],
+  news: ['accession', 'slug', 'title', 'title_ja', 'date', 'body', 'body_ja', 'tags', 'published', 'added', 'updated'],
+  bands: ['accession', 'slug', 'title', 'title_ja', 'order', 'description', 'description_ja', 'url', 'years', 'published', 'added', 'updated'],
+  reads: ['accession', 'title', 'url', 'note'],
+  site: ['key', 'value'],
+} as const;
+
+export type TabName = keyof typeof TABS;
+export const TAB_NAMES = Object.keys(TABS) as TabName[];
+
+type Row = Record<string, string>;
+
+export function gridToRows(grid: Grid): Row[] {
+  const [head, ...rows] = grid;
+  if (!head) return [];
+  return rows
+    .filter((r) => r.some((c) => c !== ''))
+    .map((r) => Object.fromEntries(head.map((h, i) => [String(h).trim(), r[i] ?? ''])));
+}
+
+export function rowsToGrid(tab: TabName, rows: Row[]): Grid {
+  const cols = TABS[tab] as readonly string[];
+  return [[...cols], ...rows.map((r) => cols.map((c) => r[c] ?? ''))];
+}
+
+const tags = (s: string) =>
+  s
+    .split(',')
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+const isPublished = (r: Row) => !/^(false|no|0|draft)$/i.test((r.published ?? '').trim());
+const nullable = (s: string) => (s ? s : null);
+const byDateDesc = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date);
+
+/** Sheet tabs → Archive. Drafts (published = FALSE) are left out unless includeDrafts. */
+export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = false): Archive {
+  const pick = (tab: TabName) => gridToRows(grids[tab] ?? []).filter((r) => includeDrafts || !('published' in r) || isPublished(r));
+
+  const tracksByMix = new Map<string, Track[]>();
+  for (const r of gridToRows(grids.tracks ?? [])) {
+    if (!tracksByMix.has(r.mix)) tracksByMix.set(r.mix, []);
+    tracksByMix.get(r.mix)!.push({ n: Number(r.n) || 0, artist: r.artist, title: r.title, time: r.time });
+  }
+  for (const list of tracksByMix.values()) list.sort((a, b) => a.n - b.n);
+
+  const songs: Song[] = pick('songs').map((r) => ({
+    kind: 'song',
+    accession: r.accession,
+    slug: r.slug,
+    title: r.title,
+    title_ja: r.title_ja,
+    date: r.date,
+    description: r.description,
+    description_ja: r.description_ja,
+    tags: tags(r.tags),
+    image: r.image,
+    audio: r.audio,
+    notes: r.notes,
+    notes_ja: r.notes_ja,
+    lyrics: r.lyrics,
+    band: r.band,
+    added: nullable(r.added),
+    updated: nullable(r.updated),
+  }));
+
+  const mixes: Mix[] = pick('mixes').map((r) => ({
+    kind: 'mix',
+    accession: r.accession,
+    slug: r.slug,
+    title: r.title,
+    title_ja: r.title_ja,
+    date: r.date,
+    description: r.description,
+    description_ja: r.description_ja,
+    tags: tags(r.tags),
+    image: r.image,
+    audio: r.audio,
+    notes: r.notes,
+    notes_ja: r.notes_ja,
+    tracks: tracksByMix.get(r.accession) ?? [],
+    added: nullable(r.added),
+    updated: nullable(r.updated),
+  }));
+
+  const news: NewsPost[] = pick('news').map((r) => ({
+    kind: 'news',
+    accession: r.accession,
+    slug: r.slug,
+    title: r.title,
+    title_ja: r.title_ja,
+    date: r.date,
+    body: r.body,
+    body_ja: r.body_ja,
+    tags: tags(r.tags),
+    added: nullable(r.added),
+    updated: nullable(r.updated),
+  }));
+
+  const bands: Band[] = pick('bands')
+    .map((r) => ({
+      kind: 'band' as const,
+      accession: r.accession,
+      slug: r.slug,
+      title: r.title,
+      title_ja: r.title_ja,
+      order: Number(r.order) || 99,
+      description: r.description,
+      description_ja: r.description_ja,
+      url: r.url,
+      years: r.years,
+      added: nullable(r.added),
+      updated: nullable(r.updated),
+    }))
+    .sort((a, b) => a.order - b.order);
+
+  const reads: Read[] = gridToRows(grids.reads ?? []).map((r) => ({ kind: 'read', accession: r.accession, title: r.title, url: r.url, note: r.note }));
+
+  const site = Object.fromEntries(gridToRows(grids.site ?? []).map((r) => [r.key, r.value]));
+  let timeline: Archive['about']['timeline'] = [];
+  try {
+    timeline = JSON.parse(site.about_timeline || '[]');
+  } catch {
+    /* keep empty */
+  }
+
+  return {
+    generated: new Date().toISOString(),
+    source: 'sheet',
+    site: {
+      epigraph: site.epigraph ?? '',
+      epigraph_by: site.epigraph_by ?? '',
+      contact_form: site.contact_form ?? '',
+      instagram: site.instagram ?? '',
+    },
+    about: { timeline, bio: site.about_bio ?? '', bio_ja: site.about_bio_ja ?? '', image: site.about_image ?? '' },
+    news: news.sort(byDateDesc),
+    songs: songs.sort(byDateDesc),
+    mixes: mixes.sort(byDateDesc),
+    bands,
+    reads,
+  };
+}
+
+/** Archive → sheet tabs (used once, to seed the sheet from seed.json). */
+export function archiveToGrids(a: Archive): Record<TabName, Grid> {
+  const j = (t: string[]) => t.join(', ');
+  return {
+    songs: rowsToGrid(
+      'songs',
+      a.songs.map((s) => ({ ...s, tags: j(s.tags), published: 'TRUE', added: s.added ?? '', updated: s.updated ?? '' })),
+    ),
+    mixes: rowsToGrid(
+      'mixes',
+      a.mixes.map(({ tracks: _t, ...m }) => ({ ...m, tags: j(m.tags), published: 'TRUE', added: m.added ?? '', updated: m.updated ?? '' })),
+    ),
+    tracks: rowsToGrid(
+      'tracks',
+      a.mixes.flatMap((m) => m.tracks.map((t) => ({ mix: m.accession, n: String(t.n), artist: t.artist, title: t.title, time: t.time }))),
+    ),
+    news: rowsToGrid(
+      'news',
+      a.news.map((n) => ({ ...n, tags: j(n.tags), published: 'TRUE', added: n.added ?? '', updated: n.updated ?? '' })),
+    ),
+    bands: rowsToGrid(
+      'bands',
+      a.bands.map((b) => ({ ...b, order: String(b.order), published: 'TRUE', added: b.added ?? '', updated: b.updated ?? '' })),
+    ),
+    reads: rowsToGrid('reads', a.reads.map((r) => ({ ...r }))),
+    site: rowsToGrid('site', [
+      { key: 'epigraph', value: a.site.epigraph },
+      { key: 'epigraph_by', value: a.site.epigraph_by },
+      { key: 'contact_form', value: a.site.contact_form },
+      { key: 'instagram', value: a.site.instagram },
+      { key: 'about_bio', value: a.about.bio },
+      { key: 'about_bio_ja', value: a.about.bio_ja },
+      { key: 'about_image', value: a.about.image },
+      { key: 'about_timeline', value: JSON.stringify(a.about.timeline) },
+    ]),
+  };
+}

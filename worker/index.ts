@@ -1,0 +1,221 @@
+/**
+ * themichaelwarren.com Worker
+ *
+ *   GET  /api/content                 public archive from the Google Sheet (edge-cached ~60s,
+ *                                     falls back to the last good copy if Google errors)
+ *   GET  /api/admin/me                who am I (admin check)
+ *   GET  /api/admin/archive           everything incl. drafts, uncached
+ *   POST /api/admin/save              upsert one entry {tab, row, tracks?}
+ *   PUT  /api/admin/upload?key=       small file (< 90 MB) straight to R2
+ *   POST /api/admin/upload/start      {key, type} → {uploadId}      (multipart, for big mixes)
+ *   PUT  /api/admin/upload/part?key=&uploadId=&part=   chunk → {etag}
+ *   POST /api/admin/upload/complete   {key, uploadId, parts}
+ *
+ * Everything else is the static site (assets, SPA fallback).
+ */
+import { gridsToArchive, gridToRows, rowsToGrid, TAB_NAMES, type TabName } from './archive.ts';
+import { readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
+
+interface Env {
+  ASSETS: Fetcher;
+  MEDIA: R2Bucket;
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: string;
+  GOOGLE_PRIVATE_KEY: string;
+  SHEET_ID: string;
+  GOOGLE_CLIENT_ID: string;
+  ADMIN_EMAILS: string;
+}
+
+const MEDIA_BASE = 'https://media.themichaelwarren.com';
+const CONTENT_KEY = 'https://cache.internal/api/content';
+const LAST_GOOD_KEY = 'https://cache.internal/api/content/last-good';
+const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ' };
+const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads'];
+
+const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
+
+const creds = (env: Env): GoogleCreds => ({ email: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: env.GOOGLE_PRIVATE_KEY });
+
+// ---------- public content ----------
+
+async function content(env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cache = caches.default;
+  const hit = await cache.match(CONTENT_KEY);
+  if (hit) return hit;
+  try {
+    const grids = await readTabs(creds(env), env.SHEET_ID, TAB_NAMES);
+    const body = JSON.stringify(gridsToArchive(grids));
+    const fresh = new Response(body, {
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' },
+    });
+    const lastGood = new Response(body, {
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=604800' },
+    });
+    ctx.waitUntil(Promise.all([cache.put(CONTENT_KEY, fresh.clone()), cache.put(LAST_GOOD_KEY, lastGood)]));
+    return fresh;
+  } catch (err) {
+    const stale = await cache.match(LAST_GOOD_KEY);
+    if (stale) return new Response(stale.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'x-archive': 'stale' } });
+    return json({ error: String(err) }, 502);
+  }
+}
+
+// ---------- admin ----------
+
+async function requireAdmin(req: Request, env: Env): Promise<string> {
+  const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  if (!token) throw new HttpError(401, 'Sign in first');
+  let email: string;
+  try {
+    email = await verifyIdToken(token, env.GOOGLE_CLIENT_ID);
+  } catch (e) {
+    throw new HttpError(401, `Sign-in expired or invalid (${(e as Error).message})`);
+  }
+  const allowed = env.ADMIN_EMAILS.split(',').map((s) => s.trim().toLowerCase());
+  if (!allowed.includes(email)) throw new HttpError(403, `${email} is not an admin`);
+  return email;
+}
+
+class HttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const slugify = (s: string) =>
+  s
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9぀-ヿ一-鿿]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+interface SaveBody {
+  tab: TabName;
+  row: Record<string, string>;
+  tracks?: { n: number | string; artist: string; title: string; time: string }[];
+}
+
+export async function save(env: Env, body: SaveBody) {
+  const { tab } = body;
+  if (!EDITABLE.includes(tab)) throw new HttpError(400, `Can't edit tab ${tab}`);
+  const tabs: TabName[] = tab === 'mixes' && body.tracks ? ['mixes', 'tracks'] : [tab];
+  const grids = await readTabs(creds(env), env.SHEET_ID, tabs);
+  const rows = gridToRows(grids[tab]);
+  const now = new Date().toISOString();
+  const row = { ...body.row };
+
+  for (const k of Object.keys(row)) row[k] = String(row[k] ?? '').trim();
+  if (tab !== 'reads') {
+    if (!row.title) throw new HttpError(400, 'Title is required');
+    if (!row.slug) row.slug = slugify(row.title) || (row.date ?? now.slice(0, 10));
+  }
+
+  let i = row.accession ? rows.findIndex((r) => r.accession === row.accession) : -1;
+  if (i < 0 && row.accession) throw new HttpError(404, `${row.accession} not found`);
+
+  if (i < 0) {
+    // New entry: next accession number, filed now
+    const prefix = PREFIX[tab]!;
+    const max = rows.reduce((m, r) => Math.max(m, Number(/-(\d+)$/.exec(r.accession)?.[1] ?? 0)), 0);
+    row.accession = `${prefix}-${String(max + 1).padStart(3, '0')}`;
+    if ('slug' in row && rows.some((r) => r.slug === row.slug)) row.slug = `${row.slug}-${(row.date ?? now).slice(0, 4)}`;
+    if (tab !== 'reads') {
+      row.added = now;
+      if (!row.published) row.published = 'TRUE';
+    }
+    rows.push(row);
+    i = rows.length - 1;
+  } else {
+    if (row.slug && rows.some((r, j) => j !== i && r.slug === row.slug)) throw new HttpError(409, `Slug "${row.slug}" is already used`);
+    rows[i] = { ...rows[i], ...row, added: rows[i].added || now };
+  }
+  if (tab !== 'reads') rows[i].updated = now;
+
+  const out: Record<string, string[][]> = { [tab]: rowsToGrid(tab, rows) };
+  if (tab === 'mixes' && body.tracks) {
+    const acc = rows[i].accession;
+    const others = gridToRows(grids.tracks).filter((r) => r.mix !== acc);
+    const mine = body.tracks
+      .filter((t) => t.artist || t.title)
+      .map((t, k) => ({ mix: acc, n: String(t.n || k + 1), artist: t.artist, title: t.title, time: t.time ?? '' }));
+    out.tracks = rowsToGrid('tracks', [...others, ...mine]);
+  }
+  await writeTabs(creds(env), env.SHEET_ID, out);
+  await caches.default.delete(CONTENT_KEY);
+  return rows[i];
+}
+
+function mediaKey(url: URL): string {
+  const key = url.searchParams.get('key') ?? '';
+  if (!/^(songs|mixes|images|news|bands)\/[^\0]+$/.test(key) || key.includes('..')) throw new HttpError(400, 'Bad key');
+  return key;
+}
+
+async function admin(req: Request, env: Env, url: URL): Promise<Response> {
+  const email = await requireAdmin(req, env);
+  const path = url.pathname.replace(/^\/api\/admin/, '');
+
+  if (path === '/me') return json({ email });
+
+  if (path === '/archive' && req.method === 'GET') {
+    const grids = await readTabs(creds(env), env.SHEET_ID, TAB_NAMES);
+    const a = gridsToArchive(grids, true);
+    const published = Object.fromEntries(
+      (['songs', 'mixes', 'news', 'bands'] as const).flatMap((t) => gridToRows(grids[t]).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
+    );
+    return json({ archive: a, published });
+  }
+
+  if (path === '/save' && req.method === 'POST') return json({ saved: await save(env, (await req.json()) as SaveBody) });
+
+  if (path === '/upload' && req.method === 'PUT') {
+    const key = mediaKey(url);
+    await env.MEDIA.put(key, req.body, {
+      httpMetadata: { contentType: req.headers.get('content-type') ?? 'application/octet-stream', cacheControl: 'public, max-age=31536000' },
+    });
+    return json({ url: `${MEDIA_BASE}/${key.split('/').map(encodeURIComponent).join('/')}` });
+  }
+
+  if (path === '/upload/start' && req.method === 'POST') {
+    const { key, type } = (await req.json()) as { key: string; type: string };
+    const k = mediaKey(new URL(`https://x/?key=${encodeURIComponent(key)}`));
+    const mp = await env.MEDIA.createMultipartUpload(k, { httpMetadata: { contentType: type || 'application/octet-stream', cacheControl: 'public, max-age=31536000' } });
+    return json({ uploadId: mp.uploadId, key: k });
+  }
+
+  if (path === '/upload/part' && req.method === 'PUT') {
+    const key = mediaKey(url);
+    const mp = env.MEDIA.resumeMultipartUpload(key, url.searchParams.get('uploadId') ?? '');
+    const part = await mp.uploadPart(Number(url.searchParams.get('part')), req.body!);
+    return json(part);
+  }
+
+  if (path === '/upload/complete' && req.method === 'POST') {
+    const { key, uploadId, parts } = (await req.json()) as { key: string; uploadId: string; parts: R2UploadedPart[] };
+    const k = mediaKey(new URL(`https://x/?key=${encodeURIComponent(key)}`));
+    await env.MEDIA.resumeMultipartUpload(k, uploadId).complete(parts);
+    return json({ url: `${MEDIA_BASE}/${k.split('/').map(encodeURIComponent).join('/')}` });
+  }
+
+  throw new HttpError(404, 'No such admin route');
+}
+
+export default {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(req.url);
+    try {
+      if (url.pathname === '/api/content' && req.method === 'GET') return await content(env, ctx);
+      if (url.pathname.startsWith('/api/admin')) return await admin(req, env, url);
+      if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
+    } catch (e) {
+      if (e instanceof HttpError) return json({ error: e.message }, e.status);
+      return json({ error: String((e as Error).message ?? e) }, 500);
+    }
+    return env.ASSETS.fetch(req);
+  },
+} satisfies ExportedHandler<Env>;

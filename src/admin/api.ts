@@ -1,0 +1,109 @@
+/** Admin session (Google ID token in sessionStorage) and API helpers. */
+export const GOOGLE_CLIENT_ID = '971402021916-kegdmiinb2thu5ujr1fftotg8er0h8h0.apps.googleusercontent.com';
+const KEY = 'tmw.admin.token';
+
+export function getToken(): string | null {
+  const raw = sessionStorage.getItem(KEY);
+  if (!raw) return null;
+  try {
+    const payload = JSON.parse(atob(raw.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (payload.exp * 1000 < Date.now() + 30_000) {
+      sessionStorage.removeItem(KEY);
+      return null;
+    }
+    return raw;
+  } catch {
+    return null;
+  }
+}
+export const setToken = (t: string) => sessionStorage.setItem(KEY, t);
+export const clearToken = () => sessionStorage.removeItem(KEY);
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getToken();
+  const res = await fetch(`/api/admin${path}`, {
+    ...init,
+    headers: {
+      ...(init.body && !(init.body instanceof Blob) ? { 'content-type': 'application/json' } : {}),
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(init.headers ?? {}),
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401) clearToken();
+    throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`);
+  }
+  return data as T;
+}
+
+const SMALL = 80 * 1024 * 1024; // Worker request limit is 100 MB
+const PART = 20 * 1024 * 1024; // R2 multipart: equal parts ≥ 5 MB
+
+/** Upload a file to R2 under `key`, reporting progress 0–1. Returns the public URL. */
+export async function upload(key: string, file: File, onProgress: (p: number) => void): Promise<string> {
+  const type = file.type || 'application/octet-stream';
+  if (file.size <= SMALL) {
+    onProgress(0.05);
+    const r = await api<{ url: string }>(`/upload?key=${encodeURIComponent(key)}`, { method: 'PUT', body: file, headers: { 'content-type': type } });
+    onProgress(1);
+    return r.url;
+  }
+  const { uploadId } = await api<{ uploadId: string }>('/upload/start', { method: 'POST', body: JSON.stringify({ key, type }) });
+  const parts: { partNumber: number; etag: string }[] = [];
+  const total = Math.ceil(file.size / PART);
+  for (let i = 0; i < total; i++) {
+    const chunk = file.slice(i * PART, Math.min(file.size, (i + 1) * PART));
+    const q = `key=${encodeURIComponent(key)}&uploadId=${encodeURIComponent(uploadId)}&part=${i + 1}`;
+    let part: { partNumber: number; etag: string } | null = null;
+    for (let attempt = 0; attempt < 3 && !part; attempt++) {
+      try {
+        part = await api(`/upload/part?${q}`, { method: 'PUT', body: chunk, headers: { 'content-type': 'application/octet-stream' } });
+      } catch (e) {
+        if (attempt === 2) throw e;
+      }
+    }
+    parts.push(part!);
+    onProgress((i + 1) / total);
+  }
+  const r = await api<{ url: string }>('/upload/complete', { method: 'POST', body: JSON.stringify({ key, uploadId, parts }) });
+  return r.url;
+}
+
+/** Paste anything tracklist-ish → rows. Handles markdown tables, TSV/spreadsheet
+ *  pastes, and "0:00 Artist - Title" / "1. Artist – Title (3:21)" lines. */
+export function parseTracklist(text: string): { n: number; artist: string; title: string; time: string }[] {
+  const TIME = /\b(\d{1,2}:\d{2}(?::\d{2})?)\b/;
+  const out: { n: number; artist: string; title: string; time: string }[] = [];
+  for (let line of text.split('\n')) {
+    line = line.trim();
+    if (!line || /^\|?\s*:?-{2,}/.test(line) || /^\|?\s*(track|#)\s*\|/i.test(line)) continue;
+    let cells: string[];
+    if (line.startsWith('|')) cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    else if (line.includes('\t')) cells = line.split('\t').map((c) => c.trim());
+    else {
+      const time = TIME.exec(line)?.[1] ?? '';
+      const rest = line
+        .replace(time, '')
+        .replace(/^\s*\d{1,3}[.)\s-]+\s*/, '')
+        .replace(/[()[\]]/g, '')
+        .trim();
+      const [artist, ...title] = rest.split(/\s+[-–—]\s+/);
+      out.push({ n: out.length + 1, artist: artist?.trim() ?? '', title: title.join(' - ').trim(), time });
+      continue;
+    }
+    if (/^\d+$/.test(cells[0] ?? '')) cells = cells.slice(1);
+    const timeIdx = cells.findIndex((c) => TIME.test(c) && c.replace(TIME, '').trim() === '');
+    const time = timeIdx >= 0 ? cells.splice(timeIdx, 1)[0] : '';
+    out.push({ n: out.length + 1, artist: cells[0] ?? '', title: cells.slice(1).join(' ').trim(), time });
+  }
+  return out.filter((t) => t.artist || t.title);
+}

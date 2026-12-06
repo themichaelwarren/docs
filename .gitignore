@@ -18,3 +18,5 @@ node_modules/
 dist/
 .env
 .wrangler/
+.dev.vars
+*.tsbuildinfo
