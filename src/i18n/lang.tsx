@@ -1,10 +1,10 @@
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { Lang } from '../content/types';
 import { STRINGS } from './strings';
 
+/** Language from the URL prefix (/en/…, /ja/…). */
 export function useLang(): Lang {
-  const { lang } = useParams();
-  return lang === 'ja' ? 'ja' : 'en';
+  return useLocation().pathname.startsWith('/ja') ? 'ja' : 'en';
 }
 
 export function useT() {

@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { stamp } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
-import PlayerBar from '../player/PlayerBar';
+import PlayerBar, { FullPlayer, SidePlayer, useRadio } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog from './SearchDialog';
 import Sidebar from './Sidebar';
@@ -38,6 +38,15 @@ export default function Layout() {
   const [theme, setTheme] = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [sideHidden, setSideHidden] = useState(() => localStorage.getItem('tmw.side') === 'hidden');
+  const [peek, setPeek] = useState(false);
+  const radio = useRadio();
+  const toggleSide = () =>
+    setSideHidden((h) => {
+      localStorage.setItem('tmw.side', h ? 'shown' : 'hidden');
+      setPeek(false);
+      return !h;
+    });
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -54,6 +63,8 @@ export default function Layout() {
       if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
         e.preventDefault();
         setSearchOpen(true);
+      } else if (e.key === '[' && !typing && !e.metaKey && !e.ctrlKey) {
+        toggleSide();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -64,12 +75,20 @@ export default function Layout() {
   const themeLabel = { system: t.system, light: t.light, dark: t.dark }[theme];
 
   return (
-    <div className={`shell${player.current ? ' has-player' : ''}${navOpen ? ' nav-open' : ''}`}>
-      <aside className="side">
+    <div
+      className={`shell${player.current ? ' has-player' : ''}${navOpen ? ' nav-open' : ''}${sideHidden ? ' side-hidden' : ''}${peek ? ' side-peek' : ''}${
+        player.dock === 'side' && !sideHidden ? ' dock-side' : ''
+      }`}
+    >
+      {sideHidden && <div className="side-edge" onMouseEnter={() => setPeek(true)} aria-hidden="true" />}
+      <aside className="side" onMouseLeave={() => setPeek(false)}>
         <div className="side-head">
           <Link to={href('/')} className="site-title">
             {t.siteTitle}
           </Link>
+          <button className="side-toggle" onClick={toggleSide} title={`${sideHidden ? t.showSidebar : t.hideSidebar} ( [ )`} aria-label={sideHidden ? t.showSidebar : t.hideSidebar}>
+            {sideHidden ? '⇥' : '⇤'}
+          </button>
           <button className="menu-btn" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen}>
             {navOpen ? '×' : '≡'} <span className="sr">{t.menu}</span>
           </button>
@@ -85,15 +104,24 @@ export default function Layout() {
             </div>
           </div>
         </div>
+        {player.dock === 'side' && !sideHidden && <SidePlayer />}
       </aside>
 
       <div className="main">
         <header className="topbar">
+          {sideHidden && (
+            <button className="side-toggle show-desktop" onClick={toggleSide} title={`${t.showSidebar} ( [ )`} aria-label={t.showSidebar}>
+              ⇥
+            </button>
+          )}
           <button className="search-btn" onClick={() => setSearchOpen(true)}>
             <span>⌕ {t.search}</span>
             <kbd>/</kbd>
           </button>
           <div className="top-actions">
+            <button className="linkish" onClick={() => (player.current ? player.setFullOpen(true) : radio())} title={t.radioHint}>
+              ⇄ {t.radio}
+            </button>
             <button className="linkish" onClick={sw.go} lang={sw.other}>
               {sw.other === 'ja' ? '日本語' : 'English'}
             </button>
@@ -116,6 +144,7 @@ export default function Layout() {
       </div>
 
       <PlayerBar />
+      <FullPlayer />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );

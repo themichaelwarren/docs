@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
-import { groupByYear } from '../content/util';
+import { allTags, groupByYear, pathOf, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { titleOf } from './bits';
 
@@ -36,11 +36,18 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     const list = shelf === 'songs' ? a.songs : shelf === 'mixes' ? a.mixes : shelf === 'news' ? a.news : null;
     const hit = list?.find((x) => x.slug === slug);
     if (hit) add[`${shelf}/${hit.date.slice(0, 4)}`] = true;
-    if (shelf === 'tags' || shelf === 'years' || shelf === 'catalogue') add.index = true;
+    if (shelf === 'years' || shelf === 'catalogue') add.index = true;
+    if (shelf === 'tags') {
+      add.tags = true;
+      if (slug) add[`tags/${decodeURIComponent(slug)}`] = true;
+    }
     setOpen((o) => ({ ...o, ...add }));
   }, [loc.pathname, a]);
 
   useEffect(() => localStorage.setItem(OPEN_KEY, JSON.stringify(open)), [open]);
+
+  const tags = allTags(a);
+  const tagged = (tag: string) => [...a.mixes, ...a.songs, ...a.news].filter((e) => e.tags.includes(tag)).sort((x, y) => y.date.localeCompare(x.date));
 
   const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }));
 
@@ -107,9 +114,28 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           ))}
         </Branch>
         <Branch id="reads" label={t.reads} to="/reads" count={a.reads.length} />
+        <Branch id="tags" label={t.tags} to="/tags" count={tags.length}>
+          {tags
+            .filter(([, n]) => n > 1)
+            .map(([tag, n]) => (
+              <Branch key={tag} id={`tags/${tag}`} label={`#${tag}`} to={tagPath(tag)} count={n}>
+                {tagged(tag).map((e) => (
+                  <li key={e.accession} className="leaf">
+                    <NavLink to={href(pathOf(e))} onClick={onNavigate} title={e.accession}>
+                      {titleOf(e, lang)}
+                    </NavLink>
+                  </li>
+                ))}
+              </Branch>
+            ))}
+          <li className="leaf">
+            <NavLink to={href('/tags')} end onClick={onNavigate} className="dim">
+              {t.moreTags} →
+            </NavLink>
+          </li>
+        </Branch>
         <Branch id="index" label={t.index} to="/catalogue">
           <Branch id="catalogue" label={t.catalogue} to="/catalogue" />
-          <Branch id="tags" label={t.tags} to="/tags" />
           <Branch id="years" label={t.years} to="/years" />
         </Branch>
         <Branch id="about" label={t.about} to="/about" />

@@ -1,9 +1,93 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fmtTime } from '../content/util';
-import { useHref, useT } from '../i18n/lang';
+import { useArchive } from '../content/ArchiveContext';
+import { fmtTime, toSeconds } from '../content/util';
+import { useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from './PlayerContext';
+import { toItem } from './toItem';
 
+/** Shuffle every playable song + mix in the archive into the queue. */
+export function useRadio() {
+  const a = useArchive();
+  const lang = useLang();
+  const p = usePlayer();
+  return () => {
+    const all = [...a.songs, ...a.mixes].filter((e) => e.audio).map((e) => toItem(e, lang));
+    for (let i = all.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [all[i], all[j]] = [all[j], all[i]];
+    }
+    p.playList(all);
+    p.setFullOpen(true);
+  };
+}
+
+function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const p = usePlayer();
+  const t = useT();
+  return (
+    <div className={`player-controls is-${size}`}>
+      <button onClick={p.prev} aria-label="previous" disabled={p.index === 0 && p.time < 5}>
+        ⏮
+      </button>
+      <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play}>
+        {p.buffering && p.playing ? '…' : p.playing ? '❚❚' : '▶'}
+      </button>
+      <button onClick={p.next} aria-label="next" disabled={p.index + 1 >= p.queue.length}>
+        ⏭
+      </button>
+    </div>
+  );
+}
+
+function Seek({ compact }: { compact?: boolean }) {
+  const p = usePlayer();
+  return (
+    <div className={`player-seek${compact ? ' is-compact' : ''}`}>
+      <span className="time">{fmtTime(p.time)}</span>
+      <input type="range" min={0} max={p.duration || 0} step={1} value={p.time} onChange={(e) => p.seek(Number(e.target.value))} aria-label="seek" />
+      <span className="time">{fmtTime(p.duration)}</span>
+    </div>
+  );
+}
+
+function NowLine() {
+  const p = usePlayer();
+  const c = p.current!;
+  return p.currentTrack ? (
+    <>
+      <span className="acc">{String(p.currentTrack.n).padStart(2, '0')}</span> {p.currentTrack.artist} — {p.currentTrack.title}
+    </>
+  ) : (
+    <>{c.subtitle}</>
+  );
+}
+
+function QueueList({ onPick }: { onPick?: () => void }) {
+  const p = usePlayer();
+  return (
+    <ol className="queue-list">
+      {p.queue.map((q, i) => (
+        <li key={q.id + i} className={i === p.index ? 'is-current' : ''}>
+          <button
+            className="linkish"
+            onClick={() => {
+              p.jump(i);
+              onPick?.();
+            }}
+          >
+            <span className="acc">{q.id}</span> {q.title}
+          </button>
+          <button className="linkish dim" aria-label="remove" onClick={() => p.remove(i)}>
+            ×
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Full-width bar along the bottom. */
 export default function PlayerBar() {
   const p = usePlayer();
   const t = useT();
@@ -30,67 +114,206 @@ export default function PlayerBar() {
               </button>
             </span>
           </div>
-          <ol>
-            {p.queue.map((q, i) => (
-              <li key={q.id} className={i === p.index ? 'is-current' : ''}>
-                <button className="linkish" onClick={() => p.jump(i)}>
-                  <span className="acc">{q.id}</span> {q.title}
-                </button>
-                <button className="linkish dim" aria-label="remove" onClick={() => p.remove(i)}>
-                  ×
-                </button>
-              </li>
-            ))}
-          </ol>
+          <QueueList />
         </div>
       )}
       <div className="player-progress" aria-hidden="true">
         <div style={{ width: `${pct}%` }} />
       </div>
       <div className="player-row">
-        {c.image && <img className="player-art" src={c.image} alt="" />}
+        {c.image && (
+          <button className="player-art-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
+            <img className="player-art" src={c.image} alt="" />
+          </button>
+        )}
         <div className="player-meta">
           <Link to={href(c.path)} className="player-title">
             {c.title}
           </Link>
           <div className="player-sub">
-            {p.currentTrack ? (
-              <>
-                <span className="acc">{String(p.currentTrack.n).padStart(2, '0')}</span> {p.currentTrack.artist} — {p.currentTrack.title}
-              </>
-            ) : (
-              c.subtitle
-            )}
+            <NowLine />
           </div>
         </div>
-        <div className="player-controls">
-          <button onClick={p.prev} aria-label="previous" disabled={p.index === 0 && p.time < 5}>
-            ⏮
+        <Controls />
+        <Seek />
+        <div className="player-tools">
+          <button className="tool-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={t.upNext}>
+            ☰ {p.queue.length}
           </button>
-          <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play}>
-            {p.buffering && p.playing ? '…' : p.playing ? '❚❚' : '▶'}
+          <button className="tool-btn hide-mobile" onClick={() => p.setDock('side')} title={t.dockSide}>
+            ⇤
           </button>
-          <button onClick={p.next} aria-label="next" disabled={p.index + 1 >= p.queue.length}>
-            ⏭
+          <button className="tool-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
+            ⇱
           </button>
         </div>
-        <div className="player-seek">
-          <span className="time">{fmtTime(p.time)}</span>
-          <input
-            type="range"
-            min={0}
-            max={p.duration || 0}
-            step={1}
-            value={p.time}
-            onChange={(e) => p.seek(Number(e.target.value))}
-            aria-label="seek"
-          />
-          <span className="time">{fmtTime(p.duration)}</span>
-        </div>
-        <button className="player-queue-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          ☰ {p.queue.length}
-        </button>
       </div>
+    </div>
+  );
+}
+
+/** Compact card at the bottom of the sidebar. */
+export function SidePlayer() {
+  const p = usePlayer();
+  const t = useT();
+  const href = useHref();
+  if (!p.current) return null;
+  const c = p.current;
+  const pct = p.duration ? (p.time / p.duration) * 100 : 0;
+  return (
+    <div className="side-player" role="region" aria-label={t.nowPlaying}>
+      <div className="side-player-top">
+        {c.image && (
+          <button className="player-art-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
+            <img src={c.image} alt="" />
+          </button>
+        )}
+        <div className="player-meta">
+          <Link to={href(c.path)} className="player-title">
+            {c.title}
+          </Link>
+          <div className="player-sub">
+            <NowLine />
+          </div>
+        </div>
+      </div>
+      <input
+        className="side-player-seek"
+        type="range"
+        min={0}
+        max={p.duration || 0}
+        step={1}
+        value={p.time}
+        onChange={(e) => p.seek(Number(e.target.value))}
+        aria-label="seek"
+        style={{ backgroundSize: `${pct}% 100%` }}
+      />
+      <div className="side-player-row">
+        <span className="time">
+          {fmtTime(p.time)} / {fmtTime(p.duration)}
+        </span>
+        <Controls size="sm" />
+        <span className="side-player-tools">
+          <button className="tool-btn" onClick={() => p.setDock('bar')} title={t.dockBar}>
+            ⇩
+          </button>
+          <button className="tool-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
+            ⇱
+          </button>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Full-screen "radio" view: big art, the mix's tracklist following along, the queue. */
+export function FullPlayer() {
+  const p = usePlayer();
+  const t = useT();
+  const href = useHref();
+  const radio = useRadio();
+  const [pane, setPane] = useState<'tracks' | 'queue'>('tracks');
+
+  useEffect(() => {
+    if (!p.fullOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT' && (e.target as HTMLInputElement).type !== 'range') return;
+      if (e.key === 'Escape') p.setFullOpen(false);
+      else if (e.key === ' ') {
+        e.preventDefault();
+        p.toggle();
+      } else if (e.key === 'ArrowRight') p.seek(Math.min(p.duration, p.time + 15));
+      else if (e.key === 'ArrowLeft') p.seek(Math.max(0, p.time - 15));
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [p.fullOpen, p]);
+
+  // Keep the playing track in view
+  useEffect(() => {
+    if (p.fullOpen && p.currentTrack) document.getElementById(`full-t${p.currentTrack.n}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [p.fullOpen, p.currentTrack]);
+
+  if (!p.fullOpen) return null;
+  const c = p.current;
+  const tracks = c?.tracks ?? [];
+  const showTracks = pane === 'tracks' && tracks.length > 0;
+
+  return (
+    <div className="full-player" role="dialog" aria-label={t.fullPlayer}>
+      {c?.image && <div className="full-bg" style={{ backgroundImage: `url("${c.image}")` }} />}
+      <header className="full-head">
+        <span className="dim small">{t.siteTitle}</span>
+        <span className="full-head-actions">
+          <button className="tool-btn" onClick={radio} title={t.radioHint}>
+            ⇄ {t.radio}
+          </button>
+          <button className="tool-btn" onClick={() => p.setFullOpen(false)} aria-label={t.close}>
+            ✕
+          </button>
+        </span>
+      </header>
+
+      {!c ? (
+        <div className="full-empty">
+          <p>{t.radioHint}</p>
+          <button className="play-btn" onClick={radio}>
+            ⇄ {t.radio}
+          </button>
+        </div>
+      ) : (
+        <div className="full-body">
+          <div className="full-now">
+            {c.image ? <img className="full-art" src={c.image} alt="" /> : <div className="full-art noart" />}
+            <div className="full-meta">
+              <Link to={href(c.path)} className="full-title" onClick={() => p.setFullOpen(false)}>
+                {c.title}
+              </Link>
+              <div className="full-sub">
+                <NowLine />
+              </div>
+            </div>
+            <Seek />
+            <Controls size="lg" />
+          </div>
+
+          <div className="full-side">
+            <div className="seg small">
+              <button className={showTracks ? 'is-on' : ''} onClick={() => setPane('tracks')} disabled={!tracks.length}>
+                {t.tracklist}
+                {tracks.length ? ` · ${tracks.length}` : ''}
+              </button>
+              <button className={!showTracks ? 'is-on' : ''} onClick={() => setPane('queue')}>
+                {t.upNext} · {p.queue.length}
+              </button>
+            </div>
+            <div className="full-list">
+              {showTracks ? (
+                <ol className="full-tracks">
+                  {tracks.map((tr) => (
+                    <li key={tr.n} id={`full-t${tr.n}`} className={p.currentTrack?.n === tr.n ? 'is-current' : ''}>
+                      <button className="linkish" onClick={() => p.seek(toSeconds(tr.time))}>
+                        <span className="acc">{String(tr.n).padStart(2, '0')}</span>
+                        <span className="ft-main">
+                          <span className="ft-title">{tr.title}</span>
+                          <span className="ft-artist">{tr.artist}</span>
+                        </span>
+                        <span className="acc">{tr.time}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <QueueList />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

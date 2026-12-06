@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
-import type { Entry } from '../content/types';
+import type { Entry, Mix, Song } from '../content/types';
+import { usePlayer } from '../player/PlayerContext';
+import { toItem } from '../player/toItem';
 import { allEntries, allTags, day, pathOf, tagPath, yearOf } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { Crumbs, kindLabel, PlayButton, titleOf } from '../components/bits';
@@ -117,17 +119,54 @@ export function TagPage() {
   const { tag = '' } = useParams();
   const a = useArchive();
   const t = useT();
-  const entries = allEntries(a).filter((e) => 'tags' in e && e.tags.includes(tag));
+  const lang = useLang();
+  const player = usePlayer();
+  const entries = allEntries(a)
+    .filter((e) => 'tags' in e && e.tags.includes(tag))
+    .sort((x, y) => dateOf(y).localeCompare(dateOf(x)));
+  const playable = entries.filter((e): e is Song | Mix => (e.kind === 'song' || e.kind === 'mix') && !!e.audio);
+  const groups = (['mix', 'song', 'news'] as const).map((k) => [k, entries.filter((e) => e.kind === k)] as const).filter(([, l]) => l.length);
+  const related = allTags(a)
+    .filter(([other]) => other !== tag && entries.some((e) => 'tags' in e && e.tags.includes(other)))
+    .slice(0, 12);
+  const href = useHref();
   return (
     <article>
-      <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.tags, to: '/tags' }, { label: `#${tag}` }]} />
+      <Crumbs trail={[{ label: t.tags, to: '/tags' }, { label: `#${tag}` }]} />
       <header className="page-head">
         <h1>#{tag}</h1>
-        <span className="dim small">
-          {entries.length} {t.entries}
-        </span>
+        <div className="actions">
+          {playable.length > 0 && (
+            <button className="play-btn" onClick={() => player.playList(playable.map((e) => toItem(e, lang)))}>
+              ▶ {t.playAll}
+            </button>
+          )}
+          <span className="dim small">
+            {entries.length} {t.entries}
+            {entries.length > 0 && ` · ${dateOf(entries[entries.length - 1]).slice(0, 4)}–${dateOf(entries[0]).slice(0, 4)}`}
+          </span>
+        </div>
       </header>
-      <EntryTable entries={entries} />
+      {groups.map(([k, list]) => (
+        <section key={k}>
+          <h2>
+            {kindLabel(k, t)} <span className="dim small">{list.length}</span>
+          </h2>
+          <EntryTable entries={list} />
+        </section>
+      ))}
+      {related.length > 0 && (
+        <section>
+          <h2>{lang === 'ja' ? '一緒に使われるタグ' : 'Filed alongside'}</h2>
+          <ul className="tags">
+            {related.map(([r]) => (
+              <li key={r}>
+                <Link to={href(tagPath(r))}>#{r}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }

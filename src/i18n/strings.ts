@@ -60,6 +60,15 @@ const en = {
   tracks: 'tracks',
   jumpTo: 'Jump to this track',
   timezone: 'JST',
+  fullPlayer: 'Full-screen player',
+  dockSide: 'Move player to the sidebar',
+  dockBar: 'Move player to the bottom bar',
+  radio: 'Radio',
+  radioHint: 'Shuffle everything in the archive',
+  hideSidebar: 'Hide sidebar',
+  showSidebar: 'Show sidebar',
+  moreTags: 'All tags',
+  tagIndex: 'Tag index',
 };
 
 const ja: typeof en = {
@@ -123,6 +132,15 @@ const ja: typeof en = {
   tracks: '曲',
   jumpTo: 'この曲へ移動',
   timezone: 'JST',
+  fullPlayer: '全画面プレーヤー',
+  dockSide: 'プレーヤーをサイドバーへ',
+  dockBar: 'プレーヤーを下部バーへ',
+  radio: 'ラジオ',
+  radioHint: 'アーカイブ全体をシャッフル再生',
+  hideSidebar: 'サイドバーを隠す',
+  showSidebar: 'サイドバーを表示',
+  moreTags: 'すべてのタグ',
+  tagIndex: 'タグ索引',
 };
 
 export const STRINGS = { en, ja };

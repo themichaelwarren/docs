@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import type { Archive, Track } from '../content/types';
-import { day, stamp } from '../content/util';
+import { allTags, day, stamp } from '../content/util';
 import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload } from './api';
 
 type Tab = 'news' | 'songs' | 'mixes' | 'bands' | 'reads';
@@ -505,7 +505,27 @@ function FieldInput({ f, value, onChange, onFile, data }: { f: Field; value: str
           <input id={id} value={value} placeholder="…or paste a URL" onChange={(e) => onChange(e.target.value)} />
         </div>
       );
+    case 'tags': {
+      const current = value
+        .split(',')
+        .map((x) => x.trim().toLowerCase())
+        .filter(Boolean);
+      const suggestions = allTags(data.archive).filter(([tag]) => !current.includes(tag));
+      return (
+        <div className="admin-tags">
+          <input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder="comma, separated" />
+          <div className="admin-tag-suggest">
+            {suggestions.slice(0, 40).map(([tag, n]) => (
+              <button key={tag} type="button" className="linkish small" onClick={() => onChange([...current, tag].join(', '))} title={`used ${n}×`}>
+                +{tag}
+                {n > 1 && <span className="dim"> {n}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
     default:
-      return <input id={id} type={f.type === 'url' ? 'url' : 'text'} value={value} onChange={(e) => onChange(e.target.value)} lang={f.ja ? 'ja' : undefined} placeholder={f.type === 'tags' ? 'comma, separated' : undefined} />;
+      return <input id={id} type={f.type === 'url' ? 'url' : 'text'} value={value} onChange={(e) => onChange(e.target.value)} lang={f.ja ? 'ja' : undefined} />;
   }
 }

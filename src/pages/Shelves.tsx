@@ -43,7 +43,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
               )
             }
           >
-            ⤨ {t.shuffle}
+            ⇄ {t.shuffle}
           </button>
           <span className="dim small">
             {items.length} {t.entries}

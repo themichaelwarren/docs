@@ -27,7 +27,13 @@ interface PlayerState {
   buffering: boolean;
 }
 
+export type PlayerDock = 'bar' | 'side';
+
 interface PlayerApi extends PlayerState {
+  dock: PlayerDock;
+  setDock: (d: PlayerDock) => void;
+  fullOpen: boolean;
+  setFullOpen: (open: boolean) => void;
   current: PlayerItem | null;
   currentTrack: Track | null;
   play: (item: PlayerItem, at?: number) => void;
@@ -69,6 +75,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   });
 
   const current = state.queue[state.index] ?? null;
+  const [dock, setDockState] = useState<PlayerDock>(() => (localStorage.getItem('tmw.dock') === 'side' ? 'side' : 'bar'));
+  const setDock = useCallback((d: PlayerDock) => {
+    localStorage.setItem('tmw.dock', d);
+    setDockState(d);
+  }, []);
+  const [fullOpen, setFullOpen] = useState(false);
 
   // Persist queue + position (throttled by the timeupdate cadence)
   useEffect(() => {
@@ -206,6 +218,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const api: PlayerApi = {
     ...state,
+    dock,
+    setDock,
+    fullOpen,
+    setFullOpen,
     current,
     currentTrack,
     play,

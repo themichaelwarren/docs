@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ArchiveProvider } from './content/ArchiveContext';
 import { PlayerProvider } from './player/PlayerContext';
 import { preferredLang } from './i18n/lang';
@@ -25,12 +25,6 @@ function Legacy() {
   return <Navigate to={`/${preferredLang()}${path === '/' ? '' : path}${loc.search}${loc.hash}`} replace />;
 }
 
-function LangGate() {
-  const { lang } = useParams();
-  if (lang !== 'en' && lang !== 'ja') return <Legacy />;
-  return <Layout />;
-}
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
@@ -46,26 +40,28 @@ createRoot(document.getElementById('root')!).render(
                 </Suspense>
               }
             />
-            <Route path="/:lang" element={<LangGate />}>
-              <Route index element={<Home />} />
-              <Route path="news" element={<News />} />
-              <Route path="news/:slug" element={<NewsDetail />} />
-              <Route path="songs" element={<Songs />} />
-              <Route path="songs/:slug" element={<SongDetail />} />
-              <Route path="mixes" element={<Mixes />} />
-              <Route path="mixes/:slug" element={<MixDetail />} />
-              <Route path="bands" element={<Bands />} />
-              <Route path="bands/:slug" element={<BandDetail />} />
-              <Route path="reads" element={<Reads />} />
-              <Route path="catalogue" element={<Catalogue />} />
-              <Route path="tags" element={<TagsIndex />} />
-              <Route path="tags/:tag" element={<TagPage />} />
-              <Route path="years" element={<YearsIndex />} />
-              <Route path="years/:year" element={<YearPage />} />
-              <Route path="about" element={<About />} />
-              <Route path="contact" element={<Contact />} />
-              <Route path="*" element={<NotFound />} />
-            </Route>
+            {(["en", "ja"] as const).map((l) => (
+              <Route key={l} path={`/${l}`} element={<Layout />}>
+                <Route index element={<Home />} />
+                <Route path="news" element={<News />} />
+                <Route path="news/:slug" element={<NewsDetail />} />
+                <Route path="songs" element={<Songs />} />
+                <Route path="songs/:slug" element={<SongDetail />} />
+                <Route path="mixes" element={<Mixes />} />
+                <Route path="mixes/:slug" element={<MixDetail />} />
+                <Route path="bands" element={<Bands />} />
+                <Route path="bands/:slug" element={<BandDetail />} />
+                <Route path="reads" element={<Reads />} />
+                <Route path="catalogue" element={<Catalogue />} />
+                <Route path="tags" element={<TagsIndex />} />
+                <Route path="tags/:tag" element={<TagPage />} />
+                <Route path="years" element={<YearsIndex />} />
+                <Route path="years/:year" element={<YearPage />} />
+                <Route path="about" element={<About />} />
+                <Route path="contact" element={<Contact />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            ))}
             <Route path="*" element={<Legacy />} />
           </Routes>
         </PlayerProvider>
