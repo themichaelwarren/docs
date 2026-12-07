@@ -270,11 +270,11 @@ export default function AdminApp() {
             <Route path=":tab" element={<List data={data} />} />
             <Route
               path=":tab/new"
-              element={<Editor data={data} onSaved={reload} />}
+              element={<KeyedEditor data={data} onSaved={reload} />}
             />
             <Route
               path=":tab/:acc"
-              element={<Editor data={data} onSaved={reload} />}
+              element={<KeyedEditor data={data} onSaved={reload} />}
             />
           </Routes>
         )}
@@ -838,6 +838,16 @@ const slugify = (s: string) =>
     .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+/**
+ * The editor reads its entry into state once, so it must start fresh for each
+ * entry: keyed by the URL, going from one entry to another (search, links)
+ * loads the new one instead of keeping the old form under the new address.
+ */
+function KeyedEditor(props: { data: AdminData; onSaved: () => Promise<void> }) {
+  const { tab, acc } = useParams();
+  return <Editor key={`${tab}/${acc ?? 'new'}`} {...props} />;
+}
 
 function Editor({
   data,
