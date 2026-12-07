@@ -3538,3 +3538,136 @@ body.is-col-resizing iframe {
   background: var(--link-soft);
   outline: none;
 }
+
+/* ---------- Full-screen player in small windows: a compact stand-alone player ---------- */
+/* Short windows: art on the left, title / seek / controls beside it, the list fills what's left */
+@media (max-height: 34rem) {
+  .full-player.is-sheet {
+    height: 100dvh;
+  }
+  .is-sheet .full-head {
+    padding: 0.35rem 0.75rem;
+  }
+  .is-sheet .full-head .icon-btn {
+    width: 2rem;
+    height: 2rem;
+  }
+  .is-sheet .full-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    padding: 0.1rem 0.9rem 0.75rem;
+    overflow: hidden;
+  }
+  .is-sheet .full-now {
+    flex: none;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'art meta' 'art seek' 'art ctrl';
+    align-items: center;
+    column-gap: 0.9rem;
+    row-gap: 0.15rem;
+  }
+  .is-sheet .full-art {
+    grid-area: art;
+    width: clamp(3.5rem, 30vh, 8.5rem);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  }
+  .is-sheet .full-meta {
+    grid-area: meta;
+    text-align: left;
+    max-width: none;
+    min-width: 0;
+  }
+  .is-sheet .full-title {
+    font-size: 1rem;
+  }
+  .is-sheet .full-sub {
+    font-size: 0.75rem;
+  }
+  .is-sheet .full-now .player-seek {
+    grid-area: seek;
+    width: 100%;
+  }
+  .is-sheet .full-now .player-seek .time {
+    min-width: 2.6rem;
+  }
+  .is-sheet .full-now .player-controls {
+    grid-area: ctrl;
+    justify-self: start;
+    gap: 0.4rem;
+  }
+  .is-sheet .full-now .player-controls.is-lg button {
+    width: 2.3rem;
+    height: 2.3rem;
+    font-size: 0.85rem;
+  }
+  .is-sheet .full-now .player-controls.is-lg .player-play {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+  .is-sheet .full-now .player-controls.is-lg .player-play svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .is-sheet .full-side {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    gap: 0.4rem;
+  }
+  .is-sheet .full-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
+/* …and wide as well: the list goes beside the player */
+@media (max-height: 34rem) and (min-width: 44rem) {
+  .is-sheet .full-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+  .is-sheet .full-now {
+    align-self: center;
+  }
+}
+/* Very short: just the player */
+@media (max-height: 22rem) {
+  .is-sheet .full-side {
+    display: none;
+  }
+  .is-sheet .full-body {
+    display: flex;
+    justify-content: center;
+  }
+  .is-sheet .full-art {
+    width: clamp(3.5rem, 42vh, 8rem);
+  }
+}
+/* Tiny: drop the header label, tighten everything */
+@media (max-height: 13rem) {
+  .is-sheet .full-head {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    padding: 0.25rem;
+  }
+  .is-sheet .full-head > span:first-child {
+    display: none;
+  }
+  .is-sheet .full-body {
+    padding: 0.5rem 0.6rem;
+  }
+  .is-sheet .full-meta {
+    padding-right: 4.5rem; /* room for the header buttons */
+  }
+  .is-sheet .full-art {
+    width: clamp(3rem, 50vh, 6rem);
+  }
+}
