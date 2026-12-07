@@ -188,11 +188,11 @@ export default function PlayerBar() {
           <button className="icon-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} {...tip(t.upNext)}>
             <QueueIcon /> <span className="small">{p.queue.length}</span>
           </button>
-          <button className="icon-btn show-panel-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
-            <PanelRightIcon />
-          </button>
           <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
             <MaximizeIcon />
+          </button>
+          <button className="icon-btn show-panel-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
+            <PanelRightIcon />
           </button>
         </div>
       </div>
@@ -244,11 +244,11 @@ export function SidePlayer() {
         </span>
         <Controls size="sm" />
         <span className="side-player-tools">
-          <button className="icon-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
-            <PanelRightIcon />
-          </button>
           <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
             <MaximizeIcon />
+          </button>
+          <button className="icon-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
+            <PanelRightIcon />
           </button>
         </span>
       </div>
