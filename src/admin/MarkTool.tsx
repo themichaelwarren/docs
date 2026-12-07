@@ -7,12 +7,14 @@ import { keyTip, tip } from '../components/Shortcuts';
 /**
  * Mark-while-listening: play the mix here and hit M (or the big button) as
  * each track starts — the time lands on the next track in the list. Times can
- * be nudged ±1s, clicked to jump there and check, or re-marked.
+ * be nudged (±1s coarse, ±0.1s fine), clicked to jump there and check, or re-marked.
  *
  * Keys while the tool is open (and you're not typing in a field):
  *   M / Enter  mark the next track      Space  play / pause
  *   ← / →      back / forward 5s        ⇧← / ⇧→  1s
+ *   , / .      nudge the active row 0.1s earlier / later    < / >  1s
  *   Z          undo the last mark
+ * The active row is the one last marked, nudged, set or clicked.
  */
 export default function MarkTool({ src, tracks, setTracks }: { src: string; tracks: Track[]; setTracks: (fn: (t: Track[]) => Track[]) => void }) {
   const audio = useRef<HTMLAudioElement>(null);
@@ -22,6 +24,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState(1);
   const [history, setHistory] = useState<{ i: number; prev: string; added: boolean }[]>([]);
+  const [active, setActive] = useState(-1);
 
   // Next track to mark = first one after track 1 without a time (track 1 is 0:00)
   const nextIdx = (() => {
@@ -53,6 +56,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
     if (!el) return;
     const stamp = fmtMark(el.currentTime);
     const i = nextIdx;
+    setActive(i);
     if (i < tracks.length) {
       setHistory((h) => [...h, { i, prev: tracks[i].time, added: false }]);
       setTracks((ts) => ts.map((t, k) => (k === i ? { ...t, time: stamp } : t)));
@@ -67,18 +71,26 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
     const last = history[history.length - 1];
     if (!last) return;
     setHistory((h) => h.slice(0, -1));
+    setActive(-1);
     setTracks((ts) => (last.added ? ts.filter((_, k) => k !== last.i) : ts.map((t, k) => (k === last.i ? { ...t, time: last.prev } : t))));
   };
 
   const setNow = (i: number) => {
     const el = audio.current;
     if (!el) return;
+    setActive(i);
     setHistory((h) => [...h, { i, prev: tracks[i].time, added: false }]);
     setTracks((ts) => ts.map((t, k) => (k === i ? { ...t, time: fmtMark(el.currentTime) } : t)));
   };
 
-  const nudge = (i: number, d: number) =>
+  const nudge = (i: number, d: number) => {
+    setActive(i);
     setTracks((ts) => ts.map((t, k) => (k === i && isTime(t.time) ? { ...t, time: fmtMark(Math.max(0, toSeconds(t.time) + d)) } : t)));
+  };
+  const jumpTo = (i: number) => {
+    setActive(i);
+    seek(toSeconds(tracks[i].time));
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -99,6 +111,11 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         seek(el.currentTime + (e.shiftKey ? 1 : 5));
+      } else if ((e.key === ',' || e.key === '.' || e.key === '<' || e.key === '>') && active >= 0 && active < tracks.length) {
+        e.preventDefault();
+        const coarse = e.key === '<' || e.key === '>';
+        const later = e.key === '.' || e.key === '>';
+        nudge(active, (later ? 1 : -1) * (coarse ? 1 : 0.1));
       } else if (e.key === 'z' || e.key === 'Z') {
         e.preventDefault();
         undo();
@@ -165,25 +182,39 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
         </button>
       </div>
       <p className="dim small">
-        Space play/pause · ←/→ 5s · ⇧←/⇧→ 1s · marks land to the tenth of a second · −/+ nudge 0.1s (⇧-click 1s) · click a time to jump there and check it · ⌖ sets a row to the current time
+        Space play/pause · ←/→ 5s · ⇧←/⇧→ 1s · marks land to the tenth of a second · −1s −.1 / +.1 +1s nudge a time · <kbd>,</kbd> <kbd>.</kbd> nudge the
+        highlighted row 0.1s, <kbd>&lt;</kbd> <kbd>&gt;</kbd> 1s · click a time to jump there and check it · ⌖ sets a row to the current time
       </p>
-      <MarkRows tracks={tracks} nextIdx={nextIdx} time={time} onSeek={seek} onSetNow={setNow} onNudge={nudge} />
+      <MarkRows tracks={tracks} nextIdx={nextIdx} active={active} time={time} onJump={jumpTo} onSetNow={setNow} onNudge={nudge} />
     </div>
+  );
+}
+
+/** A time split so every row lines up: "4:45" gets an invisible ".0" to match "4:45.3". */
+function MarkTime({ value }: { value: string }) {
+  const m = /^(.*?)(\.\d)?$/.exec(value)!;
+  return (
+    <>
+      {m[1]}
+      <span className={m[2] ? '' : 'ghost'}>{m[2] ?? '.0'}</span>
+    </>
   );
 }
 
 function MarkRows({
   tracks,
   nextIdx,
+  active,
   time,
-  onSeek,
+  onJump,
   onSetNow,
   onNudge,
 }: {
   tracks: Track[];
   nextIdx: number;
+  active: number;
   time: number;
-  onSeek: (t: number) => void;
+  onJump: (i: number) => void;
   onSetNow: (i: number) => void;
   onNudge: (i: number, d: number) => void;
 }) {
@@ -192,10 +223,24 @@ function MarkRows({
   tracks.forEach((t, i) => {
     if (isTime(t.time) && toSeconds(t.time) <= time + 0.25) playingIdx = i;
   });
+  // The time slot is as wide as the longest time ("1:02:03.4"), so nothing shifts as times change
+  const widest = Math.max(4, ...tracks.map((t) => (isTime(t.time) ? t.time.replace(/\.\d+$/, '').length : 0)));
+  const nudges = (i: number, sign: 1 | -1, disabled: boolean) =>
+    ([1, 0.1] as const)
+      .slice()
+      .sort((a, b) => (sign < 0 ? b - a : a - b))
+      .map((d) => {
+        const label = `${sign < 0 ? '−' : '+'}${d === 1 ? '1s' : '.1'}`;
+        return (
+          <button key={d} className={`mark-nudge${d === 1 ? ' is-coarse' : ''}`} onClick={() => onNudge(i, sign * d)} disabled={disabled} {...tip(`${sign < 0 ? 'Earlier' : 'Later'} ${d === 1 ? '1 second' : '0.1 second'}`)}>
+            {label}
+          </button>
+        );
+      });
   return (
-    <ol className="mark-rows">
+    <ol className="mark-rows" style={{ '--time-w': `${widest + 2}ch` } as React.CSSProperties}>
       {tracks.map((t, i) => (
-        <li key={i} className={`${i === nextIdx ? 'is-next' : ''}${i === playingIdx ? ' is-playing' : ''}`}>
+        <li key={i} className={`${i === nextIdx ? 'is-next' : ''}${i === playingIdx ? ' is-playing' : ''}${i === active ? ' is-active' : ''}`}>
           <span className="acc">{String(i + 1).padStart(2, '0')}</span>
           <span className="mark-row-name">
             {t.artist || t.title ? (
@@ -207,19 +252,15 @@ function MarkRows({
             )}
           </span>
           <span className="mark-row-time">
-            <button className="linkish dim" onClick={(e) => onNudge(i, e.shiftKey ? -1 : -0.1)} disabled={!isTime(t.time)} {...tip('Nudge earlier 0.1s · ⇧-click 1s')}>
-              −
-            </button>
+            {nudges(i, -1, !isTime(t.time))}
             {isTime(t.time) ? (
-              <button className="linkish" onClick={() => onSeek(toSeconds(t.time))} {...keyTip('Jump here to check it')}>
-                {t.time}
+              <button className="linkish mark-time" onClick={() => onJump(i)} {...keyTip('Jump here to check it')}>
+                <MarkTime value={t.time} />
               </button>
             ) : (
-              <span className="dim">—:—</span>
+              <span className="dim mark-time">—:—</span>
             )}
-            <button className="linkish dim" onClick={(e) => onNudge(i, e.shiftKey ? 1 : 0.1)} disabled={!isTime(t.time)} {...tip('Nudge later 0.1s · ⇧-click 1s')}>
-              +
-            </button>
+            {nudges(i, 1, !isTime(t.time))}
             <button className="linkish" onClick={() => onSetNow(i)} {...tip('Set to the current time')}>
               ⌖
             </button>
