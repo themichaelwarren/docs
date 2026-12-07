@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Archive, Track } from '../content/types';
-import { allTags, day, isTime, stamp } from '../content/util';
+import { allTags, day, isTime, stamp, START_TAG } from '../content/util';
 import MarkTool from './MarkTool';
 import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/Shortcuts';
 import Tooltips from '../components/Tooltips';
@@ -1297,6 +1297,14 @@ function FieldInput({
         <div className="admin-tags">
           <input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder="comma, separated" />
           <div className="admin-tag-suggest">
+            <button
+              type="button"
+              className={`start-flag${current.includes(START_TAG) ? ' is-on' : ''}`}
+              onClick={() => onChange((current.includes(START_TAG) ? current.filter((x) => x !== START_TAG) : [...current, START_TAG]).join(', '))}
+              {...keyTip('Show this on the public Start here page (tag: start-here)')}
+            >
+              {current.includes(START_TAG) ? '★ On Start here' : '☆ Add to Start here'}
+            </button>
             {suggestions.slice(0, 40).map(([tag, n]) => (
               <button key={tag} type="button" className="linkish small" onClick={() => onChange([...current, tag].join(', '))} title={`used ${n}×`}>
                 +{tag}

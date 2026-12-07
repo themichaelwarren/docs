@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { PauseIcon, PlayIcon } from './icons';
 import type { Lang, Mix, Recorded, Song } from '../content/types';
 import { useArchive } from '../content/ArchiveContext';
-import { renderMd, stamp, tagName, tagPath } from '../content/util';
+import { renderMd, shownTags, stamp, tagName, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
@@ -48,10 +48,11 @@ export function useTagName() {
 export function Tags({ tags }: { tags: string[] }) {
   const href = useHref();
   const name = useTagName();
-  if (!tags.length) return null;
+  const shown = shownTags(tags);
+  if (!shown.length) return null;
   return (
     <ul className="tags">
-      {tags.map((tag) => (
+      {shown.map((tag) => (
         <li key={tag}>
           <Link to={href(tagPath(tag))}>#{name(tag)}</Link>
         </li>

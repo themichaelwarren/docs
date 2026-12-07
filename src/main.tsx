@@ -6,6 +6,7 @@ import { PlayerProvider } from './player/PlayerContext';
 import { preferredLang } from './i18n/lang';
 import Layout from './components/Layout';
 import Home from './pages/Home';
+import StartHere from './pages/StartHere';
 import { Bands, Mixes, News, Reads, Songs } from './pages/Shelves';
 import { BandDetail, MixDetail, NewsDetail, SongDetail } from './pages/Detail';
 import { Catalogue, TagPage, TagsIndex, YearPage, YearsIndex } from './pages/Index';
@@ -49,6 +50,7 @@ createRoot(document.getElementById('root')!).render(
             {(["en", "ja"] as const).map((l) => (
               <Route key={l} path={`/${l}`} element={<Layout />}>
                 <Route index element={<Home />} />
+                <Route path="start" element={<StartHere />} />
                 <Route path="news" element={<News />} />
                 <Route path="news/:slug" element={<NewsDetail />} />
                 <Route path="songs" element={<Songs />} />

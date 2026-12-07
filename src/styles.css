@@ -3229,3 +3229,131 @@ body.is-col-resizing iframe {
   color: var(--link);
   font-weight: 600;
 }
+
+/* ---------- Start here ---------- */
+.start-intro {
+  font-size: 1.05rem;
+  max-width: 40rem;
+}
+.start-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0 2rem;
+}
+.start-big {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-start;
+  text-align: left;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--side);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.start-big strong {
+  color: var(--head);
+  font-size: 1.05rem;
+}
+.start-big strong::before {
+  content: '▶ ';
+  color: var(--link);
+}
+.start-big span {
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+.start-big:hover {
+  border-color: var(--link);
+  background: var(--link-soft);
+  transform: translateY(-1px);
+}
+.start-picks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+.start-picks li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+.start-picks li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.start-picks p {
+  margin: 0.1rem 0 0.3rem;
+}
+.start-picks li.is-current .shelf-art img {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.start-links {
+  margin-top: 0.8rem;
+}
+.start-tips {
+  padding-left: 1.1rem;
+}
+.start-tips li {
+  margin: 0.3rem 0;
+}
+.start-contact {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--dim);
+}
+.start-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--link);
+  border-radius: 8px;
+  background: var(--link-soft);
+}
+.start-banner a {
+  color: var(--text);
+}
+.start-banner a strong {
+  color: var(--link);
+  margin-left: 0.3rem;
+}
+.start-banner button {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+@media (max-width: 40rem) {
+  .start-actions {
+    grid-template-columns: 1fr;
+  }
+}
+.start-flag {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.start-flag.is-on {
+  border-color: var(--link);
+  background: var(--link-soft);
+  color: var(--link);
+}

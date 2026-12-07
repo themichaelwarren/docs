@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { START_SEEN } from './StartHere';
 import Art from '../components/Art';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
@@ -21,9 +22,21 @@ export default function Home() {
     .filter((e): e is Song | Mix => e.kind === 'song' || e.kind === 'mix')
     .slice(0, 8);
   const latest = a.news.slice(0, 6);
+  const [newHere, setNewHere] = useState(() => !localStorage.getItem(START_SEEN));
+  const dismiss = () => (localStorage.setItem(START_SEEN, '1'), setNewHere(false));
 
   return (
     <article className="home">
+      {newHere && (
+        <aside className="start-banner">
+          <Link to={href('/start')}>
+            {t.startBanner} <strong>{t.startHere} →</strong>
+          </Link>
+          <button className="linkish dim" onClick={dismiss} aria-label={t.dismiss}>
+            ×
+          </button>
+        </aside>
+      )}
       <blockquote className="epigraph">
         {a.site.epigraph.split('\n').map((l, i) => (
           <p key={i}>{l}</p>

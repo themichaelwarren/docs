@@ -116,6 +116,7 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
 
 /** The site's own pages (sidebar sections), matched in both languages. */
 const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
+  ['/start', 'startHere', 'begin new welcome intro tour guide radio はじめに'],
   ['/', 'now', 'home top'],
   ['/news', 'news', 'notes blog'],
   ['/songs', 'songs', 'music'],

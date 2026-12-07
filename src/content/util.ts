@@ -71,9 +71,13 @@ export function allEntries(a: Archive): Entry[] {
   return [...a.news, ...a.songs, ...a.mixes, ...a.bands].sort((x, y) => (y.added ?? '').localeCompare(x.added ?? ''));
 }
 
+/** Tag that marks the Start here picks. It's a flag, not a topic, so it stays out of tag lists. */
+export const START_TAG = 'start-here';
+export const shownTags = (tags: string[]) => tags.filter((t) => t !== START_TAG);
+
 export function allTags(a: Archive): [string, number][] {
   const counts = new Map<string, number>();
-  for (const e of [...a.songs, ...a.mixes, ...a.news]) for (const t of e.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const e of [...a.songs, ...a.mixes, ...a.news]) for (const t of shownTags(e.tags)) counts.set(t, (counts.get(t) ?? 0) + 1);
   return [...counts.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
 }
 
