@@ -17,6 +17,8 @@ export const SHORTCUTS = {
   fwd: { keys: ['→'], en: 'Forward 15 seconds', ja: '15秒進む' },
   prev: { keys: ['⇧←', 'P'], en: 'Previous track', ja: '前の曲' },
   next: { keys: ['⇧→', 'N'], en: 'Next track', ja: '次の曲' },
+  volUp: { keys: ['⇧↑'], en: 'Volume up', ja: '音量を上げる' },
+  volDown: { keys: ['⇧↓'], en: 'Volume down', ja: '音量を下げる' },
   mini: { keys: ['M'], en: 'Minimize / expand the player', ja: 'プレーヤーを最小化／展開' },
   full: { keys: ['F'], en: 'Full-screen player on / off', ja: '全画面プレーヤーの切り替え' },
   close: { keys: ['Esc'], en: 'Close (search, full screen, this sheet)', ja: '閉じる（検索・全画面・この一覧）' },
@@ -25,7 +27,7 @@ export type ShortcutId = keyof typeof SHORTCUTS;
 
 const GROUPS: { en: string; ja: string; ids: ShortcutId[] }[] = [
   { en: 'Site', ja: 'サイト', ids: ['search', 'sidebar', 'help', 'close'] },
-  { en: 'Player', ja: 'プレーヤー', ids: ['play', 'back', 'fwd', 'prev', 'next', 'mini', 'full'] },
+  { en: 'Player', ja: 'プレーヤー', ids: ['play', 'back', 'fwd', 'prev', 'next', 'volUp', 'volDown', 'mini', 'full'] },
 ];
 
 /** Tooltip text: "Label (key)". */

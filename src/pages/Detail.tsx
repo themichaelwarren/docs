@@ -7,7 +7,7 @@ import { pathOf, toSeconds, showTime } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
-import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, Tags, titleOf } from '../components/bits';
+import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf } from '../components/bits';
 import NotFound from './NotFound';
 
 function useTitle(title?: string) {
@@ -34,6 +34,7 @@ function Neighbours<T extends { slug: string; title: string; title_ja?: string; 
 
 function AudioHeader({ e, label, base }: { e: Song | Mix; label: string; base: string }) {
   const lang = useLang();
+  const href = useHref();
   const desc = pick(e, 'description', lang);
   const title = titleOf(e, lang);
   useTitle(title);
@@ -52,6 +53,7 @@ function AudioHeader({ e, label, base }: { e: Song | Mix; label: string; base: s
           )}
           <div className="actions">
             <PlayButton entry={e} />
+            <ShareButton url={href(pathOf(e))} title={title} />
           </div>
           <Tags tags={e.tags} />
           <RecordLine item={e} date={e.date} />
@@ -107,10 +109,11 @@ export function MixDetail() {
   const player = usePlayer();
   const m = a.mixes.find((x) => x.slug === slug);
 
-  // Search hits link to #t7 — scroll that row into view
+  // Search hits link to #t7, shared links to ?t=7 — scroll that row into view
+  const target = loc.hash.startsWith('#t') ? loc.hash.slice(2) : new URLSearchParams(loc.search).get('t');
   useEffect(() => {
-    if (loc.hash) document.getElementById(loc.hash.slice(1))?.scrollIntoView({ block: 'center' });
-  }, [loc.hash, m]);
+    if (target) document.getElementById(`t${target}`)?.scrollIntoView({ block: 'center' });
+  }, [target, m]);
 
   if (!m) return <NotFound />;
   const notes = pick(m, 'notes', lang);
@@ -133,7 +136,7 @@ export function MixDetail() {
               {m.tracks.map((tr) => {
                 const playing = isCur && player.currentTrack?.n === tr.n;
                 return (
-                  <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${loc.hash === `#t${tr.n}` ? ' is-target' : ''}`}>
+                  <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}`}>
                     <td className="acc">{String(tr.n).padStart(2, '0')}</td>
                     <td>{tr.artist}</td>
                     <td>{tr.title}</td>
@@ -164,6 +167,7 @@ export function NewsDetail() {
   const a = useArchive();
   const t = useT();
   const lang = useLang();
+  const href = useHref();
   const n = a.news.find((x) => x.slug === slug);
   useTitle(n ? titleOf(n, lang) : undefined);
   if (!n) return <NotFound />;
@@ -172,7 +176,9 @@ export function NewsDetail() {
     <article>
       <Crumbs trail={[{ label: t.news, to: '/news' }, { label: n.date }]} />
       <header className="page-head">
-        <h1>{titleOf(n, lang)}</h1>
+        <h1 className="title-with-share">
+          {titleOf(n, lang)} <ShareButton url={href(pathOf(n))} title={titleOf(n, lang)} />
+        </h1>
         <RecordLine item={n} date={n.date} />
       </header>
       <FallbackNote show={body.fallback} />

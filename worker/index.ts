@@ -11,10 +11,16 @@
  *   PUT  /api/admin/upload/part?key=&uploadId=&part=   chunk → {etag}
  *   POST /api/admin/upload/complete   {key, uploadId, parts}
  *
+ *   GET  /feeds/mixes(-ja).xml        the mixes as a podcast feed; /feeds/news(-ja).xml the news as RSS
+ *   GET  /en/…, /ja/…                 the SPA shell with that page's title, description and link-preview tags
+ *
  * Everything else is the static site (assets, SPA fallback).
  */
 import { CORE_TABS, gridsToArchive, gridToRows, rowsToGrid, type TabName } from './archive.ts';
 import { batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
+import { mixesFeed, newsFeed } from './feeds.ts';
+import { pageMeta, withMeta } from './meta.ts';
+import type { Archive } from '../src/content/types';
 
 interface Env {
   ASSETS: Fetcher;
@@ -67,6 +73,46 @@ async function content(env: Env, ctx: ExecutionContext): Promise<Response> {
     const stale = await cache.match(LAST_GOOD_KEY);
     if (stale) return new Response(stale.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'x-archive': 'stale' } });
     return json({ error: String(err) }, 502);
+  }
+}
+
+const FEEDS: Record<string, (a: Archive, env: Env) => Promise<string> | string> = {
+  'mixes.xml': (a, env) => mixesFeed(a, 'en', env.MEDIA),
+  'mixes-ja.xml': (a, env) => mixesFeed(a, 'ja', env.MEDIA),
+  'news.xml': (a) => newsFeed(a, 'en'),
+  'news-ja.xml': (a) => newsFeed(a, 'ja'),
+};
+const feedKey = (name: string) => `https://cache.internal/feeds/${name}`;
+
+/** After a save: fresh content, and feeds rebuilt on next request */
+const clearCaches = () => Promise.all([caches.default.delete(CONTENT_KEY), ...Object.keys(FEEDS).map((f) => caches.default.delete(feedKey(f)))]);
+
+async function archive(env: Env, ctx: ExecutionContext): Promise<Archive> {
+  const res = await content(env, ctx);
+  if (!res.ok) throw new Error(`content ${res.status}`);
+  return res.json();
+}
+
+async function feed(name: string, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const make = FEEDS[name];
+  if (!make) return json({ error: 'No such feed' }, 404);
+  const hit = await caches.default.match(feedKey(name));
+  if (hit) return hit;
+  const body = await make(await archive(env, ctx), env);
+  const res = new Response(body, { headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
+  ctx.waitUntil(caches.default.put(feedKey(name), res.clone()));
+  return res;
+}
+
+/** The SPA shell, with this page's title and link-preview tags. Any trouble: the plain shell. */
+async function page(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
+  const shell = await env.ASSETS.fetch(req);
+  if (req.method !== 'GET' || !shell.ok || !(shell.headers.get('content-type') ?? '').includes('text/html')) return shell;
+  try {
+    const meta = pageMeta(await archive(env, ctx), url.pathname, url.searchParams);
+    return meta ? withMeta(shell, meta) : shell;
+  } catch {
+    return shell;
   }
 }
 
@@ -158,7 +204,7 @@ export async function save(env: Env, body: SaveBody) {
     out.tracks = rowsToGrid('tracks', [...others, ...mine]);
   }
   await writeTabs(creds(env), env.SHEET_ID, out);
-  await caches.default.delete(CONTENT_KEY);
+  await clearCaches();
   return rows[i];
 }
 
@@ -173,7 +219,7 @@ async function saveTags(env: Env, body: { tags: Record<string, string> }) {
     .filter((r) => r.tag && r.ja)
     .sort((x, y) => x.tag.localeCompare(y.tag));
   await writeTabs(c, env.SHEET_ID, { tags: rowsToGrid('tags', rows) });
-  await caches.default.delete(CONTENT_KEY);
+  await clearCaches();
   return rows.length;
 }
 
@@ -241,6 +287,8 @@ export default {
       if (url.pathname === '/api/content' && req.method === 'GET') return await content(env, ctx);
       if (url.pathname.startsWith('/api/admin')) return await admin(req, env, url);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
+      if (url.pathname.startsWith('/feeds/')) return await feed(url.pathname.slice('/feeds/'.length), env, ctx);
+      if (/^\/(en|ja)(\/|$)/.test(url.pathname)) return await page(req, env, ctx, url);
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
       return json({ error: String((e as Error).message ?? e) }, 500);

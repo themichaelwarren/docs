@@ -6,7 +6,7 @@ import { day, groupByYear, pathOf } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
-import { Crumbs, FallbackNote, PlayButton, Tags, titleOf } from '../components/bits';
+import { Crumbs, FallbackNote, PlayButton, SubscribeMenu, Tags, titleOf } from '../components/bits';
 
 /** Ledger of playable entries, grouped by year, filterable with ?year= */
 function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
@@ -46,6 +46,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
           >
             ⇄ {t.shuffle}
           </button>
+          {kind === 'mixes' && <SubscribeMenu />}
           <span className="dim small">
             {items.length} {t.entries}
           </span>
@@ -113,6 +114,11 @@ export function News() {
       <Crumbs trail={[{ label: t.news }]} />
       <header className="page-head">
         <h1>{t.news}</h1>
+        <p className="small">
+          <a href={lang === 'ja' ? '/feeds/news-ja.xml' : '/feeds/news.xml'} className="rss-link">
+            {t.rssFeed}
+          </a>
+        </p>
       </header>
       {groupByYear(items).map(([y, list]) => (
         <section key={y} className="year-group">

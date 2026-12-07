@@ -107,6 +107,8 @@ export default function Layout() {
       if (key === ' ' || key === 'k') return run(p.toggle);
       if (key === 'ArrowLeft') return run(e.shiftKey ? p.prev : () => p.seek(Math.max(0, p.time - 15)));
       if (key === 'ArrowRight') return run(e.shiftKey ? p.next : () => p.seek(Math.min(p.duration, p.time + 15)));
+      if (e.shiftKey && key === 'ArrowUp' && p.canVolume) return run(() => p.setVolume(p.volume + 0.1));
+      if (e.shiftKey && key === 'ArrowDown' && p.canVolume) return run(() => p.setVolume(p.volume - 0.1));
       if (key === 'p') return run(p.prev);
       if (key === 'n') return run(p.next);
       if (key === 'f') return run(() => p.setFullOpen(!p.fullOpen));

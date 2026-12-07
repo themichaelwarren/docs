@@ -79,6 +79,36 @@ interface PlayerApi extends PlayerState {
   isCurrent: (id: string) => boolean;
   /** Swap the current item for another over the same file, keeping the playhead (track → its full mix). */
   swapCurrent: (item: PlayerItem) => void;
+  /** 0–1. iOS ignores a page's volume (only the hardware buttons set it): canVolume is false there. */
+  volume: number;
+  muted: boolean;
+  setVolume: (v: number) => void;
+  toggleMute: () => void;
+  canVolume: boolean;
+}
+
+const VOL_KEY = 'tmw.volume';
+
+/** Does this browser let a page set the volume? iOS reads it back as 1. */
+const volumeWorks = (() => {
+  if (typeof document === 'undefined') return false;
+  try {
+    const a = document.createElement('audio');
+    a.volume = 0.5;
+    return a.volume === 0.5;
+  } catch {
+    return false;
+  }
+})();
+
+function loadVolume(): { volume: number; muted: boolean } {
+  try {
+    const s = JSON.parse(localStorage.getItem(VOL_KEY) || 'null');
+    if (s && typeof s.volume === 'number') return { volume: Math.min(1, Math.max(0, s.volume)), muted: !!s.muted };
+  } catch {
+    /* ignore */
+  }
+  return { volume: 1, muted: false };
 }
 
 const KEY = 'tmw.player';
@@ -414,6 +444,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [current?.id, relDuration, Math.floor(relTime / 5)]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Volume: kept across visits; muting remembers the level to come back to
+  const [vol, setVol] = useState(loadVolume);
+  useEffect(() => {
+    const el = audio.current;
+    if (!el) return;
+    el.volume = vol.volume;
+    el.muted = vol.muted;
+    localStorage.setItem(VOL_KEY, JSON.stringify(vol));
+  }, [vol]);
+  const setVolume = useCallback((v: number) => {
+    const volume = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100;
+    setVol({ volume, muted: volume === 0 });
+  }, []);
+  const toggleMute = useCallback(() => setVol((s) => (s.muted || s.volume === 0 ? { volume: s.volume || 0.5, muted: false } : { ...s, muted: true })), []);
+
   const api: PlayerApi = {
     ...state,
     time: relTime,
@@ -446,6 +491,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     move,
     isCurrent: (id) => current?.id === id,
     swapCurrent,
+    volume: vol.volume,
+    muted: vol.muted,
+    setVolume,
+    toggleMute,
+    canVolume: volumeWorks,
   };
 
   return (

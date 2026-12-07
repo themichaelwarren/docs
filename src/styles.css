@@ -3823,3 +3823,83 @@ body.is-col-resizing iframe {
 .queue-list li.is-played:hover {
   opacity: 0.9;
 }
+
+/* Share / subscribe */
+.title-with-share .more-btn {
+  vertical-align: middle;
+  margin-left: 0.4rem;
+}
+.subscribe-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.subscribe-btn .ico {
+  width: 1em;
+  height: 1em;
+}
+.rss-link::before {
+  content: '◉ ';
+  color: var(--accent, currentColor);
+}
+
+/* Volume */
+.player-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.player-volume input {
+  accent-color: var(--link);
+  width: 6.5rem;
+}
+.player-volume .icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.player-volume.is-panel {
+  justify-content: center;
+  color: var(--dim);
+}
+.player-volume.is-panel input {
+  width: min(12rem, 60%);
+}
+.player-volume.is-bar input {
+  width: 5.5rem;
+}
+/* Compact full-screen player: volume shares the controls' row */
+@media (max-height: 34rem) {
+  .is-sheet .full-now {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas: 'art meta meta' 'art seek seek' 'art ctrl vol';
+  }
+  .is-sheet .full-now .player-volume {
+    grid-area: vol;
+    justify-self: end;
+    min-width: 0;
+  }
+  .is-sheet .full-now .player-volume input {
+    width: clamp(3rem, 14vw, 7rem);
+    min-width: 0;
+  }
+}
+@media (max-height: 34rem) and (max-width: 36rem) {
+  .is-sheet .full-now {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'art meta' 'art seek' 'art ctrl' 'art vol';
+  }
+  .is-sheet .full-now .player-volume {
+    justify-self: start;
+  }
+  .is-sheet.list-off .full-art {
+    width: clamp(3.5rem, min(calc(100dvh - 7rem), 45vw), 17rem);
+  }  .is-sheet .full-now .player-seek {
+    gap: 0.35rem;
+  }
+  .is-sheet .full-now .player-seek .time {
+    min-width: 0;
+  }
+  .is-sheet .full-now .player-seek input {
+    min-width: 0;
+  }
+}

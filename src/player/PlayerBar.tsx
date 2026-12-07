@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
-import { CloseIcon, GripIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
+import { CloseIcon, GripIcon, VolumeIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
 import { tip } from '../components/Shortcuts';
-import { Logo } from '../components/bits';
+import { Logo, ShareButton } from '../components/bits';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, isTime, showTime, thumb, toSeconds } from '../content/util';
@@ -82,6 +82,35 @@ function Seek({ compact }: { compact?: boolean }) {
       <span className="time">{fmtTime(p.time)}</span>
       <input type="range" min={0} max={p.duration || 0} step={1} value={p.time} onChange={(e) => p.seek(Number(e.target.value))} aria-label="seek" />
       <span className="time">{fmtTime(p.duration)}</span>
+    </div>
+  );
+}
+
+/** Speaker (tap to mute) and a level slider. Not shown where the page can't set volume (iOS). */
+function Volume({ className = '' }: { className?: string }) {
+  const p = usePlayer();
+  const t = useT();
+  if (!p.canVolume) return null;
+  const v = p.muted ? 0 : p.volume;
+  const level = v === 0 ? 0 : v < 0.5 ? 1 : 2;
+  return (
+    <div className={`player-volume ${className}`}>
+      <button className="icon-btn" onClick={p.toggleMute} {...tip(v === 0 ? t.unmute : t.mute)}>
+        <VolumeIcon level={level} />
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={0.02}
+        value={v}
+        onChange={(e) => p.setVolume(Number(e.target.value))}
+        aria-label={t.volume}
+        aria-valuetext={`${Math.round(v * 100)}%`}
+        data-tip={`${t.volume} ${Math.round(v * 100)}%`}
+        data-key="⇧↑↓"
+        style={{ backgroundSize: `${v * 100}% 100%` }}
+      />
     </div>
   );
 }
@@ -340,6 +369,7 @@ export default function PlayerBar() {
         </div>
         <Controls />
         <Seek />
+        <Volume className="hide-mobile is-bar" />
         <div className="player-tools">
           <button className="icon-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} {...tip(t.upNext)}>
             <QueueIcon /> <span className="small">{Math.max(0, p.queue.length - p.index - 1)}</span>
@@ -642,6 +672,14 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
           <span className="dim small">{t.nowPlaying}</span>
         )}
         <span className="full-head-actions">
+          {c && (
+            <ShareButton
+              className="icon-btn"
+              url={href(c.path) + (p.currentTrack ? `?t=${p.currentTrack.n}` : '')}
+              title={p.currentTrack ? [p.currentTrack.title, p.currentTrack.artist].filter(Boolean).join(' — ') : c.title}
+              label={p.currentTrack ? t.shareTrack : t.share}
+            />
+          )}
           {sheet ? (
             <>
               {/* Short windows: show or hide the list */}
@@ -716,6 +754,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
             </div>
             <Seek />
             <Controls size={sheet ? 'lg' : 'md'} />
+            <Volume className="is-panel" />
           </div>
 
           <div className="full-side">

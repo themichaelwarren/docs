@@ -142,3 +142,43 @@ export const PlayLaterIcon = ({ size, className }: P) => (
     <path d="M4 5h16M4 10h16M4 15h9M17 14v6M14 17h6" />
   </svg>
 );
+
+/** Share: a box with an arrow out of the top (Apple-style). */
+export const ShareIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M12 3v12M8 7l4-4 4 4" />
+    <path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16" />
+  </svg>
+);
+
+/** Speaker; level 0 shows it muted, 1 a single wave, 2 two. */
+export const VolumeIcon = ({ size, className, level = 2 }: P & { level?: 0 | 1 | 2 }) => (
+  <svg {...line(size, className)}>
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" strokeWidth={1.6} />
+    {level === 0 ? (
+      <path d="m16 9.5 5 5m0-5-5 5" />
+    ) : (
+      <>
+        <path d="M15.5 9.5a3.5 3.5 0 0 1 0 5" />
+        {level === 2 && <path d="M18.3 6.8a7.5 7.5 0 0 1 0 10.4" />}
+      </>
+    )}
+  </svg>
+);
+
+/** Podcast: a mic with signal arcs. */
+export const PodcastIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <circle cx="12" cy="10" r="2.2" />
+    <path d="M12 14v7" />
+    <path d="M7.5 14.5a6 6 0 1 1 9 0M4.8 17a9.5 9.5 0 1 1 14.4 0" />
+  </svg>
+);
+
+/** Link: two chain loops. */
+export const LinkIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+    <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+  </svg>
+);

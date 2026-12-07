@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { CheckIcon, MoreIcon, PauseIcon, PlayIcon, PlayLaterIcon, PlayNextIcon } from './icons';
+import { CheckIcon, LinkIcon, MoreIcon, PauseIcon, PlayIcon, PlayLaterIcon, PlayNextIcon, PodcastIcon, ShareIcon } from './icons';
 import { tip } from './Shortcuts';
 import type { Lang, Mix, Recorded, Song } from '../content/types';
 import { useArchive } from '../content/ArchiveContext';
@@ -102,15 +102,21 @@ export function PlayButton({ entry, compact }: { entry: Song | Mix; compact?: bo
   );
 }
 
-/** ⋯ beside a Play button: Play next / Play later. The menu sits on the page's top layer so cards and tables can't clip it. */
-export function QueueMenu({ entry }: { entry: Song | Mix }) {
-  const p = usePlayer();
-  const t = useT();
-  const lang = useLang();
+export interface MenuItem {
+  icon: React.ReactNode;
+  label: string;
+  hint?: string;
+  /** Do it; return a short "done" message to flash on the button (✓ …) */
+  onSelect: () => string | void | Promise<string | void>;
+}
+
+/** A small button that opens a menu on the page's top layer (cards and tables can't clip it).
+ *  Enter opens, ↑/↓ move, Esc closes; the button shows ✓ for a moment after a pick. */
+export function PopMenu({ label, menuLabel, className = 'more-btn', items, children }: { label: string; menuLabel: string; className?: string; items: MenuItem[]; children: React.ReactNode }) {
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ y: number; x: number; fromLeft: boolean; up: boolean } | null>(null);
-  const [done, setDone] = useState<'next' | 'later' | null>(null);
+  const [done, setDone] = useState<string | null>(null);
 
   useEffect(() => {
     if (!done) return;
@@ -132,9 +138,9 @@ export function QueueMenu({ entry }: { entry: Song | Mix }) {
         btn.current?.focus();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        const items = [...(pop.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])];
-        const i = items.indexOf(document.activeElement as HTMLElement);
-        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+        const els = [...(pop.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])];
+        const i = els.indexOf(document.activeElement as HTMLElement);
+        els[(i + (e.key === 'ArrowDown' ? 1 : -1) + els.length) % els.length]?.focus();
       }
     };
     const close = () => setAt(null);
@@ -150,62 +156,151 @@ export function QueueMenu({ entry }: { entry: Song | Mix }) {
     };
   }, [at]);
 
-  const pick = (k: 'next' | 'later') => {
-    const item = toItem(entry, lang);
-    if (k === 'next') p.enqueueNext(item);
-    else p.enqueue(item);
-    setDone(k);
+  const choose = async (it: MenuItem) => {
     setAt(null);
     btn.current?.focus({ preventScroll: true });
+    const msg = await it.onSelect();
+    if (msg) setDone(msg);
   };
-  const label = done === 'next' ? t.queuedNext : done === 'later' ? t.queuedLater : t.more;
 
   return (
     <>
       <button
         ref={btn}
         type="button"
-        className={`more-btn${done ? ' is-done' : ''}${at ? ' is-open' : ''}`}
+        className={`${className}${done ? ' is-done' : ''}${at ? ' is-open' : ''}`}
         aria-haspopup="menu"
         aria-expanded={!!at}
-        {...tip(label)}
+        {...tip(done ?? label)}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
           if (at) return setAt(null);
           const r = e.currentTarget.getBoundingClientRect();
-          const up = r.bottom + 130 > window.innerHeight;
+          const up = r.bottom + 60 * items.length + 20 > window.innerHeight;
           // Open rightward from the button when there's room, else leftward from its right edge
           const fromLeft = r.left + 250 < window.innerWidth;
           setAt({ y: up ? window.innerHeight - r.top + 6 : r.bottom + 6, x: fromLeft ? r.left : Math.max(8, window.innerWidth - r.right), fromLeft, up });
         }}
       >
-        {done ? <CheckIcon /> : <MoreIcon />}
+        {done && className.includes('more-btn') ? <CheckIcon /> : children}
       </button>
       <span className="sr-only" aria-live="polite">
-        {done ? label : ''}
+        {done ?? ''}
       </span>
       {at &&
         createPortal(
-          <div ref={pop} className="queue-pop" role="menu" aria-label={titleOf(entry, lang)} style={{ [at.up ? 'bottom' : 'top']: at.y, [at.fromLeft ? 'left' : 'right']: at.x }}>
-            <button role="menuitem" onClick={() => pick('next')}>
-              <PlayNextIcon />
-              <span className="sp-text">
-                <span className="sp-label">{t.playNextLabel}</span>
-                <span className="sp-hint">{t.playNextHint}</span>
-              </span>
-            </button>
-            <button role="menuitem" onClick={() => pick('later')}>
-              <PlayLaterIcon />
-              <span className="sp-text">
-                <span className="sp-label">{t.playLater}</span>
-                <span className="sp-hint">{t.playLaterHint}</span>
-              </span>
-            </button>
+          <div ref={pop} className="queue-pop" role="menu" aria-label={menuLabel} style={{ [at.up ? 'bottom' : 'top']: at.y, [at.fromLeft ? 'left' : 'right']: at.x }}>
+            {items.map((it) => (
+              <button key={it.label} role="menuitem" onClick={() => choose(it)}>
+                {it.icon}
+                <span className="sp-text">
+                  <span className="sp-label">{it.label}</span>
+                  {it.hint && <span className="sp-hint">{it.hint}</span>}
+                </span>
+              </button>
+            ))}
           </div>,
           document.body,
         )}
     </>
+  );
+}
+
+/** ⋯ beside a Play button: Play next / Play later. */
+export function QueueMenu({ entry }: { entry: Song | Mix }) {
+  const p = usePlayer();
+  const t = useT();
+  const lang = useLang();
+  return (
+    <PopMenu
+      label={t.more}
+      menuLabel={titleOf(entry, lang)}
+      items={[
+        { icon: <PlayNextIcon />, label: t.playNextLabel, hint: t.playNextHint, onSelect: () => (p.enqueueNext(toItem(entry, lang)), t.queuedNext) },
+        { icon: <PlayLaterIcon />, label: t.playLater, hint: t.playLaterHint, onSelect: () => (p.enqueue(toItem(entry, lang)), t.queuedLater) },
+      ]}
+    >
+      <MoreIcon />
+    </PopMenu>
+  );
+}
+
+/** Copy text to the clipboard (with a fallback for older browsers). */
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+}
+
+/** Share a page: the system share sheet where there is one (phones, Safari), else copy the link. */
+export function ShareButton({ url, title, className = 'more-btn', label }: { url: string; title: string; className?: string; label?: string }) {
+  const t = useT();
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => setDone(false), 1600);
+    return () => clearTimeout(id);
+  }, [done]);
+  const abs = new URL(url, location.origin).href;
+  return (
+    <button
+      type="button"
+      className={`${className}${done ? ' is-done' : ''}`}
+      {...tip(done ? t.linkCopied : (label ?? t.share))}
+      onClick={async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, url: abs });
+            return;
+          } catch (err) {
+            if ((err as Error).name === 'AbortError') return; // closed the sheet
+          }
+        }
+        await copyText(abs);
+        setDone(true);
+      }}
+    >
+      {done ? <CheckIcon /> : <ShareIcon />}
+      <span className="sr-only" aria-live="polite">
+        {done ? t.linkCopied : ''}
+      </span>
+    </button>
+  );
+}
+
+const FEED = { en: '/feeds/mixes.xml', ja: '/feeds/mixes-ja.xml' };
+
+/** Subscribe to the mixes as a podcast. */
+export function SubscribeMenu() {
+  const t = useT();
+  const lang = useLang();
+  const feed = `${location.origin}${FEED[lang]}`;
+  const host = feed.replace(/^https?:\/\//, '');
+  return (
+    <PopMenu
+      label={t.subscribeHint}
+      menuLabel={t.subscribe}
+      className="linkish subscribe-btn"
+      items={[
+        { icon: <PodcastIcon />, label: t.podcastApple, hint: t.podcastAppleHint, onSelect: () => void (location.href = `podcast://${host}`) },
+        { icon: <PodcastIcon />, label: 'Overcast', hint: t.podcastOvercastHint, onSelect: () => void (location.href = `overcast://x-callback-url/add?url=${encodeURIComponent(feed)}`) },
+        { icon: <LinkIcon />, label: t.copyFeed, hint: t.copyFeedHint, onSelect: async () => (await copyText(feed), t.feedCopied) },
+      ]}
+    >
+      <PodcastIcon className="ico" /> {t.subscribe}
+    </PopMenu>
   );
 }
 
