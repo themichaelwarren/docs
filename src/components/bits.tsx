@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PauseIcon, PlayIcon } from './icons';
 import type { Lang, Mix, Recorded, Song } from '../content/types';
@@ -76,6 +77,12 @@ export function PlayButton({ entry, compact }: { entry: Song | Mix; compact?: bo
   const p = usePlayer();
   const t = useT();
   const lang = useLang();
+  const [done, setDone] = useState<'next' | 'later' | null>(null);
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => setDone(null), 1800);
+    return () => clearTimeout(id);
+  }, [done]);
   if (!entry.audio) return <span className="dim small">{t.noAudio}</span>;
   const isCur = p.isCurrent(entry.accession);
   const playing = isCur && p.playing;
@@ -95,14 +102,20 @@ export function PlayButton({ entry, compact }: { entry: Song | Mix; compact?: bo
         {!compact && <span> {playing ? t.pause : t.play}</span>}
       </button>
       {!compact && !isCur && (
-        <button
-          className="linkish small"
-          onClick={() => p.enqueue(toItem(entry, lang))}
-          title={t.queue}
-          aria-label={t.queue}
-        >
-          + {t.queue}
-        </button>
+        <span className="queue-opts small" aria-live="polite">
+          {done ? (
+            <span className="dim">✓ {done === 'next' ? t.queuedNext : t.queuedLater}</span>
+          ) : (
+            <>
+              <button className="linkish" onClick={() => (p.enqueueNext(toItem(entry, lang)), setDone('next'))}>
+                ↳ {t.playNextLabel}
+              </button>
+              <button className="linkish" onClick={() => (p.enqueue(toItem(entry, lang)), setDone('later'))}>
+                + {t.playLater}
+              </button>
+            </>
+          )}
+        </span>
       )}
     </span>
   );

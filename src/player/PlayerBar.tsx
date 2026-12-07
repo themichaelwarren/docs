@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
-import { CloseIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
+import { CloseIcon, GripIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
 import { tip } from '../components/Shortcuts';
 import { Link } from 'react-router-dom';
@@ -104,13 +104,94 @@ function queueSub(q: PlayerItem, t: ReturnType<typeof useT>) {
   return [q.kind === 'mix' ? t.kindMix : t.kindSong, date].filter(Boolean).join(' · ');
 }
 
-function QueueList({ onPick }: { onPick?: () => void }) {
+/** Up next: tap to jump, × to remove, drag the grip (or ↑/↓ on it) to reorder. head: show the count and Clear. */
+function QueueList({ onPick, head }: { onPick?: () => void; head?: boolean }) {
   const p = usePlayer();
   const t = useT();
+  const list = useRef<HTMLOListElement>(null);
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+
+  // Where the dragged row would land: count the other rows whose middle is above the pointer
+  const overIndex = (y: number, from: number) => {
+    const rows = [...(list.current?.children ?? [])] as HTMLElement[];
+    let k = 0;
+    rows.forEach((r, j) => {
+      if (j === from) return;
+      const b = r.getBoundingClientRect();
+      if (y > b.top + b.height / 2) k++;
+    });
+    return k;
+  };
+  const autoScroll = (y: number) => {
+    const sc = list.current?.closest('.full-list, .player-queue') as HTMLElement | null;
+    if (!sc) return;
+    const b = sc.getBoundingClientRect();
+    if (y < b.top + 40) sc.scrollTop -= 12;
+    else if (y > b.bottom - 40) sc.scrollTop += 12;
+  };
+  const focusGrip = (i: number) => requestAnimationFrame(() => (list.current?.querySelectorAll<HTMLElement>('.q-grip')[i])?.focus());
+
+  // Which row shows the drop line, and on which side
+  let lineAt = -1;
+  let lineAfter = false;
+  if (drag && drag.to !== drag.from) {
+    const others = p.queue.map((_, j) => j).filter((j) => j !== drag.from);
+    if (drag.to < others.length) lineAt = others[drag.to];
+    else (lineAt = others[others.length - 1]), (lineAfter = true);
+  }
+  const upcoming = Math.max(0, p.queue.length - p.index - 1);
+  const seen = new Map<string, number>();
+
   return (
-    <ol className="queue-list">
-      {p.queue.map((q, i) => (
-        <li key={q.id + i} className={i === p.index ? 'is-current' : ''}>
+    <>
+      {head && upcoming > 0 && (
+        <div className="q-head small">
+          <span className="dim">
+            {upcoming} {t.upcoming}
+          </span>
+          <button className="linkish" onClick={p.clearUpcoming} {...tip(t.clearUpNext)}>
+            {t.clearQueue}
+          </button>
+        </div>
+      )}
+      <ol className={`queue-list${drag ? ' is-dragging' : ''}`} ref={list}>
+      {p.queue.map((q, i) => {
+        const n = seen.get(q.id) ?? 0;
+        seen.set(q.id, n + 1);
+        const cls = [i === p.index && 'is-current', drag?.from === i && 'is-drag', lineAt === i && (lineAfter ? 'drop-after' : 'drop-before')].filter(Boolean).join(' ');
+        return (
+        <li key={n ? `${q.id}~${n}` : q.id} className={cls}>
+          <button
+            className="q-grip"
+            {...tip(t.dragReorder)}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              e.preventDefault();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setDrag({ from: i, to: i });
+            }}
+            onPointerMove={(e) => {
+              if (!drag) return;
+              autoScroll(e.clientY);
+              const to = overIndex(e.clientY, drag.from);
+              if (to !== drag.to) setDrag({ ...drag, to });
+            }}
+            onPointerUp={() => {
+              if (drag && drag.to !== drag.from) p.move(drag.from, drag.to);
+              setDrag(null);
+            }}
+            onPointerCancel={() => setDrag(null)}
+            onKeyDown={(e) => {
+              const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
+              if (to < 0 || to >= p.queue.length) return;
+              e.preventDefault();
+              e.stopPropagation();
+              p.move(i, to);
+              focusGrip(to);
+            }}
+          >
+            <GripIcon />
+          </button>
           <button
             className="linkish"
             onClick={() => {
@@ -128,8 +209,10 @@ function QueueList({ onPick }: { onPick?: () => void }) {
             ×
           </button>
         </li>
-      ))}
-    </ol>
+        );
+      })}
+      </ol>
+    </>
   );
 }
 
@@ -152,7 +235,7 @@ export default function PlayerBar() {
               {t.upNext} · {p.queue.length}
             </span>
             <span>
-              <button className="linkish" onClick={p.clear}>
+              <button className="linkish" onClick={p.clearUpcoming} {...tip(t.clearUpNext)}>
                 {t.clearQueue}
               </button>
               <button className="linkish" onClick={() => setOpen(false)}>
@@ -402,7 +485,6 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const shuffle = useShuffle();
   const modes = useShuffleModes();
   const a = useArchive();
-  const lang = useLang();
   const { pane, setPane } = p;
   const root = useRef<HTMLDivElement>(null);
   const sheet = variant === 'sheet';
@@ -439,7 +521,6 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const c = p.current;
   const tracks = c?.tracks ?? [];
   // Playing one track cut from a mix: offer to keep going with the whole mix
-  const fullMix = c?.start != null ? a.mixes.find((m) => m.accession === baseId(c.id)) : undefined;
   // A song with lyrics: the first tab shows them instead of a tracklist
   const lyrics = !tracks.length && c?.kind === 'song' ? (a.songs.find((x) => x.accession === baseId(c.id))?.lyrics ?? '').trim() : '';
   const firstTab = tracks.length > 0 || !!lyrics;
@@ -541,11 +622,6 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                   <NowLine />
                 </Marquee>
               </div>
-              {fullMix && (
-                <button className="tool-btn full-mix-btn" onClick={() => p.swapCurrent(toItem(fullMix, lang))}>
-                  {t.playFullMix} →
-                </button>
-              )}
             </div>
             <Seek />
             <Controls size={sheet ? 'lg' : 'md'} />
@@ -583,7 +659,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                   ))}
                 </ol>
               ) : (
-                <QueueList />
+                <QueueList head />
               )}
             </div>
           </div>

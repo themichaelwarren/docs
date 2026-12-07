@@ -105,3 +105,10 @@ export const CloseIcon = ({ size, className }: P) => (
     <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 );
+
+/** Drag handle: two columns of dots. */
+export const GripIcon = ({ size, className }: P) => (
+  <svg {...box(size)} className={className} fill="currentColor">
+    {[6, 12, 18].map((y) => [9, 15].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.6} />))}
+  </svg>
+);

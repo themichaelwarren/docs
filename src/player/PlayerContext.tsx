@@ -48,7 +48,10 @@ interface PlayerApi extends PlayerState {
   currentTrack: Track | null;
   play: (item: PlayerItem, at?: number) => void;
   playList: (items: PlayerItem[], start?: number) => void;
+  /** Play later: add to the end of Up next. */
   enqueue: (item: PlayerItem) => void;
+  /** Play next: put it right after what's playing (moving it there if it's already queued). */
+  enqueueNext: (item: PlayerItem) => void;
   toggle: () => void;
   seek: (t: number) => void;
   /** Next track: the next timed track inside a mix, else the next item in the queue. */
@@ -67,6 +70,10 @@ interface PlayerApi extends PlayerState {
   pane: PlayerPane;
   setPane: (p: PlayerPane) => void;
   clear: () => void;
+  /** Empty Up next but keep what's playing. */
+  clearUpcoming: () => void;
+  /** Move a queued item from one position to another; whatever's playing keeps playing. */
+  move: (from: number, to: number) => void;
   isCurrent: (id: string) => boolean;
   /** Swap the current item for another over the same file, keeping the playhead (track → its full mix). */
   swapCurrent: (item: PlayerItem) => void;
@@ -195,6 +202,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState((s) => (s.queue.some((q) => q.id === item.id) ? s : { ...s, queue: [...s.queue, item] }));
   }, []);
 
+  const enqueueNext = useCallback((item: PlayerItem) => {
+    setState((s) => {
+      if (!s.queue.length) return { ...s, queue: [item], index: 0 };
+      if (s.queue[s.index]?.id === item.id) return s;
+      const rest = s.queue.filter((q, i) => i === s.index || q.id !== item.id);
+      const index = rest.findIndex((q) => q === s.queue[s.index]);
+      return { ...s, queue: [...rest.slice(0, index + 1), item, ...rest.slice(index + 1)], index };
+    });
+  }, []);
+
   const toggle = useCallback(() => {
     const el = audio.current;
     if (!el || !el.src) return;
@@ -268,6 +285,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const index = i < s.index ? s.index - 1 : Math.min(s.index, Math.max(0, queue.length - 1));
       return { ...s, queue, index };
     });
+  }, []);
+
+  const move = useCallback((from: number, to: number) => {
+    setState((s) => {
+      if (from === to || from < 0 || to < 0 || from >= s.queue.length || to >= s.queue.length) return s;
+      const cur = s.queue[s.index];
+      const queue = [...s.queue];
+      const [it] = queue.splice(from, 1);
+      queue.splice(to, 0, it);
+      return { ...s, queue, index: Math.max(0, queue.indexOf(cur)) };
+    });
+  }, []);
+
+  const clearUpcoming = useCallback(() => {
+    setState((s) => (s.queue[s.index] ? { ...s, queue: [s.queue[s.index]], index: 0 } : s));
   }, []);
 
   const swapCurrent = useCallback((item: PlayerItem) => {
@@ -393,6 +425,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     pane,
     setPane,
     enqueue,
+    enqueueNext,
     toggle,
     seek,
     next,
@@ -402,6 +435,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     jump,
     remove,
     clear,
+    clearUpcoming,
+    move,
     isCurrent: (id) => current?.id === id,
     swapCurrent,
   };

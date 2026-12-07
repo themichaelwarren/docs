@@ -1254,14 +1254,14 @@ a.play-btn {
   padding: 0.3rem 0.6rem;
   border-radius: 4px;
 }
-.queue-list li .linkish:first-child {
+.queue-list li .q-grip + .linkish {
   color: var(--text);
   text-align: left;
 }
 .queue-list li.is-current {
   background: var(--link-soft);
 }
-.queue-list li.is-current .linkish:first-child {
+.queue-list li.is-current .q-grip + .linkish {
   color: var(--link);
 }
 
@@ -2004,7 +2004,7 @@ button.twisty:hover {
   align-items: center;
   padding: 0.25rem 0.4rem;
 }
-.queue-list li > button:first-child {
+.queue-list li > .q-grip + button {
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -3355,5 +3355,93 @@ body.is-col-resizing iframe {
 .start-flag.is-on {
   border-color: var(--link);
   background: var(--link-soft);
+  color: var(--link);
+}
+
+/* Play next / Play later beside a Play button */
+.queue-opts {
+  display: inline-flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Up next: count + Clear, drag handles */
+.q-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 0.8rem 0.1rem;
+}
+.q-grip {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  opacity: 0.45;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 4px;
+}
+.q-grip svg {
+  width: 14px;
+  height: 14px;
+}
+.queue-list li:hover .q-grip,
+.q-grip:focus-visible {
+  opacity: 1;
+}
+.queue-list.is-dragging,
+.queue-list.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.queue-list li {
+  position: relative;
+}
+.queue-list li.is-drag {
+  opacity: 0.4;
+}
+.queue-list li.drop-before::before,
+.queue-list li.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--link);
+}
+.queue-list li.drop-before::before {
+  top: -1px;
+}
+.queue-list li.drop-after::after {
+  bottom: -1px;
+}
+@media (hover: none) {
+  .q-grip {
+    opacity: 0.7;
+  }
+}
+.queue-list li > .q-grip {
+  flex: 0 0 1.6rem;
+  display: grid;
+  gap: 0;
+}
+.queue-list li > .q-grip + button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  text-align: left;
+}
+.queue-list li.is-current > .q-grip + button {
   color: var(--link);
 }
