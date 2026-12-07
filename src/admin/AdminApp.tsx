@@ -4,6 +4,7 @@ import type { Archive, Track } from '../content/types';
 import { allTags, day, isTime, stamp } from '../content/util';
 import MarkTool from './MarkTool';
 import ShortcutsSheet, { MOD, type ShortcutGroup } from '../components/Shortcuts';
+import { Logo } from '../components/bits';
 import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload, uploadThumbs } from './api';
 
 type Tab = 'news' | 'songs' | 'mixes' | 'bands' | 'reads';
@@ -188,38 +189,70 @@ export default function AdminApp() {
   if (!token || !me) return token && !error ? <div className="admin-signin dim">Checking…</div> : <SignIn onToken={onToken} error={error} />;
 
   return (
-    <div className="admin">
-      <header className="admin-top">
-        <Link to="/admin" className="site-title">
-          MW Archives · admin
-        </Link>
-        <nav>
+    <div className="admin admin-shell">
+      <aside className="admin-side">
+        <div className="side-head">
+          <Link to="/admin" className="site-title" title="Dashboard (G H)">
+            <Logo />
+            <span>Admin</span>
+          </Link>
+        </div>
+        <nav className="admin-nav" aria-label="Sections">
+          <NavLink to="/admin" end>
+            Dashboard
+          </NavLink>
           {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
-            <NavLink key={t} to={`/admin/${t}`}>
-              {TAB_LABEL[t]}
+            <NavLink key={t} to={`/admin/${t}`} title={`${TAB_LABEL[t]} (G ${t[0].toUpperCase()})`}>
+              <span>{TAB_LABEL[t]}</span>
+              {data && <span className="count">{entries(data, t).length}</span>}
             </NavLink>
           ))}
-          <NavLink to="/admin/tags">Tags</NavLink>
+          <NavLink to="/admin/tags" title="Tags (G T)">
+            <span>Tags</span>
+            {data && (
+              <span className="count" title="have a Japanese name">
+                {Object.keys(data.archive.tags_ja ?? {}).length}/{allTags(data.archive).length}
+              </span>
+            )}
+          </NavLink>
+          <div className="admin-nav-new">
+            {(
+              [
+                ['news', 'News post'],
+                ['mixes', 'Mix'],
+                ['songs', 'Song'],
+              ] as const
+            ).map(([t, label]) => (
+              <Link key={t} to={`/admin/${t}/new`}>
+                + {label}
+              </Link>
+            ))}
+          </div>
         </nav>
-        {data && <AdminSearch data={data} />}
-        <span className="dim small">
-          {me} ·{' '}
-          <button
-            className="linkish"
-            onClick={() => {
-              clearToken();
-              setTok(null);
-              setMe(null);
-            }}
-          >
-            sign out
-          </button>{' '}
-          · <a href="/en">site ↗</a> ·{' '}
-          <button className="linkish" onClick={toggleKeys} title="Keyboard shortcuts">
-            <kbd>?</kbd>
+        <div className="side-foot dim small">
+          <div className="admin-me" title={me}>
+            {me}
+          </div>
+          <div>
+            <button
+              className="linkish"
+              onClick={() => {
+                clearToken();
+                setTok(null);
+                setMe(null);
+              }}
+            >
+              Sign out
+            </button>{' '}
+            · <a href="/en">View site ↗</a>
+          </div>
+          <button className="linkish dim keys-link" onClick={toggleKeys}>
+            <kbd>?</kbd> Keyboard shortcuts
           </button>
-        </span>
-      </header>
+        </div>
+      </aside>
+      <div className="admin-body">
+        <header className="admin-top">{data && <AdminSearch data={data} />}</header>
       <ShortcutsSheet
         open={keysOpen}
         onClose={closeKeys}
@@ -240,6 +273,7 @@ export default function AdminApp() {
           </Routes>
         )}
       </main>
+      </div>
     </div>
   );
 }
