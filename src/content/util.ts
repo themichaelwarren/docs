@@ -99,4 +99,14 @@ export function thumb(url: string, w: (typeof THUMB_SIZES)[number]) {
 }
 
 /** A real timestamp (m:ss or h:mm:ss), not a placeholder like "—:—". */
-export const isTime = (s: string | undefined) => !!s && /^\d{1,2}(:\d{2}){1,2}$/.test(s.trim());
+/** A real track time: "m:ss", "h:mm:ss", optionally with a half second ("12:34.5"). */
+export const isTime = (s: string | undefined) => !!s && /^\d{1,2}(:\d{2}){1,2}(\.\d)?$/.test(s.trim());
+
+/** Seconds → a track time to the nearest half second: "12:34" or "12:34.5". */
+export function fmtMark(s: number): string {
+  const half = Math.round(Math.max(0, s) * 2) / 2;
+  return fmtTime(Math.floor(half)) + (half % 1 ? '.5' : '');
+}
+
+/** A track time for display: whole seconds ("12:34.5" shows as 12:34). */
+export const showTime = (t: string) => t.replace(/\.\d+$/, '');

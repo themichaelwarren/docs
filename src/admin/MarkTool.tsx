@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../content/types';
-import { fmtTime, isTime, toSeconds } from '../content/util';
+import { fmtMark, fmtTime, isTime, toSeconds } from '../content/util';
 import { usePlayer } from '../player/PlayerContext';
 
 /**
@@ -50,7 +50,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
   const mark = () => {
     const el = audio.current;
     if (!el) return;
-    const stamp = fmtTime(el.currentTime);
+    const stamp = fmtMark(el.currentTime);
     const i = nextIdx;
     if (i < tracks.length) {
       setHistory((h) => [...h, { i, prev: tracks[i].time, added: false }]);
@@ -73,11 +73,11 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
     const el = audio.current;
     if (!el) return;
     setHistory((h) => [...h, { i, prev: tracks[i].time, added: false }]);
-    setTracks((ts) => ts.map((t, k) => (k === i ? { ...t, time: fmtTime(el.currentTime) } : t)));
+    setTracks((ts) => ts.map((t, k) => (k === i ? { ...t, time: fmtMark(el.currentTime) } : t)));
   };
 
   const nudge = (i: number, d: number) =>
-    setTracks((ts) => ts.map((t, k) => (k === i && isTime(t.time) ? { ...t, time: fmtTime(Math.max(0, toSeconds(t.time) + d)) } : t)));
+    setTracks((ts) => ts.map((t, k) => (k === i && isTime(t.time) ? { ...t, time: fmtMark(Math.max(0, toSeconds(t.time) + d)) } : t)));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -206,7 +206,7 @@ function MarkRows({
             )}
           </span>
           <span className="mark-row-time">
-            <button className="linkish dim" onClick={() => onNudge(i, -1)} disabled={!isTime(t.time)} title="−1s">
+            <button className="linkish dim" onClick={() => onNudge(i, -0.5)} disabled={!isTime(t.time)} title="−½s">
               −
             </button>
             {isTime(t.time) ? (
@@ -216,7 +216,7 @@ function MarkRows({
             ) : (
               <span className="dim">—:—</span>
             )}
-            <button className="linkish dim" onClick={() => onNudge(i, 1)} disabled={!isTime(t.time)} title="+1s">
+            <button className="linkish dim" onClick={() => onNudge(i, 0.5)} disabled={!isTime(t.time)} title="+½s">
               +
             </button>
             <button className="linkish" onClick={() => onSetNow(i)} title="Set to current time">

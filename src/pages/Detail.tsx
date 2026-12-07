@@ -3,7 +3,7 @@ import Art from '../components/Art';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Mix, Song } from '../content/types';
-import { pathOf, toSeconds } from '../content/util';
+import { pathOf, toSeconds, showTime } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
@@ -141,7 +141,7 @@ export function MixDetail() {
                       {m.audio && tr.time ? (
                         <button className="linkish" title={t.jumpTo} onClick={() => player.play(toItem(m, lang), toSeconds(tr.time))}>
                           {playing ? '♪ ' : ''}
-                          {tr.time}
+                          {showTime(tr.time)}
                         </button>
                       ) : (
                         tr.time

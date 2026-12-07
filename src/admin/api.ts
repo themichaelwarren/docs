@@ -82,7 +82,7 @@ export async function upload(key: string, file: File, onProgress: (p: number) =>
 /** Paste anything tracklist-ish → rows. Handles markdown tables, TSV/spreadsheet
  *  pastes, and "0:00 Artist - Title" / "1. Artist – Title (3:21)" lines. */
 export function parseTracklist(text: string): { n: number; artist: string; title: string; time: string }[] {
-  const TIME = /\b(\d{1,2}:\d{2}(?::\d{2})?)\b/;
+  const TIME = /\b(\d{1,2}:\d{2}(?::\d{2})?(?:\.\d)?)\b/; // half seconds too: 12:34.5
   const out: { n: number; artist: string; title: string; time: string }[] = [];
   for (let line of text.split('\n')) {
     line = line.trim();

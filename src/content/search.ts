@@ -1,6 +1,6 @@
 import type { Archive, Lang } from './types';
 import { STRINGS } from '../i18n/strings';
-import { allTags, pathOf, tagName, tagPath } from './util';
+import { allTags, pathOf, showTime, tagName, tagPath } from './util';
 
 export interface Hit {
   kind: 'song' | 'mix' | 'band' | 'news' | 'read' | 'track' | 'tag' | 'page' | 'action';
@@ -70,7 +70,7 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
       docs.push({
         kind: 'track',
         title: `${t.artist} — ${t.title}`,
-        sub: `${m.title} · ${t.time}`,
+        sub: `${m.title} · ${showTime(t.time)}`,
         href: pathOf(m) + `#t${t.n}`,
         accession: m.accession,
         date: m.date,

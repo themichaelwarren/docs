@@ -5,7 +5,7 @@ import Marquee from '../components/Marquee';
 import { hint } from '../components/Shortcuts';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
-import { fmtTime, isTime, thumb, toSeconds } from '../content/util';
+import { fmtTime, isTime, showTime, thumb, toSeconds } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { baseId, usePlayer, type PlayerItem } from './PlayerContext';
 import { toItem, trackItems } from './toItem';
@@ -575,7 +575,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                           <span className="ft-artist">{tr.artist}</span>
                           <span className="ft-title">{tr.title}</span>
                         </span>
-                        <span className="acc">{tr.time}</span>
+                        <span className="acc">{showTime(tr.time)}</span>
                       </button>
                     </li>
                   ))}
