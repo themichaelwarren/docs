@@ -320,6 +320,73 @@ export function DockPlayer() {
   return p.dock === 'panel' && p.current ? <PlayerPanel variant="dock" /> : null;
 }
 
+const DOCK_MIN = 352; // 22rem: the panel's narrowest
+const PAGE_MIN = 440; // keep at least this much page beside it; drag past and it goes full screen
+
+/**
+ * Drag the panel's left edge to widen it (remembered). Pull it far enough
+ * that the page would get too narrow and letting go opens full screen instead.
+ */
+function useDockResize() {
+  const p = usePlayer();
+  const [width, setWidth] = useState(() => Math.max(DOCK_MIN, Number(localStorage.getItem('tmw.dockW')) || DOCK_MIN));
+  const [state, setState] = useState<null | 'drag' | 'full'>(null);
+  const maxWidth = () => {
+    const side = document.querySelector('.shell:not(.side-hidden) .side')?.getBoundingClientRect().width ?? 0;
+    return window.innerWidth - side - PAGE_MIN;
+  };
+  const save = (w: number) => {
+    setWidth(w);
+    localStorage.setItem('tmw.dockW', String(Math.round(w)));
+  };
+  // Keep it within the window when the window shrinks
+  useEffect(() => {
+    const fit = () => setWidth((w) => Math.max(DOCK_MIN, Math.min(w, maxWidth())));
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const start = width;
+    let last = start;
+    let full = false;
+    setState('drag');
+    document.body.classList.add('is-col-resizing');
+    const move = (ev: PointerEvent) => {
+      const want = window.innerWidth - ev.clientX;
+      full = want > maxWidth();
+      setState(full ? 'full' : 'drag');
+      if (!full) {
+        last = Math.max(DOCK_MIN, want);
+        setWidth(last);
+      }
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.body.classList.remove('is-col-resizing');
+      setState(null);
+      if (full) {
+        setWidth(start);
+        p.setFullOpen(true);
+      } else save(last);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 96 : 32;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      e.stopPropagation(); // not a seek
+      save(Math.max(DOCK_MIN, Math.min(maxWidth(), width + (e.key === 'ArrowLeft' ? step : -step))));
+    }
+  };
+  return { width, state, onPointerDown, onKeyDown, reset: () => save(DOCK_MIN) };
+}
+
 /**
  * The big player: art, controls, then the mix's tracklist following along or
  * the queue. One layout, shown as a full-screen sheet or a docked column.
@@ -335,6 +402,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const [pane, setPane] = useState<'tracks' | 'queue'>('tracks');
   const root = useRef<HTMLDivElement>(null);
   const sheet = variant === 'sheet';
+  const drag = useDockResize();
 
   useEffect(() => {
     if (!sheet) return;
@@ -376,10 +444,28 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   return (
     <div
       ref={root}
-      className={`full-player is-${variant}`}
+      className={`full-player is-${variant}${!sheet && drag.state ? ` is-resizing${drag.state === 'full' ? ' will-full' : ''}` : ''}`}
       role={sheet ? 'dialog' : 'region'}
       aria-label={sheet ? t.fullPlayer : t.nowPlaying}
+      style={sheet ? undefined : ({ '--dock-w': `${drag.width}px` } as React.CSSProperties)}
     >
+      {!sheet && (
+        <div
+          className="dock-resize"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t.resizePanel}
+          aria-valuenow={drag.width}
+          tabIndex={0}
+          title={t.resizePanel}
+          onPointerDown={drag.onPointerDown}
+          onDoubleClick={drag.reset}
+          onKeyDown={drag.onKeyDown}
+        />
+      )}
+      {!sheet && drag.state === 'full' && <div className="dock-full-hint" data-label={t.releaseFull} role="status">
+          {t.releaseFull}
+        </div>}
       {c?.image && <div className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
       <header className="full-head">
         <span className="dim small">{sheet ? t.siteTitle : t.nowPlaying}</span>
