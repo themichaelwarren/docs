@@ -26,7 +26,8 @@ export function useShuffle() {
   const a = useArchive();
   const lang = useLang();
   const p = usePlayer();
-  return (mode: ShuffleMode) => {
+  /** now: start the shuffle right away (Start here); otherwise it lines up after what's playing. */
+  return (mode: ShuffleMode, now = false) => {
     const all =
       mode === 'tracks'
         ? a.mixes.flatMap((m) => trackItems(m, lang))
@@ -35,8 +36,10 @@ export function useShuffle() {
       const j = Math.floor(Math.random() * (i + 1));
       [all[i], all[j]] = [all[j], all[i]];
     }
+    if (now) p.playNow(all);
     // Something already playing keeps playing; the shuffle lines up after it
-    p.playNext(all);
+    else p.playNext(all);
+    p.setPane('queue');
     showPlayer(p);
   };
 }
@@ -400,7 +403,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const modes = useShuffleModes();
   const a = useArchive();
   const lang = useLang();
-  const [pane, setPane] = useState<'tracks' | 'queue'>('tracks');
+  const { pane, setPane } = p;
   const root = useRef<HTMLDivElement>(null);
   const sheet = variant === 'sheet';
   const drag = useDockResize();
@@ -501,11 +504,12 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
             </>
           ) : (
             <>
-              <button className="icon-btn" onClick={() => p.setDock('mini')} {...tip(t.dockMini, 'mini')} aria-label={t.dockMini}>
-                <MiniIcon />
-              </button>
-              <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
+              {/* Right-most is the close-like action: tuck the panel away into the mini player */}
+              <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')}>
                 <MaximizeIcon />
+              </button>
+              <button className="icon-btn" onClick={() => p.setDock('mini')} {...tip(t.dockMini, 'mini')}>
+                <MiniIcon />
               </button>
             </>
           )}

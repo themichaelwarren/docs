@@ -37,6 +37,8 @@ interface PlayerState {
 /** Desktop: the right-hand panel, or minimized to a card at the bottom of the left sidebar. Phones always use the bar. */
 export type PlayerDock = 'panel' | 'mini';
 
+export type PlayerPane = 'tracks' | 'queue';
+
 interface PlayerApi extends PlayerState {
   dock: PlayerDock;
   setDock: (d: PlayerDock) => void;
@@ -59,6 +61,11 @@ interface PlayerApi extends PlayerState {
   remove: (i: number) => void;
   /** Keep what's playing; these come next, replacing the rest of Up next. Starts playing if nothing is loaded. */
   playNext: (items: PlayerItem[]) => void;
+  /** Start these right away, after what's playing (which stays in the queue's history). */
+  playNow: (items: PlayerItem[]) => void;
+  /** Which list the player panel shows: the current item's tracklist/lyrics, or Up next. */
+  pane: PlayerPane;
+  setPane: (p: PlayerPane) => void;
   clear: () => void;
   isCurrent: (id: string) => boolean;
   /** Swap the current item for another over the same file, keeping the playhead (track → its full mix). */
@@ -100,6 +107,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setDockState(d);
   }, []);
   const [fullOpen, setFullOpen] = useState(false);
+  const [pane, setPane] = useState<PlayerPane>('tracks');
 
   // Persist queue + position (throttled by the timeupdate cadence)
   useEffect(() => {
@@ -157,6 +165,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const play = useCallback((item: PlayerItem, at?: number) => {
     autoplay.current = true;
+    setPane('tracks'); // one thing chosen: show its tracklist or lyrics
     const base = item.start ?? 0;
     pendingSeek.current = at != null ? base + at : item.start ?? null;
     setState((s) => {
@@ -286,6 +295,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [playList],
   );
 
+  const playNow = useCallback((items: PlayerItem[]) => {
+    if (!items.length) return;
+    autoplay.current = true;
+    pendingSeek.current = items[0].start ?? null;
+    if (audio.current) audio.current.dataset.id = '';
+    setPane('queue'); // a run of things: show what's coming
+    setState((s) => {
+      if (!s.queue[s.index]) return { ...s, queue: items, index: 0, time: 0 };
+      const ids = new Set(items.map((x) => x.id));
+      const before = s.queue.slice(0, s.index + 1).filter((x) => !ids.has(x.id));
+      return { ...s, queue: [...before, ...items], index: before.length, time: 0 };
+    });
+  }, []);
+
   const clear = useCallback(() => {
     audio.current?.pause();
     setState((s) => ({ ...s, queue: [], index: 0, time: 0, playing: false, duration: 0 }));
@@ -371,6 +394,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     play,
     playList,
     playNext,
+    playNow,
+    pane,
+    setPane,
     enqueue,
     toggle,
     seek,

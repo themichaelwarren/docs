@@ -41,7 +41,7 @@ export default function StartHere() {
   const playMix = () => {
     const mixes = a.mixes.filter((m) => m.audio);
     if (!mixes.length) return;
-    p.playNext([toItem(mixes[Math.floor(Math.random() * mixes.length)], lang)]);
+    p.play(toItem(mixes[Math.floor(Math.random() * mixes.length)], lang));
     showPlayer(p);
   };
 
@@ -55,7 +55,7 @@ export default function StartHere() {
       <p className="start-intro">{t.startIntro}</p>
 
       <div className="start-actions">
-        <button className="start-big" onClick={() => shuffle('tracks')}>
+        <button className="start-big" onClick={() => shuffle('tracks', true)}>
           <strong>{t.startRadio}</strong>
           <span>{t.startRadioHint}</span>
         </button>
@@ -63,7 +63,7 @@ export default function StartHere() {
           <strong>{t.startMix}</strong>
           <span>{t.startMixHint}</span>
         </button>
-        <button className="start-big" onClick={() => shuffle('songs')}>
+        <button className="start-big" onClick={() => shuffle('songs', true)}>
           <strong>{t.startSongs}</strong>
           <span>{t.startSongsHint}</span>
         </button>
