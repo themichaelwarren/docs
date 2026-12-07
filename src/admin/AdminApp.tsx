@@ -702,6 +702,16 @@ function List({ data }: { data: AdminData }) {
 }
 
 /** Header search across every section (and mix tracklists); Enter opens the editor. */
+/** Places and actions the admin search offers before any entries: jump to a section, or start a new entry. */
+const NEW_LABEL: Record<Tab, string> = { news: 'News post', songs: 'Song', mixes: 'Mix', bands: 'Band', reads: 'Read' };
+const COMMANDS: { tag: string; title: string; sub: string; href: string; words: string }[] = [
+  { tag: 'Go', title: 'Dashboard', sub: 'G H', href: '/admin', words: 'home needs attention todo' },
+  ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'Go', title: TAB_LABEL[t], sub: `G ${t[0].toUpperCase()}`, href: `/admin/${t}`, words: 'list section' })),
+  { tag: 'Go', title: 'Tags', sub: 'G T · Japanese names', href: '/admin/tags', words: 'translate japanese' },
+  ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'New', title: NEW_LABEL[t], sub: `new entry in ${TAB_LABEL[t]}`, href: `/admin/${t}/new`, words: `add create + ${TAB_LABEL[t]}` })),
+  { tag: 'Go', title: 'View site', sub: 'themichaelwarren.com', href: '/', words: 'public open' },
+];
+
 function AdminSearch({ data }: { data: AdminData }) {
   const nav = useNavigate();
   const [q, setQ] = useState('');
@@ -745,11 +755,15 @@ function AdminSearch({ data }: { data: AdminData }) {
         }
       }
   }
-  const list = hits.slice(0, 12);
+  type Row = { key: string; tag: string; title: string; sub: string; href: string };
+  const cmds: Row[] = COMMANDS.filter((c) => !term || `${c.tag} ${c.title} ${c.words}`.toLowerCase().includes(term)).map((c) => ({ key: c.href, ...c }));
+  const rows: Row[] = hits.map((h) => ({ key: h.e.accession, tag: h.e.accession, title: h.e.title, sub: h.sub, href: `/admin/${h.tab}/${h.e.accession}` }));
+  const list = [...(term ? cmds.slice(0, 6) : cmds), ...rows].slice(0, term ? 12 : cmds.length);
   const go = (i: number) => {
     const h = list[i];
     if (!h) return;
-    nav(`/admin/${h.tab}/${h.e.accession}`);
+    if (h.href.startsWith('/admin')) nav(h.href);
+    else location.assign(h.href);
     setQ('');
     setOpen(false);
     input.current?.blur();
@@ -784,19 +798,19 @@ function AdminSearch({ data }: { data: AdminData }) {
         }}
         aria-label="Search the archive"
       />
-      {open && term && (
+      {open && (
         <ol className="admin-search-hits">
           {!list.length && <li className="dim">Nothing found.</li>}
           {list.map((h, i) => (
-            <li key={h.e.accession} className={i === sel ? 'is-sel' : ''} onMouseEnter={() => setSel(i)} onMouseDown={() => go(i)}>
-              <span className="acc">{h.e.accession}</span>
+            <li key={h.key} className={(i === sel ? 'is-sel' : '') + (h.tag === 'Go' || h.tag === 'New' ? ' is-cmd' : '')} onMouseEnter={() => setSel(i)} onMouseDown={() => go(i)}>
+              <span className="acc">{h.tag}</span>
               <span className="ash-main">
-                <span>{h.e.title}</span>
+                <span>{h.title}</span>
                 {h.sub && <span className="dim small">{h.sub}</span>}
               </span>
             </li>
           ))}
-          {hits.length > list.length && <li className="dim small">+ {hits.length - list.length} more — keep typing</li>}
+          {term && cmds.length + hits.length > list.length && <li className="dim small">+ {cmds.length + hits.length - list.length} more — keep typing</li>}
         </ol>
       )}
     </div>

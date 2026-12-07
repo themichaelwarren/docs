@@ -3223,3 +3223,9 @@ body.is-col-resizing iframe {
     animation: none;
   }
 }
+
+/* Admin search: Go / New commands */
+.admin-search-hits li.is-cmd .acc {
+  color: var(--link);
+  font-weight: 600;
+}
