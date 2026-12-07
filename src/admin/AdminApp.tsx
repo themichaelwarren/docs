@@ -3,7 +3,8 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useS
 import type { Archive, Track } from '../content/types';
 import { allTags, day, isTime, stamp } from '../content/util';
 import MarkTool from './MarkTool';
-import ShortcutsSheet, { MOD, type ShortcutGroup } from '../components/Shortcuts';
+import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/Shortcuts';
+import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
 import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload, uploadThumbs } from './api';
 
@@ -161,6 +162,7 @@ export default function AdminApp() {
   const [data, setData] = useState<AdminData | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
   const toggleKeys = useCallback(() => setKeysOpen((o) => !o), []);
+  useLocation(); // re-render on navigation so the sidebar's "C" hints follow the section
   const closeKeys = useCallback(() => setKeysOpen(false), []);
   useAdminKeys(toggleKeys);
 
@@ -192,22 +194,22 @@ export default function AdminApp() {
     <div className="admin admin-shell">
       <aside className="admin-side">
         <div className="side-head">
-          <Link to="/admin" className="site-title" title="Dashboard (G H)">
+          <Link to="/admin" className="site-title" {...keyTip('Dashboard', 'G H')}>
             <Logo />
             <span>Admin</span>
           </Link>
         </div>
         <nav className="admin-nav" aria-label="Sections">
-          <NavLink to="/admin" end>
+          <NavLink to="/admin" end {...keyTip('Dashboard', 'G H')}>
             Dashboard
           </NavLink>
           {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
-            <NavLink key={t} to={`/admin/${t}`} title={`${TAB_LABEL[t]} (G ${t[0].toUpperCase()})`}>
+            <NavLink key={t} to={`/admin/${t}`} {...keyTip(TAB_LABEL[t], `G ${t[0].toUpperCase()}`)}>
               <span>{TAB_LABEL[t]}</span>
               {data && <span className="count">{entries(data, t).length}</span>}
             </NavLink>
           ))}
-          <NavLink to="/admin/tags" title="Tags (G T)">
+          <NavLink to="/admin/tags" {...keyTip('Japanese tag names', 'G T')}>
             <span>Tags</span>
             {data && (
               <span className="count" title="have a Japanese name">
@@ -223,7 +225,7 @@ export default function AdminApp() {
                 ['songs', 'Song'],
               ] as const
             ).map(([t, label]) => (
-              <Link key={t} to={`/admin/${t}/new`}>
+              <Link key={t} to={`/admin/${t}/new`} {...newTip(t, label)}>
                 + {label}
               </Link>
             ))}
@@ -244,15 +246,16 @@ export default function AdminApp() {
             >
               Sign out
             </button>{' '}
-            · <a href="/en">View site ↗</a>
+            · <a href="/en" {...keyTip('Open the public site')}>View site ↗</a>
           </div>
-          <button className="linkish dim keys-link" onClick={toggleKeys}>
+          <button className="linkish dim keys-link" onClick={toggleKeys} {...keyTip('Show every shortcut', '?')}>
             <kbd>?</kbd> Keyboard shortcuts
           </button>
         </div>
       </aside>
       <div className="admin-body">
         <header className="admin-top">{data && <AdminSearch data={data} />}</header>
+      <Tooltips />
       <ShortcutsSheet
         open={keysOpen}
         onClose={closeKeys}
@@ -302,6 +305,12 @@ function useSaveKey(save: () => void) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+}
+
+/** "New mix" etc.: C makes one from inside that section, so show C only there. */
+function newTip(t: Tab, label: string) {
+  const here = location.pathname.startsWith(`/admin/${t}`);
+  return keyTip(`New ${label.toLowerCase()}`, here ? 'C' : undefined);
 }
 
 const GO: Record<string, string> = { h: '/admin', n: '/admin/news', s: '/admin/songs', m: '/admin/mixes', b: '/admin/bands', r: '/admin/reads', t: '/admin/tags' };
@@ -422,13 +431,13 @@ function Dashboard({ data }: { data: AdminData }) {
       <header className="dash-head">
         <h1>Needs attention</h1>
         <div className="admin-new">
-          <Link className="play-btn" to="/admin/news/new">
+          <Link className="play-btn" to="/admin/news/new" {...newTip('news', 'News post')}>
             + News post
           </Link>
-          <Link className="play-btn" to="/admin/mixes/new">
+          <Link className="play-btn" to="/admin/mixes/new" {...newTip('mixes', 'Mix')}>
             + Mix
           </Link>
-          <Link className="play-btn" to="/admin/songs/new">
+          <Link className="play-btn" to="/admin/songs/new" {...newTip('songs', 'Song')}>
             + Song
           </Link>
         </div>
@@ -937,7 +946,7 @@ function TagsAdmin({ data, onSaved }: { data: AdminData; onSaved: () => Promise<
         </tbody>
       </table>
       <div className="admin-savebar">
-        <button className="play-btn" onClick={save} disabled={busy || !changed} title={`Save (${MOD}S)`}>
+        <button className="play-btn" onClick={save} disabled={busy || !changed} {...keyTip('Save Japanese names', `${MOD}S`)}>
           {changed ? `Save ${changed} change${changed === 1 ? '' : 's'}` : 'Saved'}
         </button>
         {busy && <span className="dim">Saving…</span>}
@@ -1217,7 +1226,7 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
       )}
 
       <div className="admin-savebar">
-        <button className="play-btn" onClick={save} disabled={!!busy} title={`Save (${MOD}S)`}>
+        <button className="play-btn" onClick={save} disabled={!!busy} {...keyTip('Save to the Sheet', `${MOD}S`)}>
           {existing ? 'Save changes' : 'Save to archive'}
         </button>
         {busy && <span className="dim">{busy}</span>}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../content/types';
 import { fmtMark, fmtTime, isTime, toSeconds } from '../content/util';
 import { usePlayer } from '../player/PlayerContext';
+import { keyTip, tip } from '../components/Shortcuts';
 
 /**
  * Mark-while-listening: play the mix here and hit M (or the big button) as
@@ -125,19 +126,19 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
         onPause={() => setPlaying(false)}
       />
       <div className="mark-transport">
-        <button className="tool-btn" onClick={() => seek(time - 5)} title="Back 5s (←)">
+        <button className="tool-btn" onClick={() => seek(time - 5)} {...keyTip('Back 5s (⇧ 1s)', '←')}>
           −5s
         </button>
-        <button className="play-btn" onClick={() => (audio.current?.paused ? audio.current.play() : audio.current?.pause())}>
+        <button className="play-btn" onClick={() => (audio.current?.paused ? audio.current.play() : audio.current?.pause())} {...keyTip(playing ? 'Pause' : 'Play', 'Space')}>
           {playing ? '❚❚ Pause' : '▶ Play'}
         </button>
-        <button className="tool-btn" onClick={() => seek(time + 5)} title="Forward 5s (→)">
+        <button className="tool-btn" onClick={() => seek(time + 5)} {...keyTip('Forward 5s (⇧ 1s)', '→')}>
           +5s
         </button>
         <span className="mark-clock">
           {fmtTime(time)} <span className="dim">/ {fmtTime(duration)}</span>
         </span>
-        <select value={rate} onChange={(e) => setRate(Number(e.target.value))} title="Playback speed" className="mark-rate">
+        <select value={rate} onChange={(e) => setRate(Number(e.target.value))} {...keyTip('Playback speed')} className="mark-rate">
           {[1, 1.25, 1.5, 2].map((r) => (
             <option key={r} value={r}>
               {r}×
@@ -147,7 +148,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
       </div>
       <input className="mark-scrub" type="range" min={0} max={duration || 0} step={0.1} value={time} onChange={(e) => seek(Number(e.target.value))} aria-label="scrub" />
       <div className="mark-main">
-        <button className="mark-btn" onClick={mark}>
+        <button className="mark-btn" onClick={mark} {...keyTip('Stamp the next track at the current time', 'M')}>
           <span className="mark-btn-label">Mark ⏎ M</span>
           <span className="mark-btn-next">
             {next ? (
@@ -159,7 +160,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
             )}
           </span>
         </button>
-        <button className="linkish small" onClick={undo} disabled={!history.length}>
+        <button className="linkish small" onClick={undo} disabled={!history.length} {...keyTip('Undo the last mark', 'Z')}>
           ↶ Undo (Z)
         </button>
       </div>
@@ -206,20 +207,20 @@ function MarkRows({
             )}
           </span>
           <span className="mark-row-time">
-            <button className="linkish dim" onClick={(e) => onNudge(i, e.shiftKey ? -1 : -0.1)} disabled={!isTime(t.time)} title="−0.1s (⇧ −1s)">
+            <button className="linkish dim" onClick={(e) => onNudge(i, e.shiftKey ? -1 : -0.1)} disabled={!isTime(t.time)} {...tip('Nudge earlier 0.1s · ⇧-click 1s')}>
               −
             </button>
             {isTime(t.time) ? (
-              <button className="linkish" onClick={() => onSeek(toSeconds(t.time))} title="Jump here">
+              <button className="linkish" onClick={() => onSeek(toSeconds(t.time))} {...keyTip('Jump here to check it')}>
                 {t.time}
               </button>
             ) : (
               <span className="dim">—:—</span>
             )}
-            <button className="linkish dim" onClick={(e) => onNudge(i, e.shiftKey ? 1 : 0.1)} disabled={!isTime(t.time)} title="+0.1s (⇧ +1s)">
+            <button className="linkish dim" onClick={(e) => onNudge(i, e.shiftKey ? 1 : 0.1)} disabled={!isTime(t.time)} {...tip('Nudge later 0.1s · ⇧-click 1s')}>
               +
             </button>
-            <button className="linkish" onClick={() => onSetNow(i)} title="Set to current time">
+            <button className="linkish" onClick={() => onSetNow(i)} {...tip('Set to the current time')}>
               ⌖
             </button>
           </span>

@@ -41,6 +41,12 @@ export const tip = (label: string, id?: ShortcutId) => ({
   ...(id ? { 'aria-keyshortcuts': SHORTCUTS[id].keys[0], 'data-key': SHORTCUTS[id].keys[0] } : {}),
 });
 
+/** Tooltip + shortcut for a control that already shows its name as text (keeps that text as its accessible name). */
+export const keyTip = (label: string, key?: string) => ({
+  'data-tip': label,
+  ...(key ? { 'aria-keyshortcuts': key, 'data-key': key } : {}),
+});
+
 export interface ShortcutGroup {
   title: string;
   items: { keys: readonly string[]; label: string }[];
