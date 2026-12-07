@@ -1,27 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Link,
-  NavLink,
-  Route,
-  Routes,
-  useNavigate,
-  useParams,
-} from "react-router-dom";
-import type { Archive, Track } from "../content/types";
-import { allTags, day, isTime, stamp } from "../content/util";
-import MarkTool from "./MarkTool";
-import {
-  api,
-  clearToken,
-  getToken,
-  GOOGLE_CLIENT_ID,
-  parseTracklist,
-  setToken,
-  upload,
-  uploadThumbs,
-} from "./api";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import type { Archive, Track } from '../content/types';
+import { allTags, day, isTime, stamp } from '../content/util';
+import MarkTool from './MarkTool';
+import ShortcutsSheet, { MOD, type ShortcutGroup } from '../components/Shortcuts';
+import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload, uploadThumbs } from './api';
 
-type Tab = "news" | "songs" | "mixes" | "bands" | "reads";
+type Tab = 'news' | 'songs' | 'mixes' | 'bands' | 'reads';
 type Row = Record<string, string>;
 interface AdminData {
   archive: Archive;
@@ -29,96 +14,85 @@ interface AdminData {
 }
 
 const TAB_LABEL: Record<Tab, string> = {
-  news: "News",
-  songs: "Songs",
-  mixes: "Mixes",
-  bands: "Bands",
-  reads: "Reads",
+  news: 'News',
+  songs: 'Songs',
+  mixes: 'Mixes',
+  bands: 'Bands',
+  reads: 'Reads',
 };
 const PUBLIC_PATH: Record<Tab, string> = {
-  news: "news",
-  songs: "songs",
-  mixes: "mixes",
-  bands: "bands",
-  reads: "reads",
+  news: 'news',
+  songs: 'songs',
+  mixes: 'mixes',
+  bands: 'bands',
+  reads: 'reads',
 };
 
 interface Field {
   name: string;
   label: string;
-  type?:
-    | "text"
-    | "date"
-    | "textarea"
-    | "markdown"
-    | "tags"
-    | "image"
-    | "audio"
-    | "checkbox"
-    | "number"
-    | "band"
-    | "url";
+  type?: 'text' | 'date' | 'textarea' | 'markdown' | 'tags' | 'image' | 'audio' | 'checkbox' | 'number' | 'band' | 'url';
   hint?: string;
   ja?: boolean;
 }
 
 const FIELDS: Record<Tab, Field[]> = {
   news: [
-    { name: "title", label: "Title" },
-    { name: "title_ja", label: "タイトル", ja: true },
-    { name: "date", label: "Date", type: "date" },
+    { name: 'title', label: 'Title' },
+    { name: 'title_ja', label: 'タイトル', ja: true },
+    { name: 'date', label: 'Date', type: 'date' },
     {
-      name: "body",
-      label: "Body",
-      type: "markdown",
-      hint: "Markdown. Link to archive pages with /songs/slug or /mixes/slug.",
+      name: 'body',
+      label: 'Body',
+      type: 'markdown',
+      hint: 'Markdown. Link to archive pages with /songs/slug or /mixes/slug.',
     },
-    { name: "body_ja", label: "本文", type: "markdown", ja: true },
-    { name: "tags", label: "Tags", type: "tags" },
+    { name: 'body_ja', label: '本文', type: 'markdown', ja: true },
+    { name: 'tags', label: 'Tags', type: 'tags' },
   ],
   songs: [
-    { name: "title", label: "Title" },
-    { name: "title_ja", label: "タイトル", ja: true },
-    { name: "date", label: "Release / recording date", type: "date" },
-    { name: "audio", label: "Audio", type: "audio" },
-    { name: "image", label: "Artwork", type: "image" },
+    { name: 'title', label: 'Title' },
+    { name: 'title_ja', label: 'タイトル', ja: true },
+    { name: 'date', label: 'Release / recording date', type: 'date' },
+    { name: 'audio', label: 'Audio', type: 'audio' },
+    { name: 'image', label: 'Artwork', type: 'image' },
     {
-      name: "description",
-      label: "One-line description",
-      hint: "Shows under the title — a lyric works well.",
+      name: 'description',
+      label: 'One-line description',
+      hint: 'Shows under the title — a lyric works well.',
     },
-    { name: "description_ja", label: "一言", ja: true },
-    { name: "tags", label: "Tags", type: "tags" },
-    { name: "band", label: "Band", type: "band" },
-    { name: "notes", label: "Notes", type: "markdown" },
-    { name: "notes_ja", label: "メモ", type: "markdown", ja: true },
-    { name: "lyrics", label: "Lyrics", type: "textarea" },
+    { name: 'description_ja', label: '一言', ja: true },
+    { name: 'tags', label: 'Tags', type: 'tags' },
+    { name: 'band', label: 'Band', type: 'band' },
+    { name: 'notes', label: 'Notes', type: 'markdown' },
+    { name: 'notes_ja', label: 'メモ', type: 'markdown', ja: true },
+    { name: 'lyrics', label: 'Lyrics', type: 'textarea' },
   ],
   mixes: [
-    { name: "title", label: "Title" },
-    { name: "title_ja", label: "タイトル", ja: true },
-    { name: "date", label: "Date", type: "date" },
-    { name: "audio", label: "Audio", type: "audio" },
-    { name: "image", label: "Artwork", type: "image" },
-    { name: "description", label: "One-line description" },
-    { name: "description_ja", label: "一言", ja: true },
-    { name: "tags", label: "Tags", type: "tags" },
-    { name: "notes", label: "Notes", type: "markdown" },
-    { name: "notes_ja", label: "メモ", type: "markdown", ja: true },
+    { name: 'title', label: 'Title' },
+    { name: 'title_ja', label: 'タイトル', ja: true },
+    { name: 'date', label: 'Date', type: 'date' },
+    { name: 'audio', label: 'Audio', type: 'audio' },
+    { name: 'image', label: 'Artwork', type: 'image' },
+    { name: 'description', label: 'One-line description' },
+    { name: 'description_ja', label: '一言', ja: true },
+    { name: 'tags', label: 'Tags', type: 'tags' },
+    { name: 'notes', label: 'Notes', type: 'markdown' },
+    { name: 'notes_ja', label: 'メモ', type: 'markdown', ja: true },
   ],
   bands: [
-    { name: "title", label: "Name" },
-    { name: "title_ja", label: "名前", ja: true },
-    { name: "years", label: "Years", hint: "e.g. 2004–2008" },
-    { name: "order", label: "Order in list", type: "number" },
-    { name: "description", label: "Description", type: "markdown" },
-    { name: "description_ja", label: "説明", type: "markdown", ja: true },
-    { name: "url", label: "Website", type: "url" },
+    { name: 'title', label: 'Name' },
+    { name: 'title_ja', label: '名前', ja: true },
+    { name: 'years', label: 'Years', hint: 'e.g. 2004–2008' },
+    { name: 'order', label: 'Order in list', type: 'number' },
+    { name: 'description', label: 'Description', type: 'markdown' },
+    { name: 'description_ja', label: '説明', type: 'markdown', ja: true },
+    { name: 'url', label: 'Website', type: 'url' },
   ],
   reads: [
-    { name: "title", label: "Title" },
-    { name: "url", label: "URL", type: "url" },
-    { name: "note", label: "Note" },
+    { name: 'title', label: 'Title' },
+    { name: 'url', label: 'URL', type: 'url' },
+    { name: 'note', label: 'Note' },
   ],
 };
 
@@ -129,11 +103,7 @@ declare global {
     google?: {
       accounts: {
         id: {
-          initialize: (o: {
-            client_id: string;
-            callback: (r: { credential: string }) => void;
-            auto_select?: boolean;
-          }) => void;
+          initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; auto_select?: boolean }) => void;
           renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
           prompt: () => void;
         };
@@ -145,21 +115,15 @@ declare global {
 function loadGis(): Promise<void> {
   if (window.google?.accounts) return Promise.resolve();
   return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = "https://accounts.google.com/gsi/client";
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error("Could not load Google sign-in"));
+    s.onerror = () => reject(new Error('Could not load Google sign-in'));
     document.head.appendChild(s);
   });
 }
 
-function SignIn({
-  onToken,
-  error,
-}: {
-  onToken: (t: string) => void;
-  error?: string;
-}) {
+function SignIn({ onToken, error }: { onToken: (t: string) => void; error?: string }) {
   const btn = useRef<HTMLDivElement>(null);
   useEffect(() => {
     loadGis().then(() => {
@@ -170,9 +134,9 @@ function SignIn({
       });
       if (btn.current)
         window.google!.accounts.id.renderButton(btn.current, {
-          theme: "outline",
-          size: "large",
-          text: "signin_with",
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
         });
       window.google!.accounts.id.prompt();
     });
@@ -194,6 +158,10 @@ export default function AdminApp() {
   const [me, setMe] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   const [data, setData] = useState<AdminData | null>(null);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const toggleKeys = useCallback(() => setKeysOpen((o) => !o), []);
+  const closeKeys = useCallback(() => setKeysOpen(false), []);
+  useAdminKeys(toggleKeys);
 
   const onToken = useCallback((t: string) => {
     setToken(t);
@@ -201,15 +169,12 @@ export default function AdminApp() {
     setError(undefined);
   }, []);
 
-  const reload = useCallback(
-    () => api<AdminData>("/archive").then(setData),
-    [],
-  );
+  const reload = useCallback(() => api<AdminData>('/archive').then(setData), []);
 
   useEffect(() => {
-    document.title = "Admin — MW Archives";
+    document.title = 'Admin — MW Archives';
     if (!token) return;
-    api<{ email: string }>("/me")
+    api<{ email: string }>('/me')
       .then((r) => {
         setMe(r.email);
         return reload();
@@ -220,12 +185,7 @@ export default function AdminApp() {
       });
   }, [token, reload]);
 
-  if (!token || !me)
-    return token && !error ? (
-      <div className="admin-signin dim">Checking…</div>
-    ) : (
-      <SignIn onToken={onToken} error={error} />
-    );
+  if (!token || !me) return token && !error ? <div className="admin-signin dim">Checking…</div> : <SignIn onToken={onToken} error={error} />;
 
   return (
     <div className="admin">
@@ -243,7 +203,7 @@ export default function AdminApp() {
         </nav>
         {data && <AdminSearch data={data} />}
         <span className="dim small">
-          {me} ·{" "}
+          {me} ·{' '}
           <button
             className="linkish"
             onClick={() => {
@@ -253,34 +213,134 @@ export default function AdminApp() {
             }}
           >
             sign out
-          </button>{" "}
-          · <a href="/en">site ↗</a>
+          </button>{' '}
+          · <a href="/en">site ↗</a> ·{' '}
+          <button className="linkish" onClick={toggleKeys} title="Keyboard shortcuts">
+            <kbd>?</kbd>
+          </button>
         </span>
       </header>
+      <ShortcutsSheet
+        open={keysOpen}
+        onClose={closeKeys}
+        title="Keyboard shortcuts"
+        groups={ADMIN_KEYS}
+        note="Single keys work whenever you’re not typing in a field; ⌘ ones work anywhere."
+      />
       <main className="admin-main">
         {!data ? (
           <p className="dim">Loading the archive…</p>
         ) : (
           <Routes>
             <Route index element={<Dashboard data={data} />} />
-            <Route
-              path="tags"
-              element={<TagsAdmin data={data} onSaved={reload} />}
-            />
+            <Route path="tags" element={<TagsAdmin data={data} onSaved={reload} />} />
             <Route path=":tab" element={<List data={data} />} />
-            <Route
-              path=":tab/new"
-              element={<KeyedEditor data={data} onSaved={reload} />}
-            />
-            <Route
-              path=":tab/:acc"
-              element={<KeyedEditor data={data} onSaved={reload} />}
-            />
+            <Route path=":tab/new" element={<KeyedEditor data={data} onSaved={reload} />} />
+            <Route path=":tab/:acc" element={<KeyedEditor data={data} onSaved={reload} />} />
           </Routes>
         )}
       </main>
     </div>
   );
+}
+
+// ---------- keyboard ----------
+
+/** Unsaved edits in the open editor: going elsewhere by shortcut asks first. */
+const unsaved = { current: false };
+
+const isTyping = (e: KeyboardEvent) => {
+  const el = e.target as HTMLElement;
+  return /INPUT|TEXTAREA|SELECT/.test(el?.tagName) || el?.isContentEditable;
+};
+
+/** ⌘S (Ctrl+S) runs the latest save, even while typing in a field. */
+function useSaveKey(save: () => void) {
+  const ref = useRef(save);
+  ref.current = save;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        ref.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+}
+
+const GO: Record<string, string> = { h: '/admin', n: '/admin/news', s: '/admin/songs', m: '/admin/mixes', b: '/admin/bands', r: '/admin/reads', t: '/admin/tags' };
+
+const ADMIN_KEYS: ShortcutGroup[] = [
+  {
+    title: 'Anywhere',
+    items: [
+      { keys: [`${MOD}K`, '/'], label: 'Search everything' },
+      { keys: ['G H'], label: 'Dashboard' },
+      { keys: ['G N', 'G S', 'G M'], label: 'News, Songs, Mixes' },
+      { keys: ['G B', 'G R', 'G T'], label: 'Bands, Reads, Tags' },
+      { keys: ['C'], label: 'New entry in this section' },
+      { keys: ['?'], label: 'These shortcuts' },
+    ],
+  },
+  {
+    title: 'Lists',
+    items: [
+      { keys: ['J', 'K'], label: 'Next / previous row' },
+      { keys: ['Enter', 'O'], label: 'Open the row' },
+      { keys: ['F'], label: 'Filter the list' },
+    ],
+  },
+  {
+    title: 'Editing',
+    items: [
+      { keys: [`${MOD}S`], label: 'Save (entries, tag names)' },
+      { keys: ['Esc'], label: 'Leave the field you’re typing in' },
+    ],
+  },
+];
+
+/** Site-wide admin keys: G-then-letter to jump, C for new, ? for the list. */
+function useAdminKeys(onHelp: () => void) {
+  const nav = useNavigate();
+  const loc = useLocation();
+  const locRef = useRef(loc.pathname);
+  locRef.current = loc.pathname;
+  useEffect(() => {
+    let g = 0; // time G was pressed
+    const go = (to: string) => {
+      if (unsaved.current && !confirm('Leave without saving your changes?')) return;
+      nav(to);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isTyping(e)) {
+        (e.target as HTMLElement).blur();
+        return;
+      }
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (g && Date.now() - g < 1200 && GO[k]) {
+        e.preventDefault();
+        g = 0;
+        return go(GO[k]);
+      }
+      g = 0;
+      if (k === 'g') g = Date.now();
+      else if (e.key === '?') {
+        e.preventDefault();
+        onHelp();
+      } else if (k === 'c') {
+        const tab = /^\/admin\/(news|songs|mixes|bands|reads)/.exec(locRef.current)?.[1];
+        if (tab) {
+          e.preventDefault();
+          go(`/admin/${tab}/new`);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [nav, onHelp]);
 }
 
 // ---------- lists ----------
@@ -305,14 +365,12 @@ function Dashboard({ data }: { data: AdminData }) {
         </Link>
       </div>
       <p className="dim small">
-        Saved changes show on the site within about a minute. Everything is
-        stored in the Google Sheet, and files go to media.themichaelwarren.com.
+        Saved changes show on the site within about a minute. Everything is stored in the Google Sheet, and files go to media.themichaelwarren.com.
       </p>
-      {(["news", "mixes", "songs"] as Tab[]).map((t) => (
+      {(['news', 'mixes', 'songs'] as Tab[]).map((t) => (
         <section key={t}>
           <h2>
-            <Link to={`/admin/${t}`}>{TAB_LABEL[t]}</Link>{" "}
-            <span className="dim small">{entries(data, t).length}</span>
+            <Link to={`/admin/${t}`}>{TAB_LABEL[t]}</Link> <span className="dim small">{entries(data, t).length}</span>
           </h2>
           <EntryTable data={data} tab={t} limit={5} tools={false} />
         </section>
@@ -324,74 +382,52 @@ function Dashboard({ data }: { data: AdminData }) {
 type Ent = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /** What an entry still needs, for the status column and the quick filters. */
-type Need = "draft" | "ja" | "art" | "audio" | "times";
+type Need = 'draft' | 'ja' | 'art' | 'audio' | 'times';
 const NEED_LABEL: Record<Need, string> = {
-  draft: "Draft",
-  ja: "No Japanese",
-  art: "No artwork",
-  audio: "No audio",
-  times: "Missing times",
+  draft: 'Draft',
+  ja: 'No Japanese',
+  art: 'No artwork',
+  audio: 'No audio',
+  times: 'Missing times',
 };
 
 function needs(data: AdminData, tab: Tab, e: Ent): Need[] {
   const out: Need[] = [];
-  if (data.published[e.accession] === false) out.push("draft");
-  if (tab !== "reads" && !e.title_ja) out.push("ja");
-  if ((tab === "songs" || tab === "mixes") && !e.image) out.push("art");
-  if ((tab === "songs" || tab === "mixes") && !e.audio) out.push("audio");
-  if (tab === "mixes" && (e.tracks ?? []).some((t: Track) => !isTime(t.time)))
-    out.push("times");
+  if (data.published[e.accession] === false) out.push('draft');
+  if (tab !== 'reads' && !e.title_ja) out.push('ja');
+  if ((tab === 'songs' || tab === 'mixes') && !e.image) out.push('art');
+  if ((tab === 'songs' || tab === 'mixes') && !e.audio) out.push('audio');
+  if (tab === 'mixes' && (e.tracks ?? []).some((t: Track) => !isTime(t.time))) out.push('times');
   return out;
 }
 
-type SortKey = "accession" | "title" | "date" | "updated";
+type SortKey = 'accession' | 'title' | 'date' | 'updated';
 
 /** Sortable, filterable list of one section's entries. */
-function EntryTable({
-  data,
-  tab,
-  limit,
-  tools = true,
-}: {
-  data: AdminData;
-  tab: Tab;
-  limit?: number;
-  tools?: boolean;
-}) {
-  const [q, setQ] = useState("");
-  const [need, setNeed] = useState<Need | "all">("all");
+function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: Tab; limit?: number; tools?: boolean }) {
+  const [q, setQ] = useState('');
+  const [need, setNeed] = useState<Need | 'all'>('all');
+  const [sel, setSel] = useState(-1);
+  const nav = useNavigate();
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({
-    key: tab === "reads" ? "accession" : "date",
+    key: tab === 'reads' ? 'accession' : 'date',
     desc: true,
   });
   const all = entries(data, tab) as Ent[];
   const withNeeds = all.map((e) => ({ e, n: needs(data, tab, e) }));
-  const counts = Object.fromEntries(
-    (Object.keys(NEED_LABEL) as Need[]).map((k) => [
-      k,
-      withNeeds.filter((x) => x.n.includes(k)).length,
-    ]),
-  );
+  const counts = Object.fromEntries((Object.keys(NEED_LABEL) as Need[]).map((k) => [k, withNeeds.filter((x) => x.n.includes(k)).length]));
   const term = q.trim().toLowerCase();
   let rows = withNeeds.filter(
     ({ e, n }) =>
-      (need === "all" || n.includes(need)) &&
+      (need === 'all' || n.includes(need)) &&
       (!term ||
-        [e.accession, e.title, e.title_ja, e.slug, ...(e.tags ?? [])].some(
-          (v) =>
-            String(v ?? "")
-              .toLowerCase()
-              .includes(term),
+        [e.accession, e.title, e.title_ja, e.slug, ...(e.tags ?? [])].some((v) =>
+          String(v ?? '')
+            .toLowerCase()
+            .includes(term),
         )),
   );
-  const val = (e: Ent, k: SortKey) =>
-    String(
-      (k === "updated"
-        ? e.updated
-        : k === "title"
-          ? e.title?.toLowerCase()
-          : e[k]) ?? "",
-    );
+  const val = (e: Ent, k: SortKey) => String((k === 'updated' ? e.updated : k === 'title' ? e.title?.toLowerCase() : e[k]) ?? '');
   rows = [...rows].sort((x, y) => {
     const c = val(x.e, sort.key).localeCompare(val(y.e, sort.key), undefined, {
       numeric: true,
@@ -399,47 +435,62 @@ function EntryTable({
     return sort.desc ? -c : c;
   });
   if (limit) rows = rows.slice(0, limit);
-  const th = (k: SortKey, label: string, cls = "") => (
+
+  // J/K move through the rows, Enter/O opens one, F jumps to the filter
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  useEffect(() => setSel(-1), [q, need, sort]);
+  useEffect(() => {
+    if (!tools) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      const list = rowsRef.current;
+      if (k === 'j' || k === 'k') {
+        e.preventDefault();
+        setSel((i) => {
+          const n = Math.max(0, Math.min(list.length - 1, i + (k === 'j' ? 1 : -1)));
+          document.querySelectorAll('.admin-table tbody tr')[n]?.scrollIntoView({ block: 'nearest' });
+          return n;
+        });
+      } else if ((e.key === 'Enter' || k === 'o') && sel >= 0 && list[sel]) {
+        e.preventDefault();
+        nav(`/admin/${tab}/${list[sel].e.accession}`);
+      } else if (k === 'f') {
+        e.preventDefault();
+        document.querySelector<HTMLInputElement>('.admin-tools input[type="search"]')?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tools, sel, tab, nav]);
+  const th = (k: SortKey, label: string, cls = '') => (
     <th className={cls}>
       <button
-        className={`th-sort${sort.key === k ? " is-on" : ""}`}
+        className={`th-sort${sort.key === k ? ' is-on' : ''}`}
         onClick={() =>
           setSort((s) => ({
             key: k,
-            desc: s.key === k ? !s.desc : k !== "title",
+            desc: s.key === k ? !s.desc : k !== 'title',
           }))
         }
       >
-        {label} {sort.key === k ? (sort.desc ? "↓" : "↑") : ""}
+        {label} {sort.key === k ? (sort.desc ? '↓' : '↑') : ''}
       </button>
     </th>
   );
-  const shown = (Object.keys(NEED_LABEL) as Need[]).filter(
-    (k) => counts[k] > 0,
-  );
+  const shown = (Object.keys(NEED_LABEL) as Need[]).filter((k) => counts[k] > 0);
   return (
     <>
       {tools && (
         <div className="admin-tools">
-          <input
-            type="search"
-            placeholder={`Filter ${all.length} ${TAB_LABEL[tab].toLowerCase()}…`}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+          <input type="search" placeholder={`Filter ${all.length} ${TAB_LABEL[tab].toLowerCase()}…`} value={q} onChange={(e) => setQ(e.target.value)} />
           <span className="admin-chips">
-            <button
-              className={need === "all" ? "is-on" : ""}
-              onClick={() => setNeed("all")}
-            >
+            <button className={need === 'all' ? 'is-on' : ''} onClick={() => setNeed('all')}>
               All <span className="n">{all.length}</span>
             </button>
             {shown.map((k) => (
-              <button
-                key={k}
-                className={need === k ? "is-on" : ""}
-                onClick={() => setNeed(need === k ? "all" : k)}
-              >
+              <button key={k} className={need === k ? 'is-on' : ''} onClick={() => setNeed(need === k ? 'all' : k)}>
                 {NEED_LABEL[k]} <span className="n">{counts[k]}</span>
               </button>
             ))}
@@ -450,48 +501,37 @@ function EntryTable({
         {tools && (
           <thead>
             <tr>
-              {th("accession", "No.")}
-              {th("title", "Title")}
-              {tab !== "reads" && th("date", "Date", "nowrap")}
+              {th('accession', 'No.')}
+              {th('title', 'Title')}
+              {tab !== 'reads' && th('date', 'Date', 'nowrap')}
               <th>Status</th>
-              {tab !== "reads" &&
-                th("updated", "Updated", "nowrap hide-narrow")}
+              {tab !== 'reads' && th('updated', 'Updated', 'nowrap hide-narrow')}
             </tr>
           </thead>
         )}
         <tbody>
-          {rows.map(({ e, n }) => (
-            <tr key={e.accession}>
+          {rows.map(({ e, n }, i) => (
+            <tr key={e.accession} className={i === sel ? 'is-sel' : ''}>
               <td className="acc nowrap">{e.accession}</td>
               <td className="at-title">
-                <Link to={`/admin/${tab}/${e.accession}`}>
-                  {e.title || "(untitled)"}
-                </Link>
+                <Link to={`/admin/${tab}/${e.accession}`}>{e.title || '(untitled)'}</Link>
                 {e.title_ja && (
                   <span className="dim small" lang="ja">
                     {e.title_ja}
                   </span>
                 )}
               </td>
-              {tab !== "reads" && (
-                <td className="dim nowrap">{e.date ?? ""}</td>
-              )}
+              {tab !== 'reads' && <td className="dim nowrap">{e.date ?? ''}</td>}
               <td>
                 <span className="at-status">
                   {n.map((k) => (
                     <span key={k} className={`need need-${k}`}>
-                      {k === "times"
-                        ? `${(e.tracks as Track[]).filter((t) => !isTime(t.time)).length} untimed`
-                        : NEED_LABEL[k]}
+                      {k === 'times' ? `${(e.tracks as Track[]).filter((t) => !isTime(t.time)).length} untimed` : NEED_LABEL[k]}
                     </span>
                   ))}
                 </span>
               </td>
-              {tab !== "reads" && (
-                <td className="dim nowrap small hide-narrow">
-                  {e.updated ? day(e.updated) : ""}
-                </td>
-              )}
+              {tab !== 'reads' && <td className="dim nowrap small hide-narrow">{e.updated ? day(e.updated) : ''}</td>}
             </tr>
           ))}
           {!rows.length && (
@@ -513,7 +553,7 @@ function List({ data }: { data: AdminData }) {
   return (
     <div>
       <h1>
-        {TAB_LABEL[tab]}{" "}
+        {TAB_LABEL[tab]}{' '}
         <Link className="play-btn small" to={`/admin/${tab}/new`}>
           + New
         </Link>
@@ -526,27 +566,22 @@ function List({ data }: { data: AdminData }) {
 /** Header search across every section (and mix tracklists); Enter opens the editor. */
 function AdminSearch({ data }: { data: AdminData }) {
   const nav = useNavigate();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = /INPUT|TEXTAREA|SELECT/.test(
-        (e.target as HTMLElement)?.tagName,
-      );
-      if (
-        (e.key === "k" && (e.metaKey || e.ctrlKey)) ||
-        (e.key === "/" && !typing)
-      ) {
+      const typing = /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName);
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
         e.preventDefault();
         input.current?.focus();
         input.current?.select();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const term = q.trim().toLowerCase();
@@ -554,23 +589,15 @@ function AdminSearch({ data }: { data: AdminData }) {
   if (term) {
     for (const tab of Object.keys(TAB_LABEL) as Tab[])
       for (const e of entries(data, tab) as Ent[]) {
-        const fields = [
-          e.accession,
-          e.title,
-          e.title_ja,
-          e.slug,
-          ...(e.tags ?? []),
-        ].map((v) => String(v ?? "").toLowerCase());
+        const fields = [e.accession, e.title, e.title_ja, e.slug, ...(e.tags ?? [])].map((v) => String(v ?? '').toLowerCase());
         if (fields.some((f) => f.includes(term)))
           hits.push({
             tab,
             e,
-            sub: [e.title_ja, e.date].filter(Boolean).join(" · "),
+            sub: [e.title_ja, e.date].filter(Boolean).join(' · '),
           });
         else {
-          const tr = (e.tracks as Track[] | undefined)?.find((t) =>
-            `${t.artist} ${t.title}`.toLowerCase().includes(term),
-          );
+          const tr = (e.tracks as Track[] | undefined)?.find((t) => `${t.artist} ${t.title}`.toLowerCase().includes(term));
           if (tr)
             hits.push({
               tab,
@@ -585,7 +612,7 @@ function AdminSearch({ data }: { data: AdminData }) {
     const h = list[i];
     if (!h) return;
     nav(`/admin/${h.tab}/${h.e.accession}`);
-    setQ("");
+    setQ('');
     setOpen(false);
     input.current?.blur();
   };
@@ -605,15 +632,15 @@ function AdminSearch({ data }: { data: AdminData }) {
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
-          if (e.key === "ArrowDown") {
+          if (e.key === 'ArrowDown') {
             e.preventDefault();
             setSel((s) => Math.min(s + 1, list.length - 1));
-          } else if (e.key === "ArrowUp") {
+          } else if (e.key === 'ArrowUp') {
             e.preventDefault();
             setSel((s) => Math.max(s - 1, 0));
-          } else if (e.key === "Enter") go(sel);
-          else if (e.key === "Escape") {
-            setQ("");
+          } else if (e.key === 'Enter') go(sel);
+          else if (e.key === 'Escape') {
+            setQ('');
             input.current?.blur();
           }
         }}
@@ -623,12 +650,7 @@ function AdminSearch({ data }: { data: AdminData }) {
         <ol className="admin-search-hits">
           {!list.length && <li className="dim">Nothing found.</li>}
           {list.map((h, i) => (
-            <li
-              key={h.e.accession}
-              className={i === sel ? "is-sel" : ""}
-              onMouseEnter={() => setSel(i)}
-              onMouseDown={() => go(i)}
-            >
+            <li key={h.e.accession} className={i === sel ? 'is-sel' : ''} onMouseEnter={() => setSel(i)} onMouseDown={() => go(i)}>
               <span className="acc">{h.e.accession}</span>
               <span className="ash-main">
                 <span>{h.e.title}</span>
@@ -636,11 +658,7 @@ function AdminSearch({ data }: { data: AdminData }) {
               </span>
             </li>
           ))}
-          {hits.length > list.length && (
-            <li className="dim small">
-              + {hits.length - list.length} more — keep typing
-            </li>
-          )}
+          {hits.length > list.length && <li className="dim small">+ {hits.length - list.length} more — keep typing</li>}
         </ol>
       )}
     </div>
@@ -650,41 +668,27 @@ function AdminSearch({ data }: { data: AdminData }) {
 // ---------- tags ----------
 
 /** Every tag with a box for its Japanese name. Saved to the sheet's "tags" tab. */
-function TagsAdmin({
-  data,
-  onSaved,
-}: {
-  data: AdminData;
-  onSaved: () => Promise<void>;
-}) {
+function TagsAdmin({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void> }) {
   const saved = data.archive.tags_ja ?? {};
   const tags = allTags(data.archive);
   const [ja, setJa] = useState<Record<string, string>>(saved);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState('');
   const [onlyMissing, setOnlyMissing] = useState(false);
-  const [sort, setSort] = useState<"count" | "az">("count");
+  const [sort, setSort] = useState<'count' | 'az'>('count');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const changed = tags.filter(
-    ([t]) => (ja[t] ?? "").trim() !== (saved[t] ?? ""),
-  ).length;
-  const done = tags.filter(([t]) => (ja[t] ?? "").trim()).length;
-  let rows = tags.filter(
-    ([t]) =>
-      (!filter ||
-        t.includes(filter.toLowerCase()) ||
-        (ja[t] ?? "").includes(filter)) &&
-      (!onlyMissing || !(saved[t] ?? "")),
-  );
-  if (sort === "az") rows = [...rows].sort((x, y) => x[0].localeCompare(y[0]));
+  const changed = tags.filter(([t]) => (ja[t] ?? '').trim() !== (saved[t] ?? '')).length;
+  const done = tags.filter(([t]) => (ja[t] ?? '').trim()).length;
+  let rows = tags.filter(([t]) => (!filter || t.includes(filter.toLowerCase()) || (ja[t] ?? '').includes(filter)) && (!onlyMissing || !(saved[t] ?? '')));
+  if (sort === 'az') rows = [...rows].sort((x, y) => x[0].localeCompare(y[0]));
 
   // Leaving with unsaved names: ask first
   useEffect(() => {
     if (!changed) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
   }, [changed]);
 
   const save = async () => {
@@ -692,11 +696,9 @@ function TagsAdmin({
     setMsg(null);
     try {
       // Only tags still in use; empty boxes drop out
-      const out = Object.fromEntries(
-        tags.map(([t]) => [t, (ja[t] ?? "").trim()]).filter(([, v]) => v),
-      );
-      const n = await api<{ saved: number }>("/tags", {
-        method: "POST",
+      const out = Object.fromEntries(tags.map(([t]) => [t, (ja[t] ?? '').trim()]).filter(([, v]) => v));
+      const n = await api<{ saved: number }>('/tags', {
+        method: 'POST',
         body: JSON.stringify({ tags: out }),
       });
       await onSaved();
@@ -711,45 +713,32 @@ function TagsAdmin({
     }
   };
 
+  useSaveKey(() => {
+    if (changed && !busy) save();
+  });
+
   return (
     <div className="admin-tags-page">
       <h1>
-        Tags{" "}
+        Tags{' '}
         <span className="dim small">
           {done} of {tags.length} have a Japanese name
         </span>
       </h1>
       <p className="dim small">
-        The Japanese site shows these names wherever a tag appears; tags left
-        empty stay in English. Links keep using the English tag, so nothing
-        breaks. Rename or merge English tags on the entries themselves.
+        The Japanese site shows these names wherever a tag appears; tags left empty stay in English. Links keep using the English tag, so nothing breaks. Rename
+        or merge English tags on the entries themselves.
       </p>
       <div className="admin-tags-tools">
-        <input
-          type="search"
-          placeholder="Filter…"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        />
+        <input type="search" placeholder="Filter…" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <label className="small">
-          <input
-            type="checkbox"
-            checked={onlyMissing}
-            onChange={(e) => setOnlyMissing(e.target.checked)}
-          />{" "}
-          Only missing
+          <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} /> Only missing
         </label>
         <span className="seg small">
-          <button
-            className={sort === "count" ? "is-on" : ""}
-            onClick={() => setSort("count")}
-          >
+          <button className={sort === 'count' ? 'is-on' : ''} onClick={() => setSort('count')}>
             Most used
           </button>
-          <button
-            className={sort === "az" ? "is-on" : ""}
-            onClick={() => setSort("az")}
-          >
+          <button className={sort === 'az' ? 'is-on' : ''} onClick={() => setSort('az')}>
             A–Z
           </button>
         </span>
@@ -764,15 +753,11 @@ function TagsAdmin({
         </thead>
         <tbody>
           {rows.map(([t, n]) => {
-            const dirty = (ja[t] ?? "").trim() !== (saved[t] ?? "");
+            const dirty = (ja[t] ?? '').trim() !== (saved[t] ?? '');
             return (
-              <tr key={t} className={dirty ? "is-dirty" : ""}>
+              <tr key={t} className={dirty ? 'is-dirty' : ''}>
                 <td>
-                  <a
-                    href={`/en/tags/${encodeURIComponent(t)}`}
-                    target="_blank"
-                    rel="noopener"
-                  >
+                  <a href={`/en/tags/${encodeURIComponent(t)}`} target="_blank" rel="noopener">
                     #{t}
                   </a>
                 </td>
@@ -780,24 +765,15 @@ function TagsAdmin({
                 <td>
                   <input
                     lang="ja"
-                    value={ja[t] ?? ""}
+                    value={ja[t] ?? ''}
                     placeholder="—"
-                    onChange={(e) =>
-                      setJa((m) => ({ ...m, [t]: e.target.value }))
-                    }
+                    onChange={(e) => setJa((m) => ({ ...m, [t]: e.target.value }))}
                     onKeyDown={(e) => {
                       // Enter moves down the list, like a spreadsheet
-                      if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                      if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                         e.preventDefault();
-                        const inputs = [
-                          ...document.querySelectorAll<HTMLInputElement>(
-                            ".admin-tag-table input",
-                          ),
-                        ];
-                        inputs[
-                          inputs.indexOf(e.currentTarget) +
-                            (e.shiftKey ? -1 : 1)
-                        ]?.focus();
+                        const inputs = [...document.querySelectorAll<HTMLInputElement>('.admin-tag-table input')];
+                        inputs[inputs.indexOf(e.currentTarget) + (e.shiftKey ? -1 : 1)]?.focus();
                       }
                     }}
                     aria-label={`Japanese name for ${t}`}
@@ -809,17 +785,11 @@ function TagsAdmin({
         </tbody>
       </table>
       <div className="admin-savebar">
-        <button className="play-btn" onClick={save} disabled={busy || !changed}>
-          {changed
-            ? `Save ${changed} change${changed === 1 ? "" : "s"}`
-            : "Saved"}
+        <button className="play-btn" onClick={save} disabled={busy || !changed} title={`Save (${MOD}S)`}>
+          {changed ? `Save ${changed} change${changed === 1 ? '' : 's'}` : 'Saved'}
         </button>
         {busy && <span className="dim">Saving…</span>}
-        {msg && (
-          <span className={msg.ok ? "admin-ok" : "admin-error"}>
-            {msg.text}
-          </span>
-        )}
+        {msg && <span className={msg.ok ? 'admin-ok' : 'admin-error'}>{msg.text}</span>}
       </div>
     </div>
   );
@@ -827,17 +797,16 @@ function TagsAdmin({
 
 // ---------- editor ----------
 
-const today = () =>
-  new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10); // JST date
+const today = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10); // JST date
 
 const slugify = (s: string) =>
   s
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 
 /**
  * The editor reads its entry into state once, so it must start fresh for each
@@ -849,72 +818,58 @@ function KeyedEditor(props: { data: AdminData; onSaved: () => Promise<void> }) {
   return <Editor key={`${tab}/${acc ?? 'new'}`} {...props} />;
 }
 
-function Editor({
-  data,
-  onSaved,
-}: {
-  data: AdminData;
-  onSaved: () => Promise<void>;
-}) {
+function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void> }) {
   const { tab: tabParam, acc } = useParams();
   const tab = tabParam as Tab;
   const nav = useNavigate();
-  const existing = acc
-    ? entries(data, tab).find((e) => e.accession === acc)
-    : undefined;
+  const existing = acc ? entries(data, tab).find((e) => e.accession === acc) : undefined;
   const [row, setRow] = useState<Row>(() => {
-    if (!existing) return { date: today(), published: "TRUE" };
+    if (!existing) return { date: today(), published: 'TRUE' };
     const r: Row = {};
-    for (const [k, v] of Object.entries(existing))
-      if (typeof v === "string" || typeof v === "number") r[k] = String(v);
-    if (Array.isArray((existing as Record<string, unknown>).tags))
-      r.tags = ((existing as Record<string, unknown>).tags as string[]).join(
-        ", ",
-      );
-    r.published =
-      data.published[existing.accession] === false ? "FALSE" : "TRUE";
+    for (const [k, v] of Object.entries(existing)) if (typeof v === 'string' || typeof v === 'number') r[k] = String(v);
+    if (Array.isArray((existing as Record<string, unknown>).tags)) r.tags = ((existing as Record<string, unknown>).tags as string[]).join(', ');
+    r.published = data.published[existing.accession] === false ? 'FALSE' : 'TRUE';
     return r;
   });
-  const [tracks, setTracks] = useState<Track[]>(() =>
-    tab === "mixes" && existing
-      ? ((existing as unknown as { tracks: Track[] }).tracks ?? [])
-      : [],
-  );
-  const [paste, setPaste] = useState("");
+  const [tracks, setTracks] = useState<Track[]>(() => (tab === 'mixes' && existing ? ((existing as unknown as { tracks: Track[] }).tracks ?? []) : []));
+  const [paste, setPaste] = useState('');
   const [marking, setMarking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [showJa, setShowJa] = useState(() =>
-    FIELDS[tab]?.some((f) => f.ja && row[f.name]),
-  );
+  const [showJa, setShowJa] = useState(() => FIELDS[tab]?.some((f) => f.ja && row[f.name]));
+  const saveRef = useRef<() => void>(() => undefined);
+  useSaveKey(() => saveRef.current());
+  // What was last loaded or saved, to tell whether there are unsaved edits
+  const snapshot = useRef(JSON.stringify({ row, tracks }));
+  const dirty = JSON.stringify({ row, tracks }) !== snapshot.current;
+  unsaved.current = dirty;
+  useEffect(() => () => void (unsaved.current = false), []);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
 
   if (!FIELDS[tab]) return <p>Unknown section.</p>;
   if (acc && !existing) return <p>{acc} not found.</p>;
 
   const set = (k: string, v: string) => setRow((r) => ({ ...r, [k]: v }));
-  const slugBase = row.slug || slugify(row.title || "") || "untitled";
+  const slugBase = row.slug || slugify(row.title || '') || 'untitled';
 
-  const doUpload = async (field: "audio" | "image", file: File) => {
-    const ext = (
-      file.name.split(".").pop() || (field === "audio" ? "mp3" : "jpg")
-    ).toLowerCase();
+  const doUpload = async (field: 'audio' | 'image', file: File) => {
+    const ext = (file.name.split('.').pop() || (field === 'audio' ? 'mp3' : 'jpg')).toLowerCase();
     const stamp36 = Date.now().toString(36);
     const key =
-      field === "audio"
-        ? `${tab}/${row.date || today()}-${slugBase}-${stamp36}.${ext}`
-        : `images/${tab}/${row.date || today()}-${slugBase}-${stamp36}.${ext}`;
+      field === 'audio' ? `${tab}/${row.date || today()}-${slugBase}-${stamp36}.${ext}` : `images/${tab}/${row.date || today()}-${slugBase}-${stamp36}.${ext}`;
     setBusy(`Uploading ${file.name}… 0%`);
     setMsg(null);
     try {
-      const url = await upload(key, file, (p) =>
-        setBusy(`Uploading ${file.name}… ${Math.round(p * 100)}%`),
-      );
-      if (field === "image") {
-        setBusy("Making thumbnails…");
+      const url = await upload(key, file, (p) => setBusy(`Uploading ${file.name}… ${Math.round(p * 100)}%`));
+      if (field === 'image') {
+        setBusy('Making thumbnails…');
         // The site falls back to the original if this fails, so don't block on it
-        await uploadThumbs(key, file).catch((e) =>
-          console.warn("thumbnails", e),
-        );
+        await uploadThumbs(key, file).catch((e) => console.warn('thumbnails', e));
       }
       set(field, url);
       setMsg({ ok: true, text: `${file.name} uploaded. Save to keep it.` });
@@ -926,18 +881,20 @@ function Editor({
   };
 
   const save = async () => {
-    setBusy("Saving…");
+    setBusy('Saving…');
     setMsg(null);
     try {
       const body: Record<string, unknown> = {
         tab,
-        row: { ...row, accession: existing?.accession ?? "" },
+        row: { ...row, accession: existing?.accession ?? '' },
       };
-      if (tab === "mixes") body.tracks = tracks;
-      const { saved } = await api<{ saved: Row }>("/save", {
-        method: "POST",
+      if (tab === 'mixes') body.tracks = tracks;
+      const { saved } = await api<{ saved: Row }>('/save', {
+        method: 'POST',
         body: JSON.stringify(body),
       });
+      snapshot.current = JSON.stringify({ row, tracks });
+      unsaved.current = false;
       await onSaved();
       setMsg({
         ok: true,
@@ -951,22 +908,19 @@ function Editor({
     }
   };
 
+  saveRef.current = () => {
+    if (!busy) save();
+  };
+
   const fields = FIELDS[tab].filter((f) => showJa || !f.ja);
-  const publicUrl =
-    existing && tab !== "reads"
-      ? `/en/${PUBLIC_PATH[tab]}/${existing.slug}`
-      : null;
+  const publicUrl = existing && tab !== 'reads' ? `/en/${PUBLIC_PATH[tab]}/${existing.slug}` : null;
 
   return (
     <div className="admin-editor">
       <p className="crumbs">
-        <Link to="/admin">Admin</Link> /{" "}
-        <Link to={`/admin/${tab}`}>{TAB_LABEL[tab]}</Link> /{" "}
-        {existing?.accession ?? "new"}
+        <Link to="/admin">Admin</Link> / <Link to={`/admin/${tab}`}>{TAB_LABEL[tab]}</Link> / {existing?.accession ?? 'new'}
       </p>
-      <h1>
-        {row.title || `New ${TAB_LABEL[tab].toLowerCase().replace(/s$/, "")}`}
-      </h1>
+      <h1>{row.title || `New ${TAB_LABEL[tab].toLowerCase().replace(/s$/, '')}`}</h1>
       {existing && (
         <dl className="record">
           <div>
@@ -994,63 +948,44 @@ function Editor({
       )}
 
       <label className="admin-ja-toggle small">
-        <input
-          type="checkbox"
-          checked={!!showJa}
-          onChange={(e) => setShowJa(e.target.checked)}
-        />{" "}
-        Show Japanese fields 日本語
+        <input type="checkbox" checked={!!showJa} onChange={(e) => setShowJa(e.target.checked)} /> Show Japanese fields 日本語
       </label>
 
       <div className="admin-form">
         {fields.map((f) => (
-          <div key={f.name} className={`admin-field${f.ja ? " is-ja" : ""}`}>
+          <div key={f.name} className={`admin-field${f.ja ? ' is-ja' : ''}`}>
             <label htmlFor={`f-${f.name}`}>{f.label}</label>
             <FieldInput
               f={f}
-              value={row[f.name] ?? ""}
+              value={row[f.name] ?? ''}
               onChange={(v) => set(f.name, v)}
-              onFile={(file) => doUpload(f.type as "audio" | "image", file)}
+              onFile={(file) => doUpload(f.type as 'audio' | 'image', file)}
               data={data}
             />
             {f.hint && <div className="dim small">{f.hint}</div>}
           </div>
         ))}
 
-        {tab !== "reads" && (
+        {tab !== 'reads' && (
           <>
             <div className="admin-field">
               <label htmlFor="f-slug">URL slug</label>
-              <input
-                id="f-slug"
-                value={row.slug ?? ""}
-                placeholder={slugBase}
-                onChange={(e) => set("slug", slugify(e.target.value))}
-              />
+              <input id="f-slug" value={row.slug ?? ''} placeholder={slugBase} onChange={(e) => set('slug', slugify(e.target.value))} />
               <div className="dim small">
                 /{PUBLIC_PATH[tab]}/{row.slug || slugBase}
               </div>
             </div>
             <div className="admin-field">
               <label>
-                <input
-                  type="checkbox"
-                  checked={row.published !== "FALSE"}
-                  onChange={(e) =>
-                    set("published", e.target.checked ? "TRUE" : "FALSE")
-                  }
-                />{" "}
-                Published
+                <input type="checkbox" checked={row.published !== 'FALSE'} onChange={(e) => set('published', e.target.checked ? 'TRUE' : 'FALSE')} /> Published
               </label>
-              <div className="dim small">
-                Untick to keep it as a draft that only shows here.
-              </div>
+              <div className="dim small">Untick to keep it as a draft that only shows here.</div>
             </div>
           </>
         )}
       </div>
 
-      {tab === "mixes" && (
+      {tab === 'mixes' && (
         <section className="admin-tracks">
           <h2>
             Tracklist <span className="dim small">{tracks.length}</span>
@@ -1059,16 +994,10 @@ function Editor({
             rows={4}
             value={paste}
             onChange={(e) => setPaste(e.target.value)}
-            placeholder={
-              "Paste a tracklist — one track per line, e.g.\n0:00 Stars - Set Yourself On Fire\nor rows copied from a spreadsheet / markdown table"
-            }
+            placeholder={'Paste a tracklist — one track per line, e.g.\n0:00 Stars - Set Yourself On Fire\nor rows copied from a spreadsheet / markdown table'}
           />
           <div className="actions">
-            <button
-              className="linkish"
-              disabled={!paste.trim()}
-              onClick={() => (setTracks(parseTracklist(paste)), setPaste(""))}
-            >
+            <button className="linkish" disabled={!paste.trim()} onClick={() => (setTracks(parseTracklist(paste)), setPaste(''))}>
               Replace tracklist with pasted
             </button>
             <button
@@ -1081,32 +1010,19 @@ function Editor({
                     n: i + 1,
                   })),
                 ),
-                setPaste("")
+                setPaste('')
               )}
             >
               Append pasted
             </button>
-            <button
-              className="linkish"
-              onClick={() =>
-                setTracks((t) => [
-                  ...t,
-                  { n: t.length + 1, artist: "", title: "", time: "" },
-                ])
-              }
-            >
+            <button className="linkish" onClick={() => setTracks((t) => [...t, { n: t.length + 1, artist: '', title: '', time: '' }])}>
               + Add row
             </button>
             <button
               className="linkish"
               disabled={!tracks.some((t, i) => i > 0 && t.time)}
               onClick={() =>
-                confirm(
-                  "Clear every start time after track 1, to mark them again?",
-                ) &&
-                setTracks((ts) =>
-                  ts.map((t, i) => (i === 0 ? t : { ...t, time: "" })),
-                )
+                confirm('Clear every start time after track 1, to mark them again?') && setTracks((ts) => ts.map((t, i) => (i === 0 ? t : { ...t, time: '' })))
               }
             >
               Clear times
@@ -1114,54 +1030,30 @@ function Editor({
           </div>
           <div className="mark-toggle">
             {row.audio ? (
-              <button
-                className={marking ? "tool-btn is-on" : "play-btn"}
-                onClick={() => setMarking((m) => !m)}
-              >
-                {marking
-                  ? "Close the marking tool"
-                  : "⌖ Mark times while listening"}
+              <button className={marking ? 'tool-btn is-on' : 'play-btn'} onClick={() => setMarking((m) => !m)}>
+                {marking ? 'Close the marking tool' : '⌖ Mark times while listening'}
               </button>
             ) : (
-              <span className="dim small">
-                Upload the audio to mark start times while listening.
-              </span>
+              <span className="dim small">Upload the audio to mark start times while listening.</span>
             )}
           </div>
-          {marking && row.audio && (
-            <MarkTool src={row.audio} tracks={tracks} setTracks={setTracks} />
-          )}
+          {marking && row.audio && <MarkTool src={row.audio} tracks={tracks} setTracks={setTracks} />}
           <table className="tracks admin-track-table">
             <tbody>
               {tracks.map((t, i) => (
                 <tr key={i}>
-                  <td className="acc">{String(i + 1).padStart(2, "0")}</td>
-                  {(["artist", "title", "time"] as const).map((k) => (
+                  <td className="acc">{String(i + 1).padStart(2, '0')}</td>
+                  {(['artist', 'title', 'time'] as const).map((k) => (
                     <td key={k}>
                       <input
                         value={t[k]}
                         placeholder={k}
-                        onChange={(e) =>
-                          setTracks((ts) =>
-                            ts.map((x, j) =>
-                              j === i ? { ...x, [k]: e.target.value } : x,
-                            ),
-                          )
-                        }
+                        onChange={(e) => setTracks((ts) => ts.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))}
                       />
                     </td>
                   ))}
                   <td>
-                    <button
-                      className="linkish dim"
-                      onClick={() =>
-                        setTracks((ts) =>
-                          ts
-                            .filter((_, j) => j !== i)
-                            .map((x, j) => ({ ...x, n: j + 1 })),
-                        )
-                      }
-                    >
+                    <button className="linkish dim" onClick={() => setTracks((ts) => ts.filter((_, j) => j !== i).map((x, j) => ({ ...x, n: j + 1 })))}>
                       ×
                     </button>
                   </td>
@@ -1173,15 +1065,11 @@ function Editor({
       )}
 
       <div className="admin-savebar">
-        <button className="play-btn" onClick={save} disabled={!!busy}>
-          {existing ? "Save changes" : "Save to archive"}
+        <button className="play-btn" onClick={save} disabled={!!busy} title={`Save (${MOD}S)`}>
+          {existing ? 'Save changes' : 'Save to archive'}
         </button>
         {busy && <span className="dim">{busy}</span>}
-        {msg && (
-          <span className={msg.ok ? "admin-ok" : "admin-error"}>
-            {msg.text}
-          </span>
-        )}
+        {msg && <span className={msg.ok ? 'admin-ok' : 'admin-error'}>{msg.text}</span>}
       </div>
     </div>
   );
@@ -1202,42 +1090,16 @@ function FieldInput({
 }) {
   const id = `f-${f.name}`;
   switch (f.type) {
-    case "date":
+    case 'date':
+      return <input id={id} type="date" value={value} onChange={(e) => onChange(e.target.value)} />;
+    case 'number':
+      return <input id={id} type="number" value={value} onChange={(e) => onChange(e.target.value)} />;
+    case 'textarea':
+    case 'markdown':
+      return <textarea id={id} rows={f.type === 'textarea' ? 14 : 8} value={value} onChange={(e) => onChange(e.target.value)} lang={f.ja ? 'ja' : undefined} />;
+    case 'band':
       return (
-        <input
-          id={id}
-          type="date"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      );
-    case "number":
-      return (
-        <input
-          id={id}
-          type="number"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      );
-    case "textarea":
-    case "markdown":
-      return (
-        <textarea
-          id={id}
-          rows={f.type === "textarea" ? 14 : 8}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          lang={f.ja ? "ja" : undefined}
-        />
-      );
-    case "band":
-      return (
-        <select
-          id={id}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        >
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">—</option>
           {data.archive.bands.map((b) => (
             <option key={b.slug} value={b.slug}>
@@ -1246,56 +1108,36 @@ function FieldInput({
           ))}
         </select>
       );
-    case "audio":
-    case "image":
+    case 'audio':
+    case 'image':
       return (
         <div className="admin-file">
-          {f.type === "image" && value && <img src={value} alt="" />}
-          {f.type === "audio" && value && (
-            <audio controls preload="none" src={value} />
-          )}
+          {f.type === 'image' && value && <img src={value} alt="" />}
+          {f.type === 'audio' && value && <audio controls preload="none" src={value} />}
           <input
             type="file"
-            accept={f.type === "audio" ? "audio/*" : "image/*"}
+            accept={f.type === 'audio' ? 'audio/*' : 'image/*'}
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) onFile(file);
-              e.target.value = "";
+              e.target.value = '';
             }}
           />
-          <input
-            id={id}
-            value={value}
-            placeholder="…or paste a URL"
-            onChange={(e) => onChange(e.target.value)}
-          />
+          <input id={id} value={value} placeholder="…or paste a URL" onChange={(e) => onChange(e.target.value)} />
         </div>
       );
-    case "tags": {
+    case 'tags': {
       const current = value
-        .split(",")
+        .split(',')
         .map((x) => x.trim().toLowerCase())
         .filter(Boolean);
-      const suggestions = allTags(data.archive).filter(
-        ([tag]) => !current.includes(tag),
-      );
+      const suggestions = allTags(data.archive).filter(([tag]) => !current.includes(tag));
       return (
         <div className="admin-tags">
-          <input
-            id={id}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="comma, separated"
-          />
+          <input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder="comma, separated" />
           <div className="admin-tag-suggest">
             {suggestions.slice(0, 40).map(([tag, n]) => (
-              <button
-                key={tag}
-                type="button"
-                className="linkish small"
-                onClick={() => onChange([...current, tag].join(", "))}
-                title={`used ${n}×`}
-              >
+              <button key={tag} type="button" className="linkish small" onClick={() => onChange([...current, tag].join(', '))} title={`used ${n}×`}>
                 +{tag}
                 {n > 1 && <span className="dim"> {n}</span>}
               </button>
@@ -1305,14 +1147,6 @@ function FieldInput({
       );
     }
     default:
-      return (
-        <input
-          id={id}
-          type={f.type === "url" ? "url" : "text"}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          lang={f.ja ? "ja" : undefined}
-        />
-      );
+      return <input id={id} type={f.type === 'url' ? 'url' : 'text'} value={value} onChange={(e) => onChange(e.target.value)} lang={f.ja ? 'ja' : undefined} />;
   }
 }

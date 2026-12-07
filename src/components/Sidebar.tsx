@@ -1,17 +1,10 @@
-import {
-  createContext,
-  memo,
-  useCallback,
-  useContext,
-  useState,
-  type ReactNode,
-} from "react";
-import { NavLink, useLocation } from "react-router-dom";
-import { useArchive } from "../content/ArchiveContext";
-import { allTags, groupByYear, pathOf, tagName, tagPath } from "../content/util";
-import { useHref, useLang, useT } from "../i18n/lang";
-import { titleOf } from "./bits";
-import { ChevronIcon } from "./icons";
+import { createContext, memo, useCallback, useContext, useState, type ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { useArchive } from '../content/ArchiveContext';
+import { allTags, groupByYear, pathOf, tagName, tagPath } from '../content/util';
+import { useHref, useLang, useT } from '../i18n/lang';
+import { titleOf } from './bits';
+import { ChevronIcon } from './icons';
 
 /**
  * The card catalogue: a collapsible tree. Shelves (Songs, Mixes…) open into
@@ -30,30 +23,13 @@ const TreeCtx = createContext<Tree>(null as unknown as Tree);
 // Defined once at module level: a component made inside render is a new type
 // every render, so React rebuilt the whole tree (several times a second while
 // the player ticked) and a tap could land on a button that had just been replaced.
-function Branch({
-  id,
-  label,
-  to,
-  count,
-  children,
-}: {
-  id: string;
-  label: string;
-  to: string;
-  count?: number;
-  children?: ReactNode;
-}) {
+function Branch({ id, label, to, count, children }: { id: string; label: string; to: string; count?: number; children?: ReactNode }) {
   const { open, toggle, search, href, onNavigate } = useContext(TreeCtx);
   return (
-    <li className={`branch${open[id] ? " is-open" : ""}`}>
+    <li className={`branch${open[id] ? ' is-open' : ''}`}>
       <div className="branch-row">
         {children ? (
-          <button
-            className="twisty"
-            onClick={() => toggle(id)}
-            aria-expanded={!!open[id]}
-            aria-label={label}
-          >
+          <button className="twisty" onClick={() => toggle(id)} aria-expanded={!!open[id]} aria-label={label}>
             <ChevronIcon />
           </button>
         ) : (
@@ -64,8 +40,8 @@ function Branch({
           end
           onClick={onNavigate}
           className={({ isActive }) => {
-            const q = to.includes("?") ? to.slice(to.indexOf("?")) : "";
-            return isActive && q === search ? "active" : "";
+            const q = to.includes('?') ? to.slice(to.indexOf('?')) : '';
+            return isActive && q === search ? 'active' : '';
           }}
         >
           {label}
@@ -78,16 +54,12 @@ function Branch({
 }
 
 try {
-  localStorage.removeItem("tmw.tree"); // open state used to be remembered
+  localStorage.removeItem('tmw.tree'); // open state used to be remembered
 } catch {
   /* private mode */
 }
 
-export default memo(function Sidebar({
-  onNavigate,
-}: {
-  onNavigate?: () => void;
-}) {
+export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const a = useArchive();
   const t = useT();
   const lang = useLang();
@@ -96,15 +68,9 @@ export default memo(function Sidebar({
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
   const tags = allTags(a);
-  const tagged = (tag: string) =>
-    [...a.mixes, ...a.songs, ...a.news]
-      .filter((e) => e.tags.includes(tag))
-      .sort((x, y) => y.date.localeCompare(x.date));
+  const tagged = (tag: string) => [...a.mixes, ...a.songs, ...a.news].filter((e) => e.tags.includes(tag)).sort((x, y) => y.date.localeCompare(x.date));
 
-  const toggle = useCallback(
-    (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] })),
-    [],
-  );
+  const toggle = useCallback((k: string) => setOpen((o) => ({ ...o, [k]: !o[k] })), []);
   const ctx: Tree = { open, toggle, search: loc.search, href, onNavigate };
 
   const shelf = <
@@ -120,20 +86,10 @@ export default memo(function Sidebar({
     items: T[],
   ) =>
     groupByYear(items).map(([year, list]) => (
-      <Branch
-        key={year}
-        id={`${key}/${year}`}
-        label={year}
-        to={`/${key}?year=${year}`}
-        count={list.length}
-      >
+      <Branch key={year} id={`${key}/${year}`} label={year} to={`/${key}?year=${year}`} count={list.length}>
         {list.map((e) => (
           <li key={e.slug} className="leaf">
-            <NavLink
-              to={href(`/${key}/${e.slug}`)}
-              onClick={onNavigate}
-              title={e.accession}
-            >
+            <NavLink to={href(`/${key}/${e.slug}`)} onClick={onNavigate} title={e.accession}>
               {titleOf(e, lang)}
             </NavLink>
           </li>
@@ -147,13 +103,13 @@ export default memo(function Sidebar({
         <ul>
           <Branch id="now" label={t.now} to="/" />
           <Branch id="news" label={t.news} to="/news" count={a.news.length}>
-            {shelf("news", a.news)}
+            {shelf('news', a.news)}
           </Branch>
           <Branch id="songs" label={t.songs} to="/songs" count={a.songs.length}>
-            {shelf("songs", a.songs)}
+            {shelf('songs', a.songs)}
           </Branch>
           <Branch id="mixes" label={t.mixes} to="/mixes" count={a.mixes.length}>
-            {shelf("mixes", a.mixes)}
+            {shelf('mixes', a.mixes)}
           </Branch>
           <Branch id="bands" label={t.bands} to="/bands" count={a.bands.length}>
             {a.bands.map((b) => (
@@ -164,30 +120,15 @@ export default memo(function Sidebar({
               </li>
             ))}
           </Branch>
-          <Branch
-            id="reads"
-            label={t.reads}
-            to="/reads"
-            count={a.reads.length}
-          />
+          <Branch id="reads" label={t.reads} to="/reads" count={a.reads.length} />
           <Branch id="tags" label={t.tags} to="/tags" count={tags.length}>
             {tags
               .filter(([, n]) => n > 1)
               .map(([tag, n]) => (
-                <Branch
-                  key={tag}
-                  id={`tags/${tag}`}
-                  label={`#${tagName(a, tag, lang)}`}
-                  to={tagPath(tag)}
-                  count={n}
-                >
+                <Branch key={tag} id={`tags/${tag}`} label={`#${tagName(a, tag, lang)}`} to={tagPath(tag)} count={n}>
                   {tagged(tag).map((e) => (
                     <li key={e.accession} className="leaf">
-                      <NavLink
-                        to={href(pathOf(e))}
-                        onClick={onNavigate}
-                        title={e.accession}
-                      >
+                      <NavLink to={href(pathOf(e))} onClick={onNavigate} title={e.accession}>
                         {titleOf(e, lang)}
                       </NavLink>
                     </li>
@@ -195,12 +136,7 @@ export default memo(function Sidebar({
                 </Branch>
               ))}
             <li className="leaf">
-              <NavLink
-                to={href("/tags")}
-                end
-                onClick={onNavigate}
-                className="dim"
-              >
+              <NavLink to={href('/tags')} end onClick={onNavigate} className="dim">
                 {t.moreTags} →
               </NavLink>
             </li>

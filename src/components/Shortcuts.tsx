@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useLang } from '../i18n/lang';
 import { CloseIcon } from './icons';
 
 /** ⌘ on Apple keyboards, Ctrl elsewhere. */
@@ -32,8 +31,30 @@ const GROUPS: { en: string; ja: string; ids: ShortcutId[] }[] = [
 /** Tooltip text: "Label (key)". */
 export const hint = (label: string, id: ShortcutId) => `${label} (${SHORTCUTS[id].keys[0]})`;
 
-export default function ShortcutsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const lang = useLang();
+export interface ShortcutGroup {
+  title: string;
+  items: { keys: readonly string[]; label: string }[];
+}
+
+/** The site's shortcuts, grouped for the ? sheet. */
+export function siteGroups(lang: 'en' | 'ja'): ShortcutGroup[] {
+  return GROUPS.map((g) => ({ title: g[lang], items: g.ids.map((id) => ({ keys: SHORTCUTS[id].keys, label: SHORTCUTS[id][lang] })) }));
+}
+
+/** The ? sheet: any set of grouped shortcuts (the site's, or the admin's). */
+export default function ShortcutsSheet({
+  open,
+  onClose,
+  title,
+  groups,
+  note,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  groups: ShortcutGroup[];
+  note?: string;
+}) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -49,36 +70,36 @@ export default function ShortcutsSheet({ open, onClose }: { open: boolean; onClo
   if (!open) return null;
   return (
     <div className="search-backdrop" onMouseDown={onClose}>
-      <div className="shortcuts" role="dialog" aria-label={SHORTCUTS.help[lang]} onMouseDown={(e) => e.stopPropagation()}>
+      <div className="shortcuts" role="dialog" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
         <header>
-          <h2>{SHORTCUTS.help[lang]}</h2>
+          <h2>{title}</h2>
           <button className="icon-btn" onClick={onClose} aria-label="Close">
             <CloseIcon />
           </button>
         </header>
         <div className="shortcuts-groups">
-          {GROUPS.map((g) => (
-            <section key={g.en}>
-              <h3>{g[lang]}</h3>
+          {groups.map((g) => (
+            <section key={g.title}>
+              <h3>{g.title}</h3>
               <dl>
-                {g.ids.map((id) => (
-                  <div key={id}>
+                {g.items.map((it) => (
+                  <div key={it.label}>
                     <dt>
-                      {SHORTCUTS[id].keys.map((k, i) => (
+                      {it.keys.map((k, i) => (
                         <span key={k}>
                           {i > 0 && <span className="dim"> / </span>}
                           <kbd>{k}</kbd>
                         </span>
                       ))}
                     </dt>
-                    <dd>{SHORTCUTS[id][lang]}</dd>
+                    <dd>{it.label}</dd>
                   </div>
                 ))}
               </dl>
             </section>
           ))}
         </div>
-        <p className="dim small">{lang === 'ja' ? '入力欄にいる間は、⌘付きのもの以外は効きません。' : 'Single keys work whenever you’re not typing in a box.'}</p>
+        {note && <p className="dim small">{note}</p>}
       </div>
     </div>
   );

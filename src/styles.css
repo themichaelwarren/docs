@@ -2950,3 +2950,19 @@ body.is-col-resizing iframe {
     font-size: 1.3rem;
   }
 }
+
+.admin-table tbody tr.is-sel {
+  background: var(--link-soft);
+  box-shadow: inset 3px 0 0 var(--link);
+}
+.admin-top kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.72rem;
+  text-align: center;
+}

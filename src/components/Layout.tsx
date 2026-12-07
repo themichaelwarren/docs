@@ -8,7 +8,7 @@ import PlayerBar, { DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle,
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import { Logo } from './bits';
-import ShortcutsSheet, { hint, SHORTCUTS } from './Shortcuts';
+import ShortcutsSheet, { hint, SHORTCUTS, siteGroups } from './Shortcuts';
 import Sidebar from './Sidebar';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -283,7 +283,13 @@ export default function Layout() {
       <DockPlayer />
       <PlayerBar />
       <FullPlayer />
-      <ShortcutsSheet open={keysOpen} onClose={closeKeys} />
+      <ShortcutsSheet
+        open={keysOpen}
+        onClose={closeKeys}
+        title={SHORTCUTS.help[lang]}
+        groups={siteGroups(lang)}
+        note={lang === 'ja' ? '入力欄にいる間は、⌘付きのもの以外は効きません。' : 'Single keys work whenever you’re not typing in a box.'}
+      />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} actions={searchActions} onAction={runAction} />
     </div>
   );
