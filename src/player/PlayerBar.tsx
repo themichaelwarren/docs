@@ -26,7 +26,7 @@ export function useShuffle() {
   const a = useArchive();
   const lang = useLang();
   const p = usePlayer();
-  /** now: start the shuffle right away (Start here); otherwise it lines up after what's playing. */
+  /** Starts right away (fresh queue) unless something is playing, in which case it lines up after it. now: always start right away (Start here). */
   return (mode: ShuffleMode, now = false) => {
     const all =
       mode === 'tracks'
@@ -36,7 +36,7 @@ export function useShuffle() {
       const j = Math.floor(Math.random() * (i + 1));
       [all[i], all[j]] = [all[j], all[i]];
     }
-    if (now) p.playNow(all);
+    if (now || !p.playing) p.playNow(all);
     // Something already playing keeps playing; the shuffle lines up after it
     else p.playNext(all);
     p.setPane('queue');

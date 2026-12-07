@@ -61,7 +61,7 @@ interface PlayerApi extends PlayerState {
   remove: (i: number) => void;
   /** Keep what's playing; these come next, replacing the rest of Up next. Starts playing if nothing is loaded. */
   playNext: (items: PlayerItem[]) => void;
-  /** Start these right away, after what's playing (which stays in the queue's history). */
+  /** Start these right away as a fresh queue: Up next begins with the first of them. */
   playNow: (items: PlayerItem[]) => void;
   /** Which list the player panel shows: the current item's tracklist/lyrics, or Up next. */
   pane: PlayerPane;
@@ -301,12 +301,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     pendingSeek.current = items[0].start ?? null;
     if (audio.current) audio.current.dataset.id = '';
     setPane('queue'); // a run of things: show what's coming
-    setState((s) => {
-      if (!s.queue[s.index]) return { ...s, queue: items, index: 0, time: 0 };
-      const ids = new Set(items.map((x) => x.id));
-      const before = s.queue.slice(0, s.index + 1).filter((x) => !ids.has(x.id));
-      return { ...s, queue: [...before, ...items], index: before.length, time: 0 };
-    });
+    setState((s) => ({ ...s, queue: items, index: 0, time: 0 }));
   }, []);
 
   const clear = useCallback(() => {
