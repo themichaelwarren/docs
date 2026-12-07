@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
 import { CloseIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
-import { hint } from '../components/Shortcuts';
+import { tip } from '../components/Shortcuts';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, isTime, showTime, thumb, toSeconds } from '../content/util';
@@ -58,13 +58,13 @@ function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const t = useT();
   return (
     <div className={`player-controls is-${size}`}>
-      <button onClick={p.prev} aria-label={t.prevTrack} title={hint(t.prevTrack, 'prev')} disabled={!p.canPrev}>
+      <button onClick={p.prev} {...tip(t.prevTrack, 'prev')} disabled={!p.canPrev}>
         <PrevIcon />
       </button>
-      <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play} title={hint(p.playing ? t.pause : t.play, 'play')}>
+      <button className="player-play" onClick={p.toggle} {...tip(p.playing ? t.pause : t.play, 'play')}>
         {p.buffering && p.playing ? '…' : p.playing ? <PauseIcon /> : <PlayIcon />}
       </button>
-      <button onClick={p.next} aria-label={t.nextTrack} title={hint(t.nextTrack, 'next')} disabled={!p.canNext}>
+      <button onClick={p.next} {...tip(t.nextTrack, 'next')} disabled={!p.canNext}>
         <NextIcon />
       </button>
     </div>
@@ -165,7 +165,7 @@ export default function PlayerBar() {
       </div>
       <div className="player-row">
         {c.image && (
-          <button className="player-art-btn" onClick={() => showPlayer(p)} title={t.nowPlaying}>
+          <button className="player-art-btn" onClick={() => showPlayer(p)} {...tip(t.nowPlaying)}>
             <Art className="player-art" src={c.image} alt="" />
           </button>
         )}
@@ -182,13 +182,13 @@ export default function PlayerBar() {
         <Controls />
         <Seek />
         <div className="player-tools">
-          <button className="icon-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={t.upNext} aria-label={t.upNext}>
+          <button className="icon-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} {...tip(t.upNext)}>
             <QueueIcon /> <span className="small">{p.queue.length}</span>
           </button>
-          <button className="icon-btn show-panel-btn" onClick={() => p.setDock('panel')} title={hint(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
+          <button className="icon-btn show-panel-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
           </button>
-          <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={hint(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
+          <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
             <MaximizeIcon />
           </button>
         </div>
@@ -209,7 +209,7 @@ export function SidePlayer() {
     <div className="side-player" role="region" aria-label={t.nowPlaying}>
       <div className="side-player-top">
         {c.image && (
-          <button className="player-art-btn" onClick={() => p.setDock('panel')} title={hint(t.dockPanel, 'mini')}>
+          <button className="player-art-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')}>
             <Art src={c.image} alt="" />
           </button>
         )}
@@ -241,10 +241,10 @@ export function SidePlayer() {
         </span>
         <Controls size="sm" />
         <span className="side-player-tools">
-          <button className="icon-btn" onClick={() => p.setDock('panel')} title={hint(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
+          <button className="icon-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
           </button>
-          <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={hint(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
+          <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
             <MaximizeIcon />
           </button>
         </span>
@@ -277,7 +277,7 @@ export function ShuffleMenu({ label, className = 'tool-btn', onPicked }: { label
   }, [open]);
   return (
     <div className="shuffle-menu" ref={ref}>
-      <button className={`${className} shuffle-btn`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" title={t.shuffle} aria-label={label ? undefined : t.shuffle}>
+      <button className={`${className} shuffle-btn`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" {...(open ? { 'aria-label': t.shuffle } : tip(t.shuffle))}>
         <ShuffleIcon className={label ? 'ico' : undefined} />
         {label && <> {label}</>}
       </button>
@@ -458,7 +458,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
           aria-label={t.resizePanel}
           aria-valuenow={drag.width}
           tabIndex={0}
-          title={t.resizePanel}
+          data-tip={t.resizePanel}
           onPointerDown={drag.onPointerDown}
           onDoubleClick={drag.reset}
           onKeyDown={drag.onKeyDown}
@@ -480,8 +480,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                   p.setDock('mini');
                   p.setFullOpen(false);
                 }}
-                title={t.dockMini}
-                aria-label={t.dockMini}
+                {...tip(t.dockMini, 'mini')}
               >
                 <MiniIcon />
               </button>
@@ -491,22 +490,21 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                   p.setDock('panel');
                   p.setFullOpen(false);
                 }}
-                title={t.dockPanel}
-                aria-label={t.dockPanel}
+                {...tip(t.dockPanel, 'mini')}
               >
                 <PanelRightIcon />
               </button>
-              <button className="icon-btn" onClick={() => p.setFullOpen(false)} title={hint(t.exitFull, 'full')} aria-label={t.exitFull}>
+              <button className="icon-btn" onClick={() => p.setFullOpen(false)} {...tip(t.exitFull, 'full')} aria-label={t.exitFull}>
                 <RestoreIcon className="hide-mobile" />
                 <CloseIcon className="show-mobile" />
               </button>
             </>
           ) : (
             <>
-              <button className="icon-btn" onClick={() => p.setDock('mini')} title={hint(t.dockMini, 'mini')} aria-label={t.dockMini}>
+              <button className="icon-btn" onClick={() => p.setDock('mini')} {...tip(t.dockMini, 'mini')} aria-label={t.dockMini}>
                 <MiniIcon />
               </button>
-              <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={hint(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
+              <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
                 <MaximizeIcon />
               </button>
             </>

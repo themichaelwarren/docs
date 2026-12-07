@@ -8,7 +8,8 @@ import PlayerBar, { DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle,
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import { Logo } from './bits';
-import ShortcutsSheet, { hint, SHORTCUTS, siteGroups } from './Shortcuts';
+import ShortcutsSheet, { SHORTCUTS, siteGroups, tip } from './Shortcuts';
+import Tooltips from './Tooltips';
 import Sidebar from './Sidebar';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -245,7 +246,7 @@ export default function Layout() {
           <button
             className="side-toggle icon-btn show-desktop"
             onClick={toggleSide}
-            title={hint(sideHidden ? t.showSidebar : t.hideSidebar, 'sidebar')}
+            {...tip(sideHidden ? t.showSidebar : t.hideSidebar, 'sidebar')}
             aria-label={sideHidden ? t.showSidebar : t.hideSidebar}
           >
             <SidebarIcon />
@@ -283,6 +284,7 @@ export default function Layout() {
       <DockPlayer />
       <PlayerBar />
       <FullPlayer />
+      <Tooltips />
       <ShortcutsSheet
         open={keysOpen}
         onClose={closeKeys}

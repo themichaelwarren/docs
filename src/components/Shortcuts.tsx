@@ -31,6 +31,16 @@ const GROUPS: { en: string; ja: string; ids: ShortcutId[] }[] = [
 /** Tooltip text: "Label (key)". */
 export const hint = (label: string, id: ShortcutId) => `${label} (${SHORTCUTS[id].keys[0]})`;
 
+/**
+ * Props for a button's tooltip: what it does, and its key if it has one.
+ * Drawn by <Tooltips /> (quicker and clearer than the browser's title tooltip).
+ */
+export const tip = (label: string, id?: ShortcutId) => ({
+  'aria-label': label,
+  'data-tip': label,
+  ...(id ? { 'aria-keyshortcuts': SHORTCUTS[id].keys[0], 'data-key': SHORTCUTS[id].keys[0] } : {}),
+});
+
 export interface ShortcutGroup {
   title: string;
   items: { keys: readonly string[]; label: string }[];

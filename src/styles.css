@@ -3179,3 +3179,47 @@ body.is-col-resizing iframe {
   height: 100%;
   background: var(--link);
 }
+
+/* ---------- tooltips (data-tip) ---------- */
+.ui-tip {
+  position: fixed;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 18rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: var(--head);
+  color: var(--bg);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  animation: tip-in 0.12s ease-out;
+}
+.ui-tip.is-above {
+  transform: translateY(-100%);
+}
+.ui-tip kbd {
+  display: inline-block;
+  min-width: 1.3em;
+  padding: 0 0.3rem;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent);
+  font: inherit;
+  font-size: 0.68rem;
+  text-align: center;
+  opacity: 0.9;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-tip {
+    animation: none;
+  }
+}
