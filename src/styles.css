@@ -2840,5 +2840,21 @@ svg.show-mobile {
   gap: 0.65rem;
 }
 .side-head .site-title .mw-mark {
-  font-size: 1.15rem;
+  font-size: 1.35rem; /* same as the top bar's, so it doesn't jump when the sidebar collapses */
+}
+.site-title:hover {
+  text-decoration: none;
+}
+.site-title:hover .mw-mark {
+  color: var(--link);
+}
+/* Sidebar collapsed: the logo moves to the top bar at the exact same spot */
+@media (min-width: 52.01rem) {
+  .side-hidden .topbar {
+    padding-left: 1rem;
+  }
+  .side-hidden .top-logo {
+    padding: 0;
+    margin-right: 0.4rem;
+  }
 }
