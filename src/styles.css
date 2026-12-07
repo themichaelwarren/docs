@@ -3445,3 +3445,96 @@ body.is-col-resizing iframe {
 .queue-list li.is-current > .q-grip + button {
   color: var(--link);
 }
+
+/* ⋯ Play next / Play later */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.play-group:has(.more-btn) {
+  gap: 0.35rem;
+}
+.more-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, opacity 0.12s;
+}
+.more-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.more-btn:hover,
+.more-btn.is-open {
+  background: var(--hover);
+  color: var(--head);
+}
+.more-btn.is-done {
+  color: var(--link);
+}
+/* On artwork: a small frosted circle under the Play button, shown on hover (always on touch) */
+.shelf-play .play-group {
+  flex-direction: column;
+}
+.shelf-play .more-btn {
+  width: 2.2rem;
+  height: 2.2rem;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--head);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(6px);
+}
+@media (hover: hover) {
+  .shelf-grid li:not(:hover) .shelf-play .more-btn:not(.is-open):not(.is-done):not(:focus-visible) {
+    opacity: 0;
+  }
+}
+.queue-pop {
+  position: fixed;
+  z-index: 200;
+  width: min(15rem, calc(100vw - 1rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.3rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  animation: pop-in 0.12s ease-out;
+}
+.queue-pop button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.6rem;
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  text-align: left;
+  color: var(--head);
+  font: inherit;
+  cursor: pointer;
+}
+.queue-pop button svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--link);
+}
+.queue-pop button:hover,
+.queue-pop button:focus-visible {
+  background: var(--link-soft);
+  outline: none;
+}

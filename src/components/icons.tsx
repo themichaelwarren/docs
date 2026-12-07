@@ -112,3 +112,33 @@ export const GripIcon = ({ size, className }: P) => (
     {[6, 12, 18].map((y) => [9, 15].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.6} />))}
   </svg>
 );
+
+/** More actions: three dots. */
+export const MoreIcon = ({ size, className }: P) => (
+  <svg {...box(size)} className={className} fill="currentColor">
+    <circle cx={5} cy={12} r={1.9} />
+    <circle cx={12} cy={12} r={1.9} />
+    <circle cx={19} cy={12} r={1.9} />
+  </svg>
+);
+
+export const CheckIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+
+/** Play next: a list with a new row slotting in at the top. */
+export const PlayNextIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M4 5.5 9 9l-5 3.5z" fill="currentColor" />
+    <path d="M13 9h7M4 16h16M4 20h16" />
+  </svg>
+);
+
+/** Play later: a list with a row added at the bottom. */
+export const PlayLaterIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M4 5h16M4 10h16M4 15h9M17 14v6M14 17h6" />
+  </svg>
+);
