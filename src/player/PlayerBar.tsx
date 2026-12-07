@@ -35,7 +35,8 @@ export function useShuffle() {
       const j = Math.floor(Math.random() * (i + 1));
       [all[i], all[j]] = [all[j], all[i]];
     }
-    p.playList(all);
+    // Something already playing keeps playing; the shuffle lines up after it
+    p.playNext(all);
     showPlayer(p);
   };
 }
@@ -471,11 +472,35 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
         <span className="dim small">{sheet ? t.siteTitle : t.nowPlaying}</span>
         <span className="full-head-actions">
           {sheet ? (
-            <button className="icon-btn" onClick={() => p.setFullOpen(false)} title={hint(t.exitFull, 'full')} aria-label={t.exitFull}>
-              {/* desktop: back to the panel or mini player; phones: close the sheet */}
-              <RestoreIcon className="hide-mobile" />
-              <CloseIcon className="show-mobile" />
-            </button>
+            <>
+              {/* Desktop: leave full screen for the side panel or the mini player. Phones: just close. */}
+              <button
+                className="icon-btn hide-mobile"
+                onClick={() => {
+                  p.setDock('mini');
+                  p.setFullOpen(false);
+                }}
+                title={t.dockMini}
+                aria-label={t.dockMini}
+              >
+                <MiniIcon />
+              </button>
+              <button
+                className="icon-btn hide-mobile"
+                onClick={() => {
+                  p.setDock('panel');
+                  p.setFullOpen(false);
+                }}
+                title={t.dockPanel}
+                aria-label={t.dockPanel}
+              >
+                <PanelRightIcon />
+              </button>
+              <button className="icon-btn" onClick={() => p.setFullOpen(false)} title={hint(t.exitFull, 'full')} aria-label={t.exitFull}>
+                <RestoreIcon className="hide-mobile" />
+                <CloseIcon className="show-mobile" />
+              </button>
+            </>
           ) : (
             <>
               <button className="icon-btn" onClick={() => p.setDock('mini')} title={hint(t.dockMini, 'mini')} aria-label={t.dockMini}>

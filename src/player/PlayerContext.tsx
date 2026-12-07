@@ -53,6 +53,8 @@ interface PlayerApi extends PlayerState {
   prev: () => void;
   jump: (i: number) => void;
   remove: (i: number) => void;
+  /** Keep what's playing; these come next, replacing the rest of Up next. Starts playing if nothing is loaded. */
+  playNext: (items: PlayerItem[]) => void;
   clear: () => void;
   isCurrent: (id: string) => boolean;
   /** Swap the current item for another over the same file, keeping the playhead (track → its full mix). */
@@ -85,6 +87,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     buffering: false,
   });
 
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const current = state.queue[state.index] ?? null;
   const [dock, setDockState] = useState<PlayerDock>(() => (/^(bar|mini)$/.test(localStorage.getItem('tmw.dock') ?? '') ? 'mini' : 'panel'));
   const setDock = useCallback((d: PlayerDock) => {
@@ -244,6 +248,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const playNext = useCallback(
+    (items: PlayerItem[]) => {
+      if (!items.length) return;
+      const s = stateRef.current;
+      if (!s.queue[s.index]) return playList(items);
+      setState((st) => {
+        const cur = st.queue[st.index];
+        if (!cur) return st;
+        return { ...st, queue: [...st.queue.slice(0, st.index + 1), ...items.filter((x) => x.id !== cur.id)] };
+      });
+    },
+    [playList],
+  );
+
   const clear = useCallback(() => {
     audio.current?.pause();
     setState((s) => ({ ...s, queue: [], index: 0, time: 0, playing: false, duration: 0 }));
@@ -302,6 +320,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     currentTrack,
     play,
     playList,
+    playNext,
     enqueue,
     toggle,
     seek,
