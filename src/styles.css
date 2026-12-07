@@ -2728,3 +2728,117 @@ svg.show-mobile {
   font-size: 0.85rem;
   color: var(--text);
 }
+
+/* ---------- MW logo ---------- */
+.mw-mark {
+  display: inline-block;
+  flex: none;
+  width: 2.6em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: url('/mw-logo.png') center / contain no-repeat;
+  mask: url('/mw-logo.png') center / contain no-repeat;
+}
+.site-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.site-title .mw-mark {
+  font-size: 1.05rem;
+}
+.top-logo {
+  display: inline-flex;
+  align-items: center;
+  color: var(--head);
+  font-size: 1.35rem;
+  padding: 0 0.25rem;
+  margin-right: 0.25rem;
+}
+.top-logo:hover {
+  color: var(--link);
+}
+/* shortcuts sheet */
+.shortcuts {
+  position: relative;
+  width: min(40rem, calc(100vw - 2rem));
+  margin: 10vh auto 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  padding: 1rem 1.5rem 1.25rem;
+}
+.shortcuts header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.shortcuts h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.shortcuts-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 0.75rem 0;
+}
+.shortcuts h3 {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+  margin: 0 0 0.5rem;
+  font-weight: normal;
+}
+.shortcuts dl {
+  margin: 0;
+}
+.shortcuts dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+  align-items: baseline;
+}
+.shortcuts dd {
+  margin: 0;
+}
+.shortcuts kbd,
+.keys-link kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.72rem;
+  text-align: center;
+  background: var(--side);
+}
+.keys-link {
+  margin-top: 0.4rem;
+  padding: 0;
+  font-size: inherit;
+}
+@media (max-width: 52rem) {
+  .keys-link {
+    display: none;
+  }
+  .shortcuts-groups {
+    grid-template-columns: 1fr;
+  }
+}
+/* sidebar head: MW logo + "Archive" */
+.side-head .site-title {
+  white-space: nowrap;
+  font-size: 0.9rem;
+  gap: 0.65rem;
+}
+.side-head .site-title .mw-mark {
+  font-size: 1.15rem;
+}

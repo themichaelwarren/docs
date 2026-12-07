@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
 import { CloseIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
+import { hint } from '../components/Shortcuts';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, isTime, thumb, toSeconds } from '../content/util';
@@ -56,13 +57,13 @@ function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const t = useT();
   return (
     <div className={`player-controls is-${size}`}>
-      <button onClick={p.prev} aria-label="previous" disabled={p.index === 0 && p.time < 5}>
+      <button onClick={p.prev} aria-label={t.prevTrack} title={hint(t.prevTrack, 'prev')} disabled={p.index === 0 && p.time < 5}>
         <PrevIcon />
       </button>
-      <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play}>
+      <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play} title={hint(p.playing ? t.pause : t.play, 'play')}>
         {p.buffering && p.playing ? '…' : p.playing ? <PauseIcon /> : <PlayIcon />}
       </button>
-      <button onClick={p.next} aria-label="next" disabled={p.index + 1 >= p.queue.length}>
+      <button onClick={p.next} aria-label={t.nextTrack} title={hint(t.nextTrack, 'next')} disabled={p.index + 1 >= p.queue.length}>
         <NextIcon />
       </button>
     </div>
@@ -183,10 +184,10 @@ export default function PlayerBar() {
           <button className="icon-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={t.upNext} aria-label={t.upNext}>
             <QueueIcon /> <span className="small">{p.queue.length}</span>
           </button>
-          <button className="icon-btn show-panel-btn" onClick={() => p.setDock('panel')} title={t.dockPanel} aria-label={t.dockPanel}>
+          <button className="icon-btn show-panel-btn" onClick={() => p.setDock('panel')} title={hint(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
           </button>
-          <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer} aria-label={t.fullPlayer}>
+          <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={hint(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
             <MaximizeIcon />
           </button>
         </div>
@@ -207,7 +208,7 @@ export function SidePlayer() {
     <div className="side-player" role="region" aria-label={t.nowPlaying}>
       <div className="side-player-top">
         {c.image && (
-          <button className="player-art-btn" onClick={() => p.setDock('panel')} title={t.dockPanel}>
+          <button className="player-art-btn" onClick={() => p.setDock('panel')} title={hint(t.dockPanel, 'mini')}>
             <Art src={c.image} alt="" />
           </button>
         )}
@@ -239,10 +240,10 @@ export function SidePlayer() {
         </span>
         <Controls size="sm" />
         <span className="side-player-tools">
-          <button className="icon-btn" onClick={() => p.setDock('panel')} title={t.dockPanel} aria-label={t.dockPanel}>
+          <button className="icon-btn" onClick={() => p.setDock('panel')} title={hint(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
           </button>
-          <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer} aria-label={t.fullPlayer}>
+          <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={hint(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
             <MaximizeIcon />
           </button>
         </span>
@@ -337,14 +338,9 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
 
   useEffect(() => {
     if (!sheet) return;
+    // Space, arrows, F and M are handled site-wide (Layout); the sheet just closes on Esc
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT' && (e.target as HTMLInputElement).type !== 'range') return;
       if (e.key === 'Escape') p.setFullOpen(false);
-      else if (e.key === ' ') {
-        e.preventDefault();
-        p.toggle();
-      } else if (e.key === 'ArrowRight') p.seek(Math.min(p.duration, p.time + 15));
-      else if (e.key === 'ArrowLeft') p.seek(Math.max(0, p.time - 15));
     };
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -389,17 +385,17 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
         <span className="dim small">{sheet ? t.siteTitle : t.nowPlaying}</span>
         <span className="full-head-actions">
           {sheet ? (
-            <button className="icon-btn" onClick={() => p.setFullOpen(false)} title={t.exitFull} aria-label={t.exitFull}>
+            <button className="icon-btn" onClick={() => p.setFullOpen(false)} title={hint(t.exitFull, 'full')} aria-label={t.exitFull}>
               {/* desktop: back to the panel or mini player; phones: close the sheet */}
               <RestoreIcon className="hide-mobile" />
               <CloseIcon className="show-mobile" />
             </button>
           ) : (
             <>
-              <button className="icon-btn" onClick={() => p.setDock('mini')} title={t.dockMini} aria-label={t.dockMini}>
+              <button className="icon-btn" onClick={() => p.setDock('mini')} title={hint(t.dockMini, 'mini')} aria-label={t.dockMini}>
                 <MiniIcon />
               </button>
-              <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer} aria-label={t.fullPlayer}>
+              <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={hint(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
                 <MaximizeIcon />
               </button>
             </>

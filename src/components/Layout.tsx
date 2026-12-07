@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon, SidebarIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
@@ -7,6 +7,8 @@ import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
 import PlayerBar, { DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog, { type SearchAction } from './SearchDialog';
+import { Logo } from './bits';
+import ShortcutsSheet, { hint, SHORTCUTS } from './Shortcuts';
 import Sidebar from './Sidebar';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -41,6 +43,8 @@ export default function Layout() {
   const player = usePlayer();
   const [theme, setTheme, shownTheme] = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const closeKeys = useCallback(() => setKeysOpen(false), []);
   const [navOpen, setNavOpen] = useState(false);
   const closeNav = useCallback(() => setNavOpen(false), []);
   const [sideHidden, setSideHidden] = useState(() => localStorage.getItem('tmw.side') === 'hidden');
@@ -68,15 +72,44 @@ export default function Layout() {
     setNavOpen(false);
   }, [loc.pathname]);
 
+  // Keyboard shortcuts (listed in Shortcuts.tsx; ? shows them all)
+  const live$ = useRef({ player, toggleSide });
+  live$.current = { player, toggleSide };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName);
-      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+      const el = e.target as HTMLElement;
+      const typing = /INPUT|TEXTAREA|SELECT/.test(el?.tagName) || el?.isContentEditable;
+      const mod = e.metaKey || e.ctrlKey;
+      const { player: p, toggleSide: side } = live$.current;
+      if (mod && !e.altKey && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
         setSearchOpen(true);
-      } else if (e.key === '[' && !typing && !e.metaKey && !e.ctrlKey) {
-        toggleSide();
+        return;
       }
+      if (mod && e.key === '\\') {
+        e.preventDefault();
+        side();
+        return;
+      }
+      if (typing || mod || e.altKey) return;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const run = (f: () => void) => {
+        e.preventDefault();
+        f();
+      };
+      if (key === '/') return run(() => setSearchOpen(true));
+      if (key === '[') return run(side);
+      if (key === '?') return run(() => setKeysOpen((o) => !o));
+      if (!p.current) return;
+      // Space on a focused button or link should still press it
+      if (key === ' ' && /BUTTON|A/.test(el?.tagName)) return;
+      if (key === ' ' || key === 'k') return run(p.toggle);
+      if (key === 'ArrowLeft') return run(e.shiftKey ? p.prev : () => p.seek(Math.max(0, p.time - 15)));
+      if (key === 'ArrowRight') return run(e.shiftKey ? p.next : () => p.seek(Math.min(p.duration, p.time + 15)));
+      if (key === 'p') return run(p.prev);
+      if (key === 'n') return run(p.next);
+      if (key === 'f') return run(() => p.setFullOpen(!p.fullOpen));
+      if (key === 'm') return run(() => (p.fullOpen ? p.setFullOpen(false) : p.setDock(p.dock === 'panel' ? 'mini' : 'panel')));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -115,8 +148,9 @@ export default function Layout() {
       {sideHidden && <div className="side-edge" onMouseEnter={() => setPeek(true)} aria-hidden="true" />}
       <aside className="side" onMouseLeave={() => setPeek(false)}>
         <div className="side-head">
-          <Link to={href('/')} className="site-title">
-            {t.siteTitle}
+          <Link to={href('/')} className="site-title" aria-label={t.siteTitle} title={t.siteTitle}>
+            <Logo />
+            <span>{t.archive}</span>
           </Link>
           <span className="side-head-actions">
             <button className="head-search" onClick={() => setSearchOpen(true)} aria-label={t.search}>
@@ -193,6 +227,9 @@ export default function Layout() {
             <div title={a.source}>
               {live ? '● live' : '○ seed'} · {stamp(a.generated)}
             </div>
+            <button className="linkish dim keys-link" onClick={() => setKeysOpen(true)}>
+              <kbd>?</kbd> {SHORTCUTS.help[lang]}
+            </button>
           </div>
         </div>
         {player.dock === 'mini' && !sideHidden && <SidePlayer />}
@@ -200,10 +237,15 @@ export default function Layout() {
 
       <div className="main">
         <header className="topbar">
+          {sideHidden && (
+            <Link to={href('/')} className="top-logo show-desktop" aria-label={t.siteTitle} title={t.siteTitle}>
+              <Logo />
+            </Link>
+          )}
           <button
             className="side-toggle icon-btn show-desktop"
             onClick={toggleSide}
-            title={`${sideHidden ? t.showSidebar : t.hideSidebar} ( [ )`}
+            title={hint(sideHidden ? t.showSidebar : t.hideSidebar, 'sidebar')}
             aria-label={sideHidden ? t.showSidebar : t.hideSidebar}
           >
             <SidebarIcon />
@@ -241,6 +283,7 @@ export default function Layout() {
       <DockPlayer />
       <PlayerBar />
       <FullPlayer />
+      <ShortcutsSheet open={keysOpen} onClose={closeKeys} />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} actions={searchActions} onAction={runAction} />
     </div>
   );

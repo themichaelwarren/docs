@@ -107,15 +107,18 @@ export function PlayButton({ entry, compact }: { entry: Song | Mix; compact?: bo
   );
 }
 
+/**
+ * Where you are, starting at the section (the MW logo is the way home).
+ * A one-step trail says nothing the page heading doesn't, so it's left out.
+ */
 export function Crumbs({ trail }: { trail: { label: string; to?: string }[] }) {
   const href = useHref();
-  const t = useT();
+  if (trail.length < 2) return null;
   return (
     <nav className="crumbs" aria-label="breadcrumb">
-      <Link to={href('/')}>{t.archive}</Link>
       {trail.map((c, i) => (
         <span key={i}>
-          <span className="sep">/</span>
+          {i > 0 && <span className="sep">/</span>}
           {c.to ? <Link to={href(c.to)}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
         </span>
       ))}
@@ -128,3 +131,8 @@ export function kindLabel(kind: string, t: ReturnType<typeof useT>) {
 }
 
 export const titleOf = (e: { title: string; title_ja?: string }, lang: Lang) => (lang === 'ja' && e.title_ja) || e.title;
+
+/** The hand-drawn MW mark (public/mw-logo.png), drawn in the text colour so it works in dark mode. */
+export function Logo({ className = '' }: { className?: string }) {
+  return <span className={`mw-mark ${className}`} aria-hidden="true" />;
+}
