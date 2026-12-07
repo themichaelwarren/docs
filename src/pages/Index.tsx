@@ -22,7 +22,7 @@ function EntryTable({ entries }: { entries: Entry[] }) {
           <th className="hide-mobile">{t.kindSong}/{t.kindMix}</th>
           <th></th>
           <th className="hide-mobile">{t.released}</th>
-          <th>{t.added}</th>
+          <th className="hide-xs">{t.added}</th>
           <th></th>
         </tr>
       </thead>
@@ -35,7 +35,7 @@ function EntryTable({ entries }: { entries: Entry[] }) {
               <Link to={href(pathOf(e))}>{titleOf(e, lang)}</Link>
             </td>
             <td className="dim nowrap hide-mobile">{dateOf(e) || '—'}</td>
-            <td className="dim nowrap">{day(e.added)}</td>
+            <td className="dim nowrap hide-xs">{day(e.added)}</td>
             <td>{(e.kind === 'song' || e.kind === 'mix') && <PlayButton entry={e} compact />}</td>
           </tr>
         ))}

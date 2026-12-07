@@ -3,6 +3,7 @@ import Art from '../components/Art';
 import { CloseIcon, GripIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
 import { tip } from '../components/Shortcuts';
+import { Logo } from '../components/bits';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, isTime, showTime, thumb, toSeconds } from '../content/util';
@@ -274,7 +275,7 @@ export default function PlayerBar() {
           <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
             <MaximizeIcon />
           </button>
-          <button className="icon-btn show-panel-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
+          <button className="icon-btn show-panel-btn panel-only" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
           </button>
         </div>
@@ -488,6 +489,13 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const { pane, setPane } = p;
   const root = useRef<HTMLDivElement>(null);
   const sheet = variant === 'sheet';
+  // Short windows (phone on its side, a small desktop window): the list is tucked away unless asked for
+  const [listOn, setListOn] = useState(() => localStorage.getItem('tmw.sheetList') === '1');
+  const toggleList = () =>
+    setListOn((on) => {
+      localStorage.setItem('tmw.sheetList', on ? '0' : '1');
+      return !on;
+    });
   const drag = useDockResize();
 
   useEffect(() => {
@@ -529,7 +537,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   return (
     <div
       ref={root}
-      className={`full-player is-${variant}${!sheet && drag.state ? ` is-resizing${drag.state === 'full' ? ' will-full' : ''}` : ''}`}
+      className={`full-player is-${variant}${sheet && !listOn ? ' list-off' : ''}${!sheet && drag.state ? ` is-resizing${drag.state === 'full' ? ' will-full' : ''}` : ''}`}
       role={sheet ? 'dialog' : 'region'}
       aria-label={sheet ? t.fullPlayer : t.nowPlaying}
       style={sheet ? undefined : ({ '--dock-w': `${drag.width}px` } as React.CSSProperties)}
@@ -553,10 +561,21 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
         </div>}
       {c?.image && <div className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
       <header className="full-head">
-        <span className="dim small">{sheet ? t.siteTitle : t.nowPlaying}</span>
+        {sheet ? (
+          <Link to={href('/')} className="site-title full-brand" aria-label={t.siteTitle} onClick={() => p.setFullOpen(false)}>
+            <Logo />
+            <span>{t.archive}</span>
+          </Link>
+        ) : (
+          <span className="dim small">{t.nowPlaying}</span>
+        )}
         <span className="full-head-actions">
           {sheet ? (
             <>
+              {/* Short windows: show or hide the list */}
+              <button className={`icon-btn list-toggle${listOn ? ' is-on' : ''}`} onClick={toggleList} aria-pressed={listOn} {...tip(listOn ? t.hideList : t.showList)}>
+                <QueueIcon />
+              </button>
               {/* Desktop: leave full screen for the side panel or the mini player. Phones: just close. */}
               <button
                 className="icon-btn hide-mobile"
@@ -569,7 +588,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                 <MiniIcon />
               </button>
               <button
-                className="icon-btn hide-mobile"
+                className="icon-btn hide-mobile panel-only"
                 onClick={() => {
                   p.setDock('panel');
                   p.setFullOpen(false);

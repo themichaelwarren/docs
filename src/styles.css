@@ -538,8 +538,16 @@ td {
   color: var(--link);
   background: var(--link-soft);
 }
+/* A linked track (#t2): one dashed box around the whole row */
 .tracks tr.is-target td {
-  outline: 1px dashed var(--link);
+  border-top: 1px dashed var(--link);
+  border-bottom: 1px dashed var(--link);
+}
+.tracks tr.is-target td:first-child {
+  border-left: 1px dashed var(--link);
+}
+.tracks tr.is-target td:last-child {
+  border-right: 1px dashed var(--link);
 }
 .catalogue.compact td {
   padding: 0.3rem 0.6rem 0.3rem 0;
@@ -1210,7 +1218,6 @@ a.play-btn {
   cursor: zoom-in;
   line-height: 0;
 }
-.player-tools,
 .tool-btn {
   background: none;
   border: 1px solid var(--border);
@@ -3658,7 +3665,7 @@ body.is-col-resizing iframe {
     z-index: 2;
     padding: 0.25rem;
   }
-  .is-sheet .full-head > span:first-child {
+  .is-sheet .full-head > :first-child:not(.full-head-actions) {
     display: none;
   }
   .is-sheet .full-body {
@@ -3669,5 +3676,116 @@ body.is-col-resizing iframe {
   }
   .is-sheet .full-art {
     width: clamp(3rem, 50vh, 6rem);
+  }
+}
+.full-brand {
+  white-space: nowrap;
+  font-size: 0.9rem;
+  gap: 0.65rem;
+}
+.full-brand .mw-mark {
+  font-size: 1.35rem;
+}
+.full-brand:hover {
+  color: var(--link);
+}
+
+/* Show/hide the list in short windows; the side panel button only where the panel can appear */
+.list-toggle {
+  display: none !important;
+}
+.list-toggle.is-on {
+  color: var(--link);
+  background: var(--link-soft);
+}
+@media (max-width: 59.99rem) {
+  .panel-only {
+    display: none !important;
+  }
+}
+@media (max-height: 34rem) {
+  .is-sheet .list-toggle {
+    display: inline-flex !important;
+  }
+  /* List hidden: a standard player, centred, with big art */
+  .is-sheet.list-off .full-side {
+    display: none;
+  }
+  .is-sheet.list-off .full-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .is-sheet.list-off .full-now {
+    width: min(100%, 44rem);
+    margin: 0 auto;
+    column-gap: 1.5rem;
+    row-gap: 0.4rem;
+  }
+  .is-sheet.list-off .full-art {
+    width: clamp(3.5rem, calc(100dvh - 7rem), 17rem);
+  }
+  .is-sheet.list-off .full-title {
+    font-size: 1.25rem;
+  }
+  .is-sheet.list-off .full-sub {
+    font-size: 0.8rem;
+  }
+  .is-sheet.list-off .full-now .player-controls.is-lg {
+    gap: 0.8rem;
+  }
+  .is-sheet.list-off .full-now .player-controls.is-lg .player-play {
+    width: 3.3rem;
+    height: 3.3rem;
+  }
+}
+@media (max-height: 22rem) {
+  .is-sheet .list-toggle {
+    display: none !important;
+  }
+}
+/* Very short but wide (a phone on its side): the list can still sit beside the player */
+@media (max-height: 22rem) and (min-width: 40rem) {
+  .is-sheet .list-toggle {
+    display: inline-flex !important;
+  }
+  .is-sheet:not(.list-off) .full-side {
+    display: flex;
+  }
+  .is-sheet:not(.list-off) .full-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    gap: 1rem;
+    align-items: stretch;
+  }
+  .is-sheet:not(.list-off) .full-now {
+    align-self: center;
+  }
+}
+
+/* Bottom bar's buttons: a plain row */
+.player-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex: none;
+}
+
+/* ---------- phone once-over ---------- */
+/* Phone on its side: keep the artwork beside the title instead of filling the screen */
+@media (max-width: 52rem) and (orientation: landscape) {
+  .entry-head {
+    grid-template-columns: minmax(0, min(15rem, 52vh)) 1fr;
+  }
+}
+/* Player tabs never wrap ("Up next · 237") */
+.full-side .seg button {
+  white-space: nowrap;
+  padding-inline: 0.5rem;
+}
+/* The narrowest phones (iPhone SE): drop the catalogue's "filed" column so the row fits */
+@media (max-width: 22.5rem) {
+  .hide-xs {
+    display: none;
   }
 }
