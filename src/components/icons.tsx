@@ -52,3 +52,56 @@ export const ShuffleIcon = ({ size, className }: P) => (
     <path d="m18 4 3 3-3 3M18 14l3 3-3 3" />
   </svg>
 );
+
+const line = (size: P['size'], className?: string) => ({ ...box(size), className, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
+
+/** Sidebar: a window with its left column marked. */
+export const SidebarIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+    <path d="M9.5 4v16" />
+  </svg>
+);
+
+/** Player panel on the right. */
+export const PanelRightIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+    <path d="M14.5 4v16" />
+  </svg>
+);
+
+/** Shrink to the mini player (picture-in-picture). */
+export const MiniIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M20 10V6.5A2.5 2.5 0 0 0 17.5 4h-11A2.5 2.5 0 0 0 4 6.5v9A2.5 2.5 0 0 0 6.5 18H9" />
+    <rect x="12" y="12.5" width="9" height="7" rx="1.5" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+/** Full screen. */
+export const MaximizeIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M14.5 4H20v5.5M9.5 20H4v-5.5M20 4l-6.5 6.5M4 20l6.5-6.5" />
+  </svg>
+);
+
+/** Leave full screen. */
+export const RestoreIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M13.5 5v5.5H19M10.5 19v-5.5H5M13.5 10.5 20 4M10.5 13.5 4 20" />
+  </svg>
+);
+
+/** The queue. */
+export const QueueIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M4 6h16M4 12h16M4 18h10" />
+  </svg>
+);
+
+export const CloseIcon = ({ size, className }: P) => (
+  <svg {...line(size, className)}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+);

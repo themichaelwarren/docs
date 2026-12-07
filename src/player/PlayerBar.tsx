@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
-import { NextIcon, PauseIcon, PlayIcon, PrevIcon, ShuffleIcon } from '../components/icons';
+import { CloseIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
@@ -180,16 +180,72 @@ export default function PlayerBar() {
         <Controls />
         <Seek />
         <div className="player-tools">
-          <button className="tool-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={t.upNext}>
-            ☰ {p.queue.length}
+          <button className="icon-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={t.upNext} aria-label={t.upNext}>
+            <QueueIcon /> <span className="small">{p.queue.length}</span>
           </button>
-          <button className="tool-btn show-panel-btn" onClick={() => p.setDock('panel')} title={t.dockPanel} aria-label={t.dockPanel}>
-            ⇥
+          <button className="icon-btn show-panel-btn" onClick={() => p.setDock('panel')} title={t.dockPanel} aria-label={t.dockPanel}>
+            <PanelRightIcon />
           </button>
-          <button className="tool-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer}>
-            ⇱
+          <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer} aria-label={t.fullPlayer}>
+            <MaximizeIcon />
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Minimized: a small card at the bottom of the left sidebar. */
+export function SidePlayer() {
+  const p = usePlayer();
+  const t = useT();
+  const href = useHref();
+  if (!p.current) return null;
+  const c = p.current;
+  const pct = p.duration ? (p.time / p.duration) * 100 : 0;
+  return (
+    <div className="side-player" role="region" aria-label={t.nowPlaying}>
+      <div className="side-player-top">
+        {c.image && (
+          <button className="player-art-btn" onClick={() => p.setDock('panel')} title={t.dockPanel}>
+            <Art src={c.image} alt="" />
+          </button>
+        )}
+        <div className="player-meta">
+          <Link to={href(c.path)} className="player-title">
+            <Marquee>{c.title}</Marquee>
+          </Link>
+          <div className="player-sub">
+            <Marquee>
+              <NowLine />
+            </Marquee>
+          </div>
+        </div>
+      </div>
+      <input
+        className="side-player-seek"
+        type="range"
+        min={0}
+        max={p.duration || 0}
+        step={1}
+        value={p.time}
+        onChange={(e) => p.seek(Number(e.target.value))}
+        aria-label="seek"
+        style={{ backgroundSize: `${pct}% 100%` }}
+      />
+      <div className="side-player-row">
+        <span className="time">
+          {fmtTime(p.time)} / {fmtTime(p.duration)}
+        </span>
+        <Controls size="sm" />
+        <span className="side-player-tools">
+          <button className="icon-btn" onClick={() => p.setDock('panel')} title={t.dockPanel} aria-label={t.dockPanel}>
+            <PanelRightIcon />
+          </button>
+          <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer} aria-label={t.fullPlayer}>
+            <MaximizeIcon />
+          </button>
+        </span>
       </div>
     </div>
   );
@@ -316,7 +372,10 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const tracks = c?.tracks ?? [];
   // Playing one track cut from a mix: offer to keep going with the whole mix
   const fullMix = c?.start != null ? a.mixes.find((m) => m.accession === baseId(c.id)) : undefined;
-  const showTracks = pane === 'tracks' && tracks.length > 0;
+  // A song with lyrics: the first tab shows them instead of a tracklist
+  const lyrics = !tracks.length && c?.kind === 'song' ? (a.songs.find((x) => x.accession === baseId(c.id))?.lyrics ?? '').trim() : '';
+  const firstTab = tracks.length > 0 || !!lyrics;
+  const showTracks = pane === 'tracks' && firstTab;
 
   return (
     <div
@@ -330,16 +389,18 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
         <span className="dim small">{sheet ? t.siteTitle : t.nowPlaying}</span>
         <span className="full-head-actions">
           {sheet ? (
-            <button className="tool-btn" onClick={() => p.setFullOpen(false)} aria-label={t.close}>
-              ✕
+            <button className="icon-btn" onClick={() => p.setFullOpen(false)} title={t.exitFull} aria-label={t.exitFull}>
+              {/* desktop: back to the panel or mini player; phones: close the sheet */}
+              <RestoreIcon className="hide-mobile" />
+              <CloseIcon className="show-mobile" />
             </button>
           ) : (
             <>
-              <button className="tool-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer} aria-label={t.fullPlayer}>
-                ⇱
+              <button className="icon-btn" onClick={() => p.setDock('mini')} title={t.dockMini} aria-label={t.dockMini}>
+                <MiniIcon />
               </button>
-              <button className="tool-btn" onClick={() => p.setDock('bar')} title={t.dockBar} aria-label={t.dockBar}>
-                ⇤
+              <button className="icon-btn" onClick={() => p.setFullOpen(true)} title={t.fullPlayer} aria-label={t.fullPlayer}>
+                <MaximizeIcon />
               </button>
             </>
           )}
@@ -384,8 +445,8 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
           <div className="full-side">
             <div className="full-tabs">
               <div className="seg small">
-                <button className={showTracks ? 'is-on' : ''} onClick={() => setPane('tracks')} disabled={!tracks.length}>
-                  {t.tracklist}
+                <button className={showTracks ? 'is-on' : ''} onClick={() => setPane('tracks')} disabled={!firstTab}>
+                  {lyrics ? t.lyrics : t.tracklist}
                   {tracks.length ? ` · ${tracks.length}` : ''}
                 </button>
                 <button className={!showTracks ? 'is-on' : ''} onClick={() => setPane('queue')}>
@@ -395,7 +456,9 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
               <ShuffleMenu onPicked={() => setPane('queue')} />
             </div>
             <div className="full-list">
-              {showTracks ? (
+              {showTracks && lyrics ? (
+                <div className="full-lyrics">{lyrics}</div>
+              ) : showTracks ? (
                 <ol className="full-tracks">
                   {tracks.map((tr) => (
                     <li key={tr.n} data-n={tr.n} className={p.currentTrack?.n === tr.n ? 'is-current' : ''}>

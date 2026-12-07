@@ -2350,15 +2350,7 @@ svg.ico {
 .is-dock .full-tabs .seg button {
   flex: 1;
 }
-@media (min-width: 60rem) {
-  /* The panel has the controls: no bottom bar, and the page doesn't need room for one */
-  .dock-panel .player {
-    display: none;
-  }
-  .shell.dock-panel {
-    --player-h: 0px;
-  }
-}
+
 @media (max-width: 59.99rem) {
   .full-player.is-dock,
   .show-panel-btn {
@@ -2591,4 +2583,148 @@ svg.ico {
   .hide-narrow {
     display: none;
   }
+}
+
+/* ---------- icon buttons: one size, one look, everywhere ---------- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+  font: inherit;
+}
+.icon-btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+}
+.icon-btn:hover {
+  background: var(--hover);
+  color: var(--head);
+}
+.icon-btn[aria-expanded='true'] {
+  color: var(--link);
+}
+@media (pointer: coarse), (max-width: 52rem) {
+  .icon-btn {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+  .icon-btn svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+}
+.topbar .side-toggle {
+  margin-left: -0.5rem;
+  margin-right: -0.25rem;
+}
+svg.show-mobile {
+  display: none;
+}
+@media (max-width: 52rem) {
+  svg.show-mobile {
+    display: block;
+  }
+}
+
+/* ---------- where the player lives (desktop) ----------
+   panel: right-hand column · mini: card at the bottom of the left sidebar
+   (bottom bar instead when the sidebar is hidden) · phones: always the bar */
+@media (min-width: 60rem) {
+  .dock-panel .player,
+  .dock-mini .player {
+    display: none;
+  }
+  .shell.dock-panel,
+  .shell.dock-mini {
+    --player-h: 0px;
+  }
+}
+@media (min-width: 52.01rem) and (max-width: 59.99rem) {
+  .dock-mini .player {
+    display: none;
+  }
+  .shell.dock-mini {
+    --player-h: 0px;
+  }
+}
+@media (max-width: 52rem) {
+  .side-player {
+    display: none !important;
+  }
+}
+
+/* mini player card */
+.side-player {
+  flex-shrink: 0;
+  margin: 0.6rem;
+  padding: 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+.side-player-top {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-width: 0;
+}
+.side-player-top img {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+.side-player .player-meta {
+  min-width: 0;
+  flex: 1;
+}
+.side-player-seek {
+  width: 100%;
+  margin: 0.5rem 0 0.2rem;
+  accent-color: var(--link);
+}
+.side-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+.side-player .time {
+  font-size: 0.65rem;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.side-player-tools {
+  display: flex;
+}
+.side-player-tools .icon-btn {
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+}
+.side-player-tools .icon-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* lyrics in the player */
+.full-lyrics {
+  white-space: pre-wrap;
+  padding: 1rem 1.1rem;
+  line-height: 1.75;
+  font-size: 0.85rem;
+  color: var(--text);
 }

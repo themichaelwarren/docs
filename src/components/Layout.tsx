@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon } from './icons';
+import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon, SidebarIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { stamp } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
-import PlayerBar, { DockPlayer, FullPlayer, ShuffleMenu, useShuffle, useShuffleModes } from '../player/PlayerBar';
+import PlayerBar, { DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import Sidebar from './Sidebar';
@@ -109,7 +109,7 @@ export default function Layout() {
   return (
     <div
       className={`shell${player.current ? ' has-player' : ''}${navOpen ? ' nav-open' : ''}${sideHidden ? ' side-hidden' : ''}${peek ? ' side-peek' : ''}${
-        player.dock === 'panel' && player.current ? ' dock-panel' : ''
+        player.current ? (player.dock === 'panel' ? ' dock-panel' : sideHidden ? ' dock-bar' : ' dock-mini') : ''
       }`}
     >
       {sideHidden && <div className="side-edge" onMouseEnter={() => setPeek(true)} aria-hidden="true" />}
@@ -195,17 +195,18 @@ export default function Layout() {
             </div>
           </div>
         </div>
+        {player.dock === 'mini' && !sideHidden && <SidePlayer />}
       </aside>
 
       <div className="main">
         <header className="topbar">
           <button
-            className="side-toggle show-desktop"
+            className="side-toggle icon-btn show-desktop"
             onClick={toggleSide}
             title={`${sideHidden ? t.showSidebar : t.hideSidebar} ( [ )`}
             aria-label={sideHidden ? t.showSidebar : t.hideSidebar}
           >
-            {sideHidden ? '⇥' : '⇤'}
+            <SidebarIcon />
           </button>
           <button className="search-btn" onClick={() => setSearchOpen(true)}>
             <span className="search-label">
