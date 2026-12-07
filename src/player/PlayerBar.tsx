@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
 import { CloseIcon, GripIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
@@ -105,113 +105,185 @@ function queueSub(q: PlayerItem, t: ReturnType<typeof useT>) {
   return [q.kind === 'mix' ? t.kindMix : t.kindSong, date].filter(Boolean).join(' · ');
 }
 
-/** Up next: tap to jump, × to remove, drag the grip (or ↑/↓ on it) to reorder. head: show the count and Clear. */
+/** Up next: tap to jump, × to remove, drag the grip (or ↑/↓ on it) to reorder. head: show the count and Clear.
+ *  Played items sit above the current one as History: where the list scrolls by itself it stays anchored on the
+ *  current item (scroll up for History); where it doesn't (phone sheet), a History toggle shows them. */
 function QueueList({ onPick, head }: { onPick?: () => void; head?: boolean }) {
   const p = usePlayer();
   const t = useT();
   const list = useRef<HTMLOListElement>(null);
-  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<{ from: number; k: number } | null>(null);
+  const [scrolls, setScrolls] = useState(false);
+  const [histOpen, setHistOpen] = useState(false);
 
-  // Where the dragged row would land: count the other rows whose middle is above the pointer
-  const overIndex = (y: number, from: number) => {
-    const rows = [...(list.current?.children ?? [])] as HTMLElement[];
+  const box = () => list.current?.closest('.full-list, .player-queue') as HTMLElement | null;
+  // Does the list scroll inside its own box? (side panel, desktop sheet, bottom-bar queue: yes; phone sheet: no)
+  useLayoutEffect(() => {
+    const check = () => {
+      const b = box();
+      setScrolls(!!b && /auto|scroll/.test(getComputedStyle(b).overflowY));
+    };
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
+  const played = p.index;
+  const showHist = played > 0 && (scrolls || histOpen);
+  const first = showHist ? 0 : p.index;
+  const rows = p.queue.map((q, i) => ({ q, i })).slice(first);
+
+  // Keep the current item at the top of the box when the track changes (History stays out of view above)
+  const currentId = p.queue[p.index]?.id;
+  useLayoutEffect(() => {
+    if (!scrolls) return;
+    const b = box();
+    const li = list.current?.querySelector<HTMLElement>(`li[data-i="${p.index}"]`);
+    if (!b || !li) return;
+    const sticky = headRef.current?.offsetHeight ?? 0;
+    b.scrollTop += li.getBoundingClientRect().top - b.getBoundingClientRect().top - sticky - 4;
+  }, [currentId, scrolls]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Dragging works over the rows on screen: k = how many of the other rows sit above the pointer
+  const shown = rows.map((r) => r.i);
+  const overK = (y: number, from: number) => {
     let k = 0;
-    rows.forEach((r, j) => {
-      if (j === from) return;
+    list.current?.querySelectorAll<HTMLElement>('li[data-i]').forEach((r) => {
+      if (Number(r.dataset.i) === from) return;
       const b = r.getBoundingClientRect();
       if (y > b.top + b.height / 2) k++;
     });
     return k;
   };
-  const autoScroll = (y: number) => {
-    const sc = list.current?.closest('.full-list, .player-queue') as HTMLElement | null;
-    if (!sc) return;
-    const b = sc.getBoundingClientRect();
-    if (y < b.top + 40) sc.scrollTop -= 12;
-    else if (y > b.bottom - 40) sc.scrollTop += 12;
+  // Queue index the item ends up at when dropped before the k-th other row
+  const targetOf = (from: number, k: number) => {
+    const others = shown.filter((j) => j !== from);
+    if (!others.length) return from;
+    if (k < others.length) return others[k] > from ? others[k] - 1 : others[k];
+    const last = others[others.length - 1];
+    return last > from ? last : last + 1;
   };
-  const focusGrip = (i: number) => requestAnimationFrame(() => (list.current?.querySelectorAll<HTMLElement>('.q-grip')[i])?.focus());
+  const autoScroll = (y: number) => {
+    const b = box();
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    if (y < r.top + 40) b.scrollTop -= 12;
+    else if (y > r.bottom - 40) b.scrollTop += 12;
+  };
+  const focusGrip = (i: number) => requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`li[data-i="${i}"] .q-grip`)?.focus());
 
   // Which row shows the drop line, and on which side
   let lineAt = -1;
   let lineAfter = false;
-  if (drag && drag.to !== drag.from) {
-    const others = p.queue.map((_, j) => j).filter((j) => j !== drag.from);
-    if (drag.to < others.length) lineAt = others[drag.to];
-    else (lineAt = others[others.length - 1]), (lineAfter = true);
+  if (drag) {
+    const others = shown.filter((j) => j !== drag.from);
+    if (targetOf(drag.from, drag.k) !== drag.from && others.length) {
+      if (drag.k < others.length) lineAt = others[drag.k];
+      else (lineAt = others[others.length - 1]), (lineAfter = true);
+    }
   }
   const upcoming = Math.max(0, p.queue.length - p.index - 1);
   const seen = new Map<string, number>();
 
   return (
     <>
-      {head && upcoming > 0 && (
-        <div className="q-head small">
+      {head && (upcoming > 0 || played > 0) && (
+        <div className="q-head small" ref={headRef}>
           <span className="dim">
             {upcoming} {t.upcoming}
           </span>
-          <button className="linkish" onClick={p.clearUpcoming} {...tip(t.clearUpNext)}>
-            {t.clearQueue}
-          </button>
+          <span className="q-head-actions">
+            {!scrolls && played > 0 && (
+              <button className="linkish" onClick={() => setHistOpen((o) => !o)} aria-expanded={histOpen}>
+                {histOpen ? t.hideHistory : `${t.history} · ${played}`}
+              </button>
+            )}
+            {upcoming > 0 && (
+              <button className="linkish" onClick={p.clearUpcoming} {...tip(t.clearUpNext)}>
+                {t.clearQueue}
+              </button>
+            )}
+          </span>
         </div>
       )}
       <ol className={`queue-list${drag ? ' is-dragging' : ''}`} ref={list}>
-      {p.queue.map((q, i) => {
-        const n = seen.get(q.id) ?? 0;
-        seen.set(q.id, n + 1);
-        const cls = [i === p.index && 'is-current', drag?.from === i && 'is-drag', lineAt === i && (lineAfter ? 'drop-after' : 'drop-before')].filter(Boolean).join(' ');
-        return (
-        <li key={n ? `${q.id}~${n}` : q.id} className={cls}>
-          <button
-            className="q-grip"
-            {...tip(t.dragReorder)}
-            onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              e.preventDefault();
-              e.currentTarget.setPointerCapture(e.pointerId);
-              setDrag({ from: i, to: i });
-            }}
-            onPointerMove={(e) => {
-              if (!drag) return;
-              autoScroll(e.clientY);
-              const to = overIndex(e.clientY, drag.from);
-              if (to !== drag.to) setDrag({ ...drag, to });
-            }}
-            onPointerUp={() => {
-              if (drag && drag.to !== drag.from) p.move(drag.from, drag.to);
-              setDrag(null);
-            }}
-            onPointerCancel={() => setDrag(null)}
-            onKeyDown={(e) => {
-              const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
-              if (to < 0 || to >= p.queue.length) return;
-              e.preventDefault();
-              e.stopPropagation();
-              p.move(i, to);
-              focusGrip(to);
-            }}
-          >
-            <GripIcon />
-          </button>
-          <button
-            className="linkish"
-            onClick={() => {
-              p.jump(i);
-              onPick?.();
-            }}
-          >
-            {q.image ? <Art className="q-art" src={q.image} alt="" loading="lazy" /> : <span className="q-art noart" />}
-            <span className="q-text">
-              <span className="q-title">{q.title}</span>
-              <span className="q-sub">{queueSub(q, t)}</span>
+        {showHist && (
+          <li className="q-sep">
+            <span>
+              {t.history} · {played}
             </span>
-          </button>
-          <button className="linkish dim q-remove" aria-label="remove" onClick={() => p.remove(i)}>
-            ×
-          </button>
-        </li>
-        );
-      })}
+            <button className="linkish small" onClick={p.clearHistory}>
+              {t.clearHistory}
+            </button>
+          </li>
+        )}
+        {rows.map(({ q, i }) => {
+          const n = seen.get(q.id) ?? 0;
+          seen.set(q.id, n + 1);
+          const cls = [
+            i === p.index && 'is-current',
+            i < p.index && 'is-played',
+            drag?.from === i && 'is-drag',
+            lineAt === i && (lineAfter ? 'drop-after' : 'drop-before'),
+          ]
+            .filter(Boolean)
+            .join(' ');
+          return (
+            <li key={n ? `${q.id}~${n}` : q.id} className={cls} data-i={i}>
+              <button
+                className="q-grip"
+                {...tip(t.dragReorder)}
+                onPointerDown={(e) => {
+                  if (e.button !== 0) return;
+                  e.preventDefault();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDrag({ from: i, k: shown.filter((j) => j !== i && j < i).length });
+                }}
+                onPointerMove={(e) => {
+                  if (!drag) return;
+                  autoScroll(e.clientY);
+                  const k = overK(e.clientY, drag.from);
+                  if (k !== drag.k) setDrag({ ...drag, k });
+                }}
+                onPointerUp={() => {
+                  if (drag) {
+                    const to = targetOf(drag.from, drag.k);
+                    if (to !== drag.from) p.move(drag.from, to);
+                  }
+                  setDrag(null);
+                }}
+                onPointerCancel={() => setDrag(null)}
+                onKeyDown={(e) => {
+                  const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
+                  if (to < first || to >= p.queue.length) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  p.move(i, to);
+                  focusGrip(to);
+                }}
+              >
+                <GripIcon />
+              </button>
+              <button
+                className="linkish"
+                onClick={() => {
+                  p.jump(i);
+                  onPick?.();
+                }}
+              >
+                {q.image ? <Art className="q-art" src={q.image} alt="" loading="lazy" /> : <span className="q-art noart" />}
+                <span className="q-text">
+                  <span className="q-title">{q.title}</span>
+                  <span className="q-sub">{queueSub(q, t)}</span>
+                </span>
+              </button>
+              <button className="linkish dim q-remove" aria-label="remove" onClick={() => p.remove(i)}>
+                ×
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </>
   );
@@ -233,7 +305,7 @@ export default function PlayerBar() {
         <div className="player-queue">
           <div className="player-queue-head">
             <span>
-              {t.upNext} · {p.queue.length}
+              {t.upNext} · {Math.max(0, p.queue.length - p.index - 1)}
             </span>
             <span>
               <button className="linkish" onClick={p.clearUpcoming} {...tip(t.clearUpNext)}>
@@ -270,7 +342,7 @@ export default function PlayerBar() {
         <Seek />
         <div className="player-tools">
           <button className="icon-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} {...tip(t.upNext)}>
-            <QueueIcon /> <span className="small">{p.queue.length}</span>
+            <QueueIcon /> <span className="small">{Math.max(0, p.queue.length - p.index - 1)}</span>
           </button>
           <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>
             <MaximizeIcon />
@@ -654,7 +726,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                   {tracks.length ? ` · ${tracks.length}` : ''}
                 </button>
                 <button className={!showTracks ? 'is-on' : ''} onClick={() => setPane('queue')}>
-                  {t.upNext} · {p.queue.length}
+                  {t.upNext} · {Math.max(0, p.queue.length - p.index - 1)}
                 </button>
               </div>
               <ShuffleMenu onPicked={() => setPane('queue')} />

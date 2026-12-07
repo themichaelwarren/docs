@@ -3789,3 +3789,37 @@ body.is-col-resizing iframe {
     display: none;
   }
 }
+
+/* Up next: History above the current item */
+.q-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.45rem;
+}
+.q-head-actions {
+  display: inline-flex;
+  gap: 0.9rem;
+}
+.queue-list li.q-sep {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.8rem 0.2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.queue-list li.q-sep button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.queue-list li.is-played {
+  opacity: 0.55;
+}
+.queue-list li.is-played:hover {
+  opacity: 0.9;
+}

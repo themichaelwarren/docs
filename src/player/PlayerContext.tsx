@@ -70,8 +70,10 @@ interface PlayerApi extends PlayerState {
   pane: PlayerPane;
   setPane: (p: PlayerPane) => void;
   clear: () => void;
-  /** Empty Up next but keep what's playing. */
+  /** Empty Up next but keep what's playing (and History). */
   clearUpcoming: () => void;
+  /** Forget what's already played. */
+  clearHistory: () => void;
   /** Move a queued item from one position to another; whatever's playing keeps playing. */
   move: (from: number, to: number) => void;
   isCurrent: (id: string) => boolean;
@@ -299,7 +301,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearUpcoming = useCallback(() => {
-    setState((s) => (s.queue[s.index] ? { ...s, queue: [s.queue[s.index]], index: 0 } : s));
+    setState((s) => (s.queue[s.index] ? { ...s, queue: s.queue.slice(0, s.index + 1) } : s));
+  }, []);
+
+  const clearHistory = useCallback(() => {
+    setState((s) => (s.index > 0 ? { ...s, queue: s.queue.slice(s.index), index: 0 } : s));
   }, []);
 
   const swapCurrent = useCallback((item: PlayerItem) => {
@@ -436,6 +442,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     remove,
     clear,
     clearUpcoming,
+    clearHistory,
     move,
     isCurrent: (id) => current?.id === id,
     swapCurrent,
