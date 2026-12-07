@@ -86,31 +86,52 @@ function Seek({ compact }: { compact?: boolean }) {
   );
 }
 
-/** Speaker (tap to mute) and a level slider. Not shown where the page can't set volume (iOS). */
-function Volume({ className = '' }: { className?: string }) {
+/**
+ * Volume. In the player panel it's a row as wide as the seek bar: quiet speaker (tap to mute),
+ * slider, loud speaker (tap for full volume). The bottom bar has a short one.
+ * Not shown where the page can't set volume (iOS).
+ */
+function Volume({ variant }: { variant: 'row' | 'bar' }) {
   const p = usePlayer();
   const t = useT();
   if (!p.canVolume) return null;
   const v = p.muted ? 0 : p.volume;
-  const level = v === 0 ? 0 : v < 0.5 ? 1 : 2;
+  const pct = Math.round(v * 100);
+  const slider = (
+    <input
+      type="range"
+      min={0}
+      max={1}
+      step={0.02}
+      value={v}
+      onChange={(e) => p.setVolume(Number(e.target.value))}
+      aria-label={t.volume}
+      aria-valuetext={`${pct}%`}
+      data-tip={`${t.volume} ${pct}%`}
+      data-key="⇧↑↓"
+      style={{ '--pct': `${pct}%` } as React.CSSProperties}
+    />
+  );
+  const mute = (
+    <button className="vol-end" onClick={p.toggleMute} {...tip(v === 0 ? t.unmute : t.mute)}>
+      <VolumeIcon level={v === 0 ? 0 : variant === 'row' ? -1 : v < 0.5 ? 1 : 2} />
+    </button>
+  );
+  if (variant === 'bar') {
+    return (
+      <div className="player-volume is-bar hide-mobile">
+        {mute}
+        {slider}
+      </div>
+    );
+  }
   return (
-    <div className={`player-volume ${className}`}>
-      <button className="icon-btn" onClick={p.toggleMute} {...tip(v === 0 ? t.unmute : t.mute)}>
-        <VolumeIcon level={level} />
+    <div className="player-volume is-row">
+      {mute}
+      {slider}
+      <button className="vol-end is-loud" onClick={() => p.setVolume(1)} {...tip(t.volumeMax)}>
+        <VolumeIcon level={2} />
       </button>
-      <input
-        type="range"
-        min={0}
-        max={1}
-        step={0.02}
-        value={v}
-        onChange={(e) => p.setVolume(Number(e.target.value))}
-        aria-label={t.volume}
-        aria-valuetext={`${Math.round(v * 100)}%`}
-        data-tip={`${t.volume} ${Math.round(v * 100)}%`}
-        data-key="⇧↑↓"
-        style={{ backgroundSize: `${v * 100}% 100%` }}
-      />
     </div>
   );
 }
@@ -369,7 +390,7 @@ export default function PlayerBar() {
         </div>
         <Controls />
         <Seek />
-        <Volume className="hide-mobile is-bar" />
+        <Volume variant="bar" />
         <div className="player-tools">
           <button className="icon-btn hide-mobile" onClick={() => setOpen((o) => !o)} aria-expanded={open} {...tip(t.upNext)}>
             <QueueIcon /> <span className="small">{Math.max(0, p.queue.length - p.index - 1)}</span>
@@ -754,7 +775,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
             </div>
             <Seek />
             <Controls size={sheet ? 'lg' : 'md'} />
-            <Volume className="is-panel" />
+            <Volume variant="row" />
           </div>
 
           <div className="full-side">

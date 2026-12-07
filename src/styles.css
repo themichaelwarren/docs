@@ -3843,63 +3843,148 @@ body.is-col-resizing iframe {
   color: var(--accent, currentColor);
 }
 
-/* Volume */
+/* Volume: in the panel, a row lined up with the seek bar (icons where the times are) */
 .player-volume {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.6rem;
 }
 .player-volume input {
-  accent-color: var(--link);
-  width: 6.5rem;
+  flex: 1;
+  min-width: 0;
 }
-.player-volume .icon-btn svg {
+/* A thin, quiet line (the seek bar above it stays the bold one) */
+.player-volume input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1.2rem; /* easy to grab; the line itself is 3px */
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  --fill: color-mix(in srgb, var(--dim) 75%, transparent);
+  --rest: color-mix(in srgb, var(--dim) 22%, transparent);
+}
+.player-volume input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--fill) var(--pct, 100%), var(--rest) var(--pct, 100%));
+}
+.player-volume input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: calc(1.5px - 0.35rem);
+  border-radius: 50%;
+  background: var(--head);
+  border: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s;
+}
+.player-volume input[type='range']:hover::-webkit-slider-thumb,
+.player-volume input[type='range']:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+.player-volume input[type='range']::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--rest);
+}
+.player-volume input[type='range']::-moz-range-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--fill);
+}
+.player-volume input[type='range']::-moz-range-thumb {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--head);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.player-volume input[type='range']:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.vol-end {
+  display: grid;
+  place-items: center;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.vol-end:hover {
+  color: var(--head);
+}
+.vol-end svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.vol-end.is-loud svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.player-volume.is-row {
+  width: min(28rem, 100%);
+  margin-top: -0.4rem;
+}
+.player-volume.is-row .vol-end {
+  min-width: 3.2rem; /* = .player-seek .time */
+}
+.player-volume.is-bar {
+  gap: 0.3rem;
+  flex: none;
+}
+.player-volume.is-bar input {
+  flex: none;
+  width: 5.5rem;
+}
+.player-volume.is-bar .vol-end {
+  width: 1.9rem;
+}
+.player-volume.is-bar .vol-end svg {
   width: 1.05rem;
   height: 1.05rem;
 }
-.player-volume.is-panel {
-  justify-content: center;
-  color: var(--dim);
-}
-.player-volume.is-panel input {
-  width: min(12rem, 60%);
-}
-.player-volume.is-bar input {
-  width: 5.5rem;
-}
-/* Compact full-screen player: volume shares the controls' row */
+/* Compact full-screen player: its own row under the controls, as wide as the seek bar */
 @media (max-height: 34rem) {
   .is-sheet .full-now {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    grid-template-areas: 'art meta meta' 'art seek seek' 'art ctrl vol';
-  }
-  .is-sheet .full-now .player-volume {
-    grid-area: vol;
-    justify-self: end;
-    min-width: 0;
-  }
-  .is-sheet .full-now .player-volume input {
-    width: clamp(3rem, 14vw, 7rem);
-    min-width: 0;
-  }
-}
-@media (max-height: 34rem) and (max-width: 36rem) {
-  .is-sheet .full-now {
-    grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas: 'art meta' 'art seek' 'art ctrl' 'art vol';
   }
   .is-sheet .full-now .player-volume {
-    justify-self: start;
+    grid-area: vol;
+    width: 100%;
+    margin-top: 0;
   }
+  .is-sheet .full-now .player-volume .vol-end {
+    min-width: 2.6rem;
+  }
+}
+/* Narrow: tighter end slots, still matching the seek bar's */
+@media (max-height: 34rem) and (max-width: 36rem) {
   .is-sheet.list-off .full-art {
     width: clamp(3.5rem, min(calc(100dvh - 7rem), 45vw), 17rem);
-  }  .is-sheet .full-now .player-seek {
+  }
+  .is-sheet .full-now .player-seek,
+  .is-sheet .full-now .player-volume {
     gap: 0.35rem;
   }
-  .is-sheet .full-now .player-seek .time {
-    min-width: 0;
+  .is-sheet .full-now .player-seek .time,
+  .is-sheet .full-now .player-volume .vol-end {
+    min-width: 2.3rem;
   }
   .is-sheet .full-now .player-seek input {
     min-width: 0;
+  }
+}
+/* Tiny windows: no room for another row; the controls make room for it beside them */
+@media (max-height: 13rem) {
+  .is-sheet .full-now {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas: 'art meta meta' 'art seek seek' 'art ctrl vol';
   }
 }

@@ -151,11 +151,11 @@ export const ShareIcon = ({ size, className }: P) => (
   </svg>
 );
 
-/** Speaker; level 0 shows it muted, 1 a single wave, 2 two. */
-export const VolumeIcon = ({ size, className, level = 2 }: P & { level?: 0 | 1 | 2 }) => (
+/** Speaker; level 0 shows it muted, -1 bare, 1 a single wave, 2 two. */
+export const VolumeIcon = ({ size, className, level = 2 }: P & { level?: -1 | 0 | 1 | 2 }) => (
   <svg {...line(size, className)}>
     <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" strokeWidth={1.6} />
-    {level === 0 ? (
+    {level === -1 ? null : level === 0 ? (
       <path d="m16 9.5 5 5m0-5-5 5" />
     ) : (
       <>

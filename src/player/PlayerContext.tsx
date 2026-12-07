@@ -444,6 +444,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [current?.id, relDuration, Math.floor(relTime / 5)]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Only one player makes sound: a player left behind (a dev hot reload swapping this module)
+  // is silenced when this one starts, and this one stops when it goes away.
+  useEffect(() => {
+    const el = audio.current;
+    const g = window as unknown as { __tmwAudio?: HTMLAudioElement };
+    if (g.__tmwAudio && g.__tmwAudio !== el) {
+      g.__tmwAudio.pause();
+      g.__tmwAudio.removeAttribute('src');
+    }
+    if (el) g.__tmwAudio = el;
+    return () => el?.pause();
+  }, []);
+
   // Volume: kept across visits; muting remembers the level to come back to
   const [vol, setVol] = useState(loadVolume);
   useEffect(() => {

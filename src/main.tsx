@@ -32,7 +32,11 @@ function Legacy() {
   return <Navigate to={`/${preferredLang()}${path === '/' ? '' : path}${loc.search}${loc.hash}`} replace />;
 }
 
-createRoot(document.getElementById('root')!).render(
+// One root per page: if this module runs again (a dev hot reload), render into the same root
+// instead of starting a second app whose player would play over the first.
+const w = window as unknown as { __tmwRoot?: ReturnType<typeof createRoot> };
+w.__tmwRoot ??= createRoot(document.getElementById('root')!);
+w.__tmwRoot.render(
   <StrictMode>
     <BrowserRouter>
       <ArchiveProvider>
