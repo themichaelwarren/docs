@@ -164,7 +164,7 @@ export default function MarkTool({ src, tracks, setTracks }: { src: string; trac
         </button>
       </div>
       <p className="dim small">
-        Space play/pause · ←/→ 5s · ⇧←/⇧→ 1s · click a time below to jump there and check it · ⌖ sets a row to the current time
+        Space play/pause · ←/→ 5s · ⇧←/⇧→ 1s · marks land to the tenth of a second · −/+ nudge 0.1s (⇧-click 1s) · click a time to jump there and check it · ⌖ sets a row to the current time
       </p>
       <MarkRows tracks={tracks} nextIdx={nextIdx} time={time} onSeek={seek} onSetNow={setNow} onNudge={nudge} />
     </div>
@@ -206,7 +206,7 @@ function MarkRows({
             )}
           </span>
           <span className="mark-row-time">
-            <button className="linkish dim" onClick={() => onNudge(i, -0.5)} disabled={!isTime(t.time)} title="−½s">
+            <button className="linkish dim" onClick={(e) => onNudge(i, e.shiftKey ? -1 : -0.1)} disabled={!isTime(t.time)} title="−0.1s (⇧ −1s)">
               −
             </button>
             {isTime(t.time) ? (
@@ -216,7 +216,7 @@ function MarkRows({
             ) : (
               <span className="dim">—:—</span>
             )}
-            <button className="linkish dim" onClick={() => onNudge(i, 0.5)} disabled={!isTime(t.time)} title="+½s">
+            <button className="linkish dim" onClick={(e) => onNudge(i, e.shiftKey ? 1 : 0.1)} disabled={!isTime(t.time)} title="+0.1s (⇧ +1s)">
               +
             </button>
             <button className="linkish" onClick={() => onSetNow(i)} title="Set to current time">

@@ -49,8 +49,12 @@ interface PlayerApi extends PlayerState {
   enqueue: (item: PlayerItem) => void;
   toggle: () => void;
   seek: (t: number) => void;
+  /** Next track: the next timed track inside a mix, else the next item in the queue. */
   next: () => void;
+  /** Back to the start of this track (if a few seconds in), else the previous track or item. */
   prev: () => void;
+  canNext: boolean;
+  canPrev: boolean;
   jump: (i: number) => void;
   remove: (i: number) => void;
   /** Keep what's playing; these come next, replacing the rest of Up next. Starts playing if nothing is loaded. */
@@ -205,7 +209,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState((s) => (i >= 0 && i < s.queue.length ? { ...s, index: i, time: 0 } : s));
   }, []);
 
-  const next = useCallback(() => {
+  const nextItem = useCallback(() => {
     setState((s) => {
       if (s.index + 1 >= s.queue.length) return s;
       autoplay.current = true;
@@ -214,13 +218,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const prev = useCallback(() => {
-    const el = audio.current;
-    const start = currentRef.current?.start ?? 0;
-    if (el && el.currentTime - start > 5) {
-      el.currentTime = start;
-      return;
-    }
+  const prevItem = useCallback(() => {
     setState((s) => {
       if (s.index === 0) return s;
       autoplay.current = true;
@@ -228,6 +226,32 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return { ...s, index: s.index - 1, time: 0 };
     });
   }, []);
+
+  // Track starts (seconds into the item) of a mix with a marked tracklist
+  const trackStarts = () =>
+    (currentRef.current?.tracks ?? [])
+      .filter((t) => isTime(t.time))
+      .map((t) => toSeconds(t.time))
+      .sort((a, b) => a - b);
+  const relNow = () => (audio.current?.currentTime ?? 0) - (currentRef.current?.start ?? 0);
+
+  const next = useCallback(() => {
+    const now = relNow();
+    const nextStart = trackStarts().find((t) => t > now + 0.5);
+    if (nextStart != null) seek(nextStart);
+    else nextItem();
+  }, [nextItem]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const prev = useCallback(() => {
+    const now = relNow();
+    const starts = trackStarts();
+    const here = [...starts].reverse().find((t) => t <= now + 0.5) ?? 0;
+    if (now - here > 3) return seek(here); // restart this track
+    const before = [...starts].reverse().find((t) => t < here - 0.5);
+    if (before != null) return seek(before);
+    if (now > 3) return seek(0);
+    prevItem();
+  }, [prevItem]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const remove = useCallback((i: number) => {
     setState((s) => {
@@ -278,6 +302,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return found;
   }, [current, state.time]);
 
+  // Whether ⏭/⏮ have somewhere to go (a later track in the mix, or another item)
+  const posNow = state.time - (current?.start ?? 0);
+  const starts = (current?.tracks ?? []).filter((t) => isTime(t.time)).map((t) => toSeconds(t.time));
+  const canNext = state.index + 1 < state.queue.length || starts.some((t) => t > posNow + 0.5);
+  const canPrev = state.index > 0 || posNow > 3 || starts.some((t) => t < posNow - 0.5);
+
   // Lock screen / media keys
   useEffect(() => {
     if (!('mediaSession' in navigator) || !current) return;
@@ -287,12 +317,32 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       album: '(the) Michael Warren Archives',
       artwork: current.image ? [{ src: thumb(current.image, 480), sizes: '480x480' }, { src: thumb(current.image, 1200), sizes: '1200x1200' }] : [],
     });
-    navigator.mediaSession.setActionHandler('play', toggle);
-    navigator.mediaSession.setActionHandler('pause', toggle);
-    navigator.mediaSession.setActionHandler('nexttrack', next);
-    navigator.mediaSession.setActionHandler('previoustrack', prev);
-    navigator.mediaSession.setActionHandler('seekto', (d) => d.seekTime != null && seek(d.seekTime));
-  }, [current, currentTrack, toggle, next, prev, seek]);
+    // Lock screen, Control Center, headphones and media keys. Play and pause are
+    // explicit (not a toggle) so a "pause" never starts playback.
+    const set = (a: MediaSessionAction, h: MediaSessionActionHandler | null) => {
+      try {
+        navigator.mediaSession.setActionHandler(a, h);
+      } catch {
+        /* action not supported here */
+      }
+    };
+    set('play', () => {
+      autoplay.current = true;
+      audio.current?.play().catch(() => undefined);
+    });
+    set('pause', () => audio.current?.pause());
+    set('stop', () => audio.current?.pause());
+    set('nexttrack', next);
+    set('previoustrack', prev);
+    set('seekforward', (d) => seek(relNow() + (d.seekOffset ?? 15)));
+    set('seekbackward', (d) => seek(Math.max(0, relNow() - (d.seekOffset ?? 15))));
+    set('seekto', (d) => d.seekTime != null && seek(d.seekTime));
+  }, [current, currentTrack, toggle, next, prev, seek]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Tell the system whether we're playing, so its controls show the right button
+  useEffect(() => {
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = !current ? 'none' : state.playing ? 'playing' : 'paused';
+  }, [state.playing, current]);
 
   const start = current?.start ?? 0;
   const relDuration = current?.start != null ? Math.max(0, (current.end ?? state.duration) - start) : state.duration;
@@ -326,6 +376,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     seek,
     next,
     prev,
+    canNext,
+    canPrev,
     jump,
     remove,
     clear,
@@ -355,7 +407,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           if (cur?.end != null && endedRef.current === cur.id && t < cur.end - 1) endedRef.current = null;
           if (cur?.end != null && t >= cur.end && endedRef.current !== cur.id) {
             endedRef.current = cur.id;
-            if (state.index + 1 < state.queue.length) next();
+            if (state.index + 1 < state.queue.length) nextItem();
             else e.currentTarget.pause();
           }
         }}
@@ -365,7 +417,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         onPlaying={() => set({ buffering: false, playing: true })}
         onEnded={() => {
           set({ playing: false });
-          next();
+          nextItem();
         }}
       />
     </Ctx.Provider>

@@ -58,13 +58,13 @@ function Controls({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const t = useT();
   return (
     <div className={`player-controls is-${size}`}>
-      <button onClick={p.prev} aria-label={t.prevTrack} title={hint(t.prevTrack, 'prev')} disabled={p.index === 0 && p.time < 5}>
+      <button onClick={p.prev} aria-label={t.prevTrack} title={hint(t.prevTrack, 'prev')} disabled={!p.canPrev}>
         <PrevIcon />
       </button>
       <button className="player-play" onClick={p.toggle} aria-label={p.playing ? t.pause : t.play} title={hint(p.playing ? t.pause : t.play, 'play')}>
         {p.buffering && p.playing ? '…' : p.playing ? <PauseIcon /> : <PlayIcon />}
       </button>
-      <button onClick={p.next} aria-label={t.nextTrack} title={hint(t.nextTrack, 'next')} disabled={p.index + 1 >= p.queue.length}>
+      <button onClick={p.next} aria-label={t.nextTrack} title={hint(t.nextTrack, 'next')} disabled={!p.canNext}>
         <NextIcon />
       </button>
     </div>

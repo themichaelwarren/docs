@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Archive, Track } from '../content/types';
 import { allTags, day, isTime, stamp } from '../content/util';
 import MarkTool from './MarkTool';
@@ -383,32 +383,130 @@ function entries(data: AdminData, tab: Tab): Row[] {
   return (data.archive[tab] as unknown as Row[]) ?? [];
 }
 
+/** The to-do list: what's missing across the archive, each linking to the filtered list. */
 function Dashboard({ data }: { data: AdminData }) {
+  const sections = Object.keys(TAB_LABEL) as Tab[];
+  const all = sections.flatMap((tab) => (entries(data, tab) as Ent[]).map((e) => ({ tab, e, n: needs(data, tab, e) })));
+  const count = (tab: Tab, k: Need) => all.filter((x) => x.tab === tab && x.n.includes(k)).length;
+  const tags = allTags(data.archive);
+  const tagsMissing = tags.filter(([t]) => !data.archive.tags_ja?.[t]).length;
+
+  const cards: { n: number; label: string; to: string; hint: string; warn?: boolean }[] = [
+    { n: all.filter((x) => x.n.includes('draft')).length, label: 'Drafts', to: '', hint: 'not on the site yet' },
+    { n: count('mixes', 'times'), label: 'Mixes missing times', to: '/admin/mixes?need=times', hint: 'tracks without a start time', warn: true },
+    { n: count('mixes', 'tracks'), label: 'Mixes without a tracklist', to: '/admin/mixes?need=tracks', hint: 'paste or type one in', warn: true },
+    { n: count('songs', 'audio') + count('mixes', 'audio'), label: 'No audio', to: count('songs', 'audio') ? '/admin/songs?need=audio' : '/admin/mixes?need=audio', hint: 'songs and mixes', warn: true },
+    { n: count('songs', 'art') + count('mixes', 'art'), label: 'No artwork', to: count('songs', 'art') ? '/admin/songs?need=art' : '/admin/mixes?need=art', hint: 'songs and mixes' },
+    { n: count('songs', 'lyrics'), label: 'Songs without lyrics', to: '/admin/songs?need=lyrics', hint: 'shown in the player’s Lyrics tab' },
+    { n: count('news', 'ja'), label: 'News without Japanese', to: '/admin/news?need=ja', hint: 'title in Japanese' },
+    { n: count('songs', 'ja'), label: 'Songs without Japanese', to: '/admin/songs?need=ja', hint: 'title in Japanese' },
+    { n: count('mixes', 'ja'), label: 'Mixes without Japanese', to: '/admin/mixes?need=ja', hint: 'title in Japanese' },
+    { n: tagsMissing, label: 'Tags without Japanese', to: '/admin/tags?missing', hint: `${tags.length - tagsMissing} of ${tags.length} done` },
+  ];
+  const open = cards.filter((c) => c.n > 0);
+  const done = cards.filter((c) => c.n === 0);
+
+  const untimed = all
+    .filter((x) => x.tab === 'mixes' && x.n.includes('times'))
+    .map((x) => ({ ...x, left: (x.e.tracks as Track[]).filter((t) => !isTime(t.time)).length, total: (x.e.tracks as Track[]).length }))
+    .sort((p, q) => q.left - p.left)
+    .slice(0, 6);
+  const drafts = all.filter((x) => x.n.includes('draft'));
+  const recent = all
+    .filter((x) => x.e.updated)
+    .sort((p, q) => String(q.e.updated).localeCompare(String(p.e.updated)))
+    .slice(0, 8);
+
   return (
-    <div>
-      <h1>Archive</h1>
-      <div className="admin-new">
-        <Link className="play-btn" to="/admin/news/new">
-          + News post
-        </Link>
-        <Link className="play-btn" to="/admin/mixes/new">
-          + Mix
-        </Link>
-        <Link className="play-btn" to="/admin/songs/new">
-          + Song
-        </Link>
-      </div>
-      <p className="dim small">
-        Saved changes show on the site within about a minute. Everything is stored in the Google Sheet, and files go to media.themichaelwarren.com.
-      </p>
-      {(['news', 'mixes', 'songs'] as Tab[]).map((t) => (
-        <section key={t}>
-          <h2>
-            <Link to={`/admin/${t}`}>{TAB_LABEL[t]}</Link> <span className="dim small">{entries(data, t).length}</span>
-          </h2>
-          <EntryTable data={data} tab={t} limit={5} tools={false} />
+    <div className="dash">
+      <header className="dash-head">
+        <h1>Needs attention</h1>
+        <div className="admin-new">
+          <Link className="play-btn" to="/admin/news/new">
+            + News post
+          </Link>
+          <Link className="play-btn" to="/admin/mixes/new">
+            + Mix
+          </Link>
+          <Link className="play-btn" to="/admin/songs/new">
+            + Song
+          </Link>
+        </div>
+      </header>
+
+      {open.length ? (
+        <div className="dash-cards">
+          {open.map((c) => {
+            const body = (
+              <>
+                <span className="dc-n">{c.n}</span>
+                <span className="dc-label">{c.label}</span>
+                <span className="dc-hint">{c.hint}</span>
+              </>
+            );
+            return c.to ? (
+              <Link key={c.label} to={c.to} className={`dash-card${c.warn ? ' is-warn' : ''}`}>
+                {body}
+              </Link>
+            ) : (
+              <a key={c.label} href="#drafts" className="dash-card">
+                {body}
+              </a>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="admin-ok">Nothing missing. Everything has its times, art, audio and Japanese.</p>
+      )}
+      {done.length > 0 && <p className="dim small">All done: {done.map((c) => c.label.toLowerCase()).join(' · ')}</p>}
+
+      <div className="dash-cols">
+        {untimed.length > 0 && (
+          <section>
+            <h2>Mark times next</h2>
+            <p className="dim small">Most untimed tracks first. Open one and use Mark while it plays.</p>
+            <ul className="dash-list">
+              {untimed.map(({ e, left, total }) => (
+                <li key={e.accession}>
+                  <Link to={`/admin/mixes/${e.accession}`}>{e.title}</Link>
+                  <span className="dash-meter" title={`${total - left} of ${total} timed`}>
+                    <span style={{ width: `${((total - left) / total) * 100}%` }} />
+                  </span>
+                  <span className="dim small nowrap">{left} untimed</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section>
+          <h2>Recently edited</h2>
+          <ul className="dash-list">
+            {recent.map(({ tab, e }) => (
+              <li key={e.accession}>
+                <Link to={`/admin/${tab}/${e.accession}`}>{e.title || '(untitled)'}</Link>
+                <span className="acc">{e.accession}</span>
+                <span className="dim small nowrap">{day(e.updated)}</span>
+              </li>
+            ))}
+          </ul>
         </section>
-      ))}
+      </div>
+
+      {drafts.length > 0 && (
+        <section id="drafts">
+          <h2>Drafts</h2>
+          <ul className="dash-list">
+            {drafts.map(({ tab, e }) => (
+              <li key={e.accession}>
+                <Link to={`/admin/${tab}/${e.accession}`}>{e.title || '(untitled)'}</Link>
+                <span className="acc">{e.accession}</span>
+                <span className="dim small nowrap">{TAB_LABEL[tab]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="dim small">Saved changes show on the site within about a minute. Everything is stored in the Google Sheet; files go to media.themichaelwarren.com.</p>
     </div>
   );
 }
@@ -416,14 +514,17 @@ function Dashboard({ data }: { data: AdminData }) {
 type Ent = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /** What an entry still needs, for the status column and the quick filters. */
-type Need = 'draft' | 'ja' | 'art' | 'audio' | 'times';
+type Need = 'draft' | 'ja' | 'art' | 'audio' | 'times' | 'tracks' | 'lyrics';
 const NEED_LABEL: Record<Need, string> = {
   draft: 'Draft',
   ja: 'No Japanese',
   art: 'No artwork',
   audio: 'No audio',
   times: 'Missing times',
+  tracks: 'No tracklist',
+  lyrics: 'No lyrics',
 };
+const isNeed = (s: string | null): s is Need => !!s && s in NEED_LABEL;
 
 function needs(data: AdminData, tab: Tab, e: Ent): Need[] {
   const out: Need[] = [];
@@ -432,6 +533,8 @@ function needs(data: AdminData, tab: Tab, e: Ent): Need[] {
   if ((tab === 'songs' || tab === 'mixes') && !e.image) out.push('art');
   if ((tab === 'songs' || tab === 'mixes') && !e.audio) out.push('audio');
   if (tab === 'mixes' && (e.tracks ?? []).some((t: Track) => !isTime(t.time))) out.push('times');
+  if (tab === 'mixes' && !(e.tracks ?? []).length) out.push('tracks');
+  if (tab === 'songs' && !String(e.lyrics ?? '').trim()) out.push('lyrics');
   return out;
 }
 
@@ -440,7 +543,8 @@ type SortKey = 'accession' | 'title' | 'date' | 'updated';
 /** Sortable, filterable list of one section's entries. */
 function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: Tab; limit?: number; tools?: boolean }) {
   const [q, setQ] = useState('');
-  const [need, setNeed] = useState<Need | 'all'>('all');
+  const [params] = useSearchParams();
+  const [need, setNeed] = useState<Need | 'all'>(() => (tools && isNeed(params.get('need')) ? (params.get('need') as Need) : 'all'));
   const [sel, setSel] = useState(-1);
   const nav = useNavigate();
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({
@@ -707,7 +811,7 @@ function TagsAdmin({ data, onSaved }: { data: AdminData; onSaved: () => Promise<
   const tags = allTags(data.archive);
   const [ja, setJa] = useState<Record<string, string>>(saved);
   const [filter, setFilter] = useState('');
-  const [onlyMissing, setOnlyMissing] = useState(false);
+  const [onlyMissing, setOnlyMissing] = useState(() => new URLSearchParams(location.search).has('missing'));
   const [sort, setSort] = useState<'count' | 'az'>('count');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
