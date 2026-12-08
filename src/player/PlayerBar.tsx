@@ -480,10 +480,13 @@ export function SidePlayer() {
         aria-label="seek"
         style={{ backgroundSize: `${pct}% 100%` }}
       />
+      {/* times under the bar, not beside the buttons: a long mix's 2:15:32 would push them off the card */}
+      <div className="side-player-times time">
+        <span>{fmtTime(p.time)}</span>
+        <span>{fmtTime(p.duration)}</span>
+      </div>
       <div className="side-player-row">
-        <span className="time">
-          {fmtTime(p.time)} / {fmtTime(p.duration)}
-        </span>
+        <span aria-hidden="true" />
         <Controls size="sm" />
         <span className="side-player-tools">
           <button className="icon-btn" onClick={() => p.setFullOpen(true)} {...tip(t.fullPlayer, 'full')} aria-label={t.fullPlayer}>

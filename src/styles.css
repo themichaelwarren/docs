@@ -2836,14 +2836,23 @@ svg.show-mobile {
 }
 .side-player-seek {
   width: 100%;
-  margin: 0.5rem 0 0.2rem;
+  margin: 0.5rem 0 0;
   accent-color: var(--link);
 }
-.side-player-row {
+.side-player-times {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  margin-bottom: 0.1rem;
+}
+/* transport centred; the dock buttons sit at the right */
+.side-player-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 0.25rem;
+}
+.side-player-row .side-player-tools {
+  justify-self: end;
 }
 .side-player .time {
   font-size: 0.65rem;
