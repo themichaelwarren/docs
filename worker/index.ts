@@ -66,13 +66,21 @@ async function readAll(env: Env) {
   return { ...grids, ...extra };
 }
 
+const noStore = (r: Response) => {
+  const out = new Response(r.body, r);
+  out.headers.set('cache-control', 'no-store');
+  return out;
+};
+
 async function content(env: Env, ctx: ExecutionContext): Promise<Response> {
   const cache = caches.default;
   const hit = await cache.match(CONTENT_KEY);
-  if (hit) return hit;
+  if (hit) return noStore(hit);
   try {
     const grids = await readAll(env);
     const body = JSON.stringify(gridsToArchive(grids));
+    // The Worker keeps its own copy for a minute; browsers must always ask again (a zone-wide
+    // browser-cache setting otherwise stretches a plain max-age to hours, hiding new edits)
     const fresh = new Response(body, {
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' },
     });
@@ -80,7 +88,7 @@ async function content(env: Env, ctx: ExecutionContext): Promise<Response> {
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=604800' },
     });
     ctx.waitUntil(Promise.all([cache.put(CONTENT_KEY, fresh.clone()), cache.put(LAST_GOOD_KEY, lastGood)]));
-    return fresh;
+    return noStore(fresh);
   } catch (err) {
     const stale = await cache.match(LAST_GOOD_KEY);
     if (stale) return new Response(stale.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'x-archive': 'stale' } });

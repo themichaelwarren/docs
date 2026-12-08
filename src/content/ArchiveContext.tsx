@@ -14,7 +14,7 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/content', { headers: { accept: 'application/json' } })
+    fetch('/api/content', { headers: { accept: 'application/json' }, cache: 'no-store' })
       .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null))
       .then((data: Archive | null) => {
         if (!cancelled && data?.songs) setState({ archive: data, live: true });
