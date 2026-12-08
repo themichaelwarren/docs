@@ -254,13 +254,62 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // A stream that stalls (a network blip with the screen locked) can sit there for good, and
+  // play() doesn't wake it. Reload the file and carry on from the same spot.
+  const stall = useRef<{ since: number | null; tries: number; timer?: number }>({ since: null, tries: 0 });
+  const reloadHere = useCallback(() => {
+    const el = audio.current;
+    if (!el || !el.getAttribute('src')) return;
+    stall.current.tries++;
+    pendingSeek.current = el.currentTime;
+    el.load();
+    el.play().catch(() => undefined);
+  }, []);
+  const stuck = () => {
+    const el = audio.current;
+    if (!el) return false;
+    return !!el.error || (stall.current.since != null && Date.now() - stall.current.since > 4000);
+  };
+  /** Play, or reload first when the stream is stuck (pressing play again wouldn't help). */
+  const resume = useCallback(() => {
+    const el = audio.current;
+    if (!el || !el.getAttribute('src')) return;
+    autoplay.current = true;
+    if (stuck()) {
+      stall.current.tries = 0;
+      reloadHere();
+    } else el.play().catch(() => undefined);
+  }, [reloadHere]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stalled = useCallback(() => {
+    const el = audio.current;
+    if (!el || el.paused || !autoplay.current) return;
+    if (stall.current.since == null) stall.current.since = Date.now();
+    window.clearTimeout(stall.current.timer);
+    stall.current.timer = window.setTimeout(() => {
+      const e = audio.current;
+      if (e && !e.paused && stall.current.since != null && stall.current.tries < 3) reloadHere();
+    }, 8000);
+  }, [reloadHere]);
+  const progressed = () => {
+    window.clearTimeout(stall.current.timer);
+    stall.current = { since: null, tries: 0 };
+  };
+  // Back on screen: if it hung while locked, start it again without any taps
+  useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState === 'visible' && autoplay.current && stall.current.since != null && stuck()) reloadHere();
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [reloadHere]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const toggle = useCallback(() => {
     const el = audio.current;
     if (!el || !el.src) return;
     autoplay.current = true;
-    if (el.paused) el.play().catch(() => undefined);
+    if (el.paused || stuck()) resume();
     else el.pause();
-  }, []);
+  }, [resume]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Times outside the player are relative to the item (a track's own 0:00)
   const currentRef = useRef(current);
@@ -277,23 +326,34 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState((s) => (i >= 0 && i < s.queue.length ? { ...s, index: i, time: 0 } : s));
   }, []);
 
-  const nextItem = useCallback(() => {
-    setState((s) => {
-      if (s.index + 1 >= s.queue.length) return s;
-      autoplay.current = true;
+  // Step to another queue item, starting it on the element right here, inside the event that
+  // asked (a song ending, ⏭ on the lock screen), not after React re-renders: with the screen
+  // locked iOS may hold that render until the phone wakes, and refuses a play() made later.
+  const stepTo = useCallback((d: 1 | -1) => {
+    const s = stateRef.current;
+    const i = s.index + d;
+    const item = s.queue[i];
+    if (!item) return;
+    autoplay.current = true;
+    const el = audio.current;
+    if (el && item.src) {
+      el.dataset.id = item.id;
+      if (el.getAttribute('src') !== item.src) {
+        pendingSeek.current = item.start ?? null;
+        el.src = item.src;
+      } else {
+        pendingSeek.current = null;
+        el.currentTime = item.start ?? 0;
+      }
+      el.play().catch(() => undefined);
+    } else {
       pendingSeek.current = null;
-      return { ...s, index: s.index + 1, time: 0 };
-    });
+    }
+    stateRef.current = { ...s, index: i, time: 0 };
+    setState((x) => (x.index === s.index ? { ...x, index: i, time: 0 } : x));
   }, []);
-
-  const prevItem = useCallback(() => {
-    setState((s) => {
-      if (s.index === 0) return s;
-      autoplay.current = true;
-      pendingSeek.current = null;
-      return { ...s, index: s.index - 1, time: 0 };
-    });
-  }, []);
+  const nextItem = useCallback(() => stepTo(1), [stepTo]);
+  const prevItem = useCallback(() => stepTo(-1), [stepTo]);
 
   // Track starts (seconds into the item) of a mix with a marked tracklist
   const trackStarts = () =>
@@ -442,10 +502,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         /* action not supported here */
       }
     };
-    set('play', () => {
-      autoplay.current = true;
-      audio.current?.play().catch(() => undefined);
-    });
+    set('play', resume);
     set('pause', () => audio.current?.pause());
     set('stop', () => audio.current?.pause());
     set('nexttrack', next);
@@ -453,7 +510,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     set('seekforward', (d) => seek(relNow() + (d.seekOffset ?? 15)));
     set('seekbackward', (d) => seek(Math.max(0, relNow() - (d.seekOffset ?? 15))));
     set('seekto', (d) => d.seekTime != null && seek(d.seekTime));
-  }, [current, currentTrack, toggle, next, prev, seek]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, currentTrack, resume, next, prev, seek]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Tell the system whether we're playing, so its controls show the right button
   useEffect(() => {
@@ -561,20 +618,42 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }}
         onTimeUpdate={(e) => {
           const t = e.currentTarget.currentTime;
-          set({ time: t });
+          if (!e.currentTarget.paused) progressed();
+          // While the page is hidden (phone locked) nothing shows the time: update it every 5 s,
+          // not 4× a second, so the whole page isn't re-rendering in the background
+          if (!document.hidden || Math.floor(t / 5) !== Math.floor(stateRef.current.time / 5)) set({ time: t });
           // A track inside a mix ends where the next one starts
           const cur = currentRef.current;
           if (cur?.end != null && endedRef.current === cur.id && t < cur.end - 1) endedRef.current = null;
           if (cur?.end != null && t >= cur.end && endedRef.current !== cur.id) {
             endedRef.current = cur.id;
-            if (state.index + 1 < state.queue.length) nextItem();
+            if (stateRef.current.index + 1 < stateRef.current.queue.length) nextItem();
             else e.currentTarget.pause();
           }
         }}
-        onPlay={() => set({ playing: true })}
-        onPause={() => set({ playing: false })}
-        onWaiting={() => set({ buffering: true })}
-        onPlaying={() => set({ buffering: false, playing: true })}
+        // The lock screen's play/pause button follows the element itself, straight away
+        onPlay={() => {
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+          set({ playing: true });
+        }}
+        onPause={() => {
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+          window.clearTimeout(stall.current.timer);
+          set({ playing: false });
+        }}
+        onWaiting={() => {
+          stalled();
+          set({ buffering: true });
+        }}
+        onStalled={stalled}
+        onError={() => {
+          // A dropped connection mid-file: try again from where it got to
+          if (autoplay.current && stall.current.tries < 3) window.setTimeout(reloadHere, 1000);
+        }}
+        onPlaying={() => {
+          progressed();
+          set({ buffering: false, playing: true });
+        }}
         onEnded={() => {
           set({ playing: false });
           nextItem();

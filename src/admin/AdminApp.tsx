@@ -13,7 +13,7 @@ import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/S
 import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
 import { useTheme, type Theme } from '../components/theme';
-import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload, uploadThumbs } from './api';
+import { api, clearToken, getToken, GOOGLE_CLIENT_ID, onAuthExpired, parseTracklist, setToken, tokenExpiry, upload, uploadThumbs } from './api';
 
 type Tab = 'news' | 'songs' | 'mixes' | 'bands' | 'reads';
 type Row = Record<string, string>;
@@ -112,7 +112,7 @@ declare global {
     google?: {
       accounts: {
         id: {
-          initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; auto_select?: boolean }) => void;
+          initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; auto_select?: boolean; login_hint?: string }) => void;
           renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
           prompt: () => void;
         };
@@ -160,6 +160,33 @@ function SignIn({ onToken, error }: { onToken: (t: string) => void; error?: stri
   );
 }
 
+/**
+ * Google sign-ins last an hour. When ours runs out, this sits above the page instead of
+ * swapping it for the sign-in screen, so whatever is open in an editor stays put: one click
+ * (or Google's automatic sign-in, when it can) and Save works again.
+ */
+function ReauthBanner({ email, onToken, error }: { email: string; onToken: (t: string) => void; error?: string }) {
+  const btn = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    loadGis()
+      .then(() => {
+        window.google!.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (r) => onToken(r.credential), auto_select: true, login_hint: email });
+        if (btn.current) window.google!.accounts.id.renderButton(btn.current, { theme: 'outline', size: 'medium', text: 'signin_with' });
+        window.google!.accounts.id.prompt();
+      })
+      .catch(() => undefined);
+  }, [email, onToken]);
+  return (
+    <div className="admin-banner" role="alert">
+      <span>
+        Your sign-in ran out (Google sign-ins last an hour). Nothing you typed is lost: sign in again, then save.
+        {error && <span className="admin-error"> {error}</span>}
+      </span>
+      <div ref={btn} className="admin-banner-btn" />
+    </div>
+  );
+}
+
 // ---------- shell ----------
 
 export default function AdminApp() {
@@ -183,6 +210,39 @@ export default function AdminApp() {
   }, []);
 
   const reload = useCallback(() => api<AdminData>('/archive').then(setData), []);
+
+  // Sign-in running out mid-session: flag it (a timer for the hour, any 401, or coming back to
+  // the tab after the laptop slept) and show the banner, keeping the page as it is.
+  const [expired, setExpired] = useState(false);
+  const [reauthError, setReauthError] = useState<string>();
+  const [signedAt, setSignedAt] = useState(0);
+  useEffect(() => onAuthExpired(() => setExpired(true)), []);
+  useEffect(() => {
+    if (!me) return;
+    const check = () => !getToken() && setExpired(true);
+    const exp = tokenExpiry();
+    const t = exp ? window.setTimeout(check, Math.max(0, exp - Date.now() - 30_000)) : undefined;
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
+    };
+  }, [me, signedAt]);
+  const onReauth = useCallback((t: string) => {
+    setToken(t);
+    api<{ email: string }>('/me')
+      .then(() => {
+        setExpired(false);
+        setReauthError(undefined);
+        setSignedAt(Date.now());
+      })
+      .catch((e) => {
+        clearToken();
+        setReauthError(e.message);
+      });
+  }, []);
 
   useEffect(() => {
     document.title = 'Admin — MW Archives';
@@ -296,6 +356,7 @@ export default function AdminApp() {
         groups={ADMIN_KEYS}
         note="Single keys work whenever you’re not typing in a field; ⌘ ones work anywhere."
       />
+      {expired && <ReauthBanner email={me} onToken={onReauth} error={reauthError} />}
       <main className="admin-main">
         {!data ? (
           <p className="dim">Loading the archive…</p>

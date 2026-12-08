@@ -1126,6 +1126,24 @@ td {
 }
 
 /* ---------- admin ---------- */
+/* Sign-in ran out: sits at the top of the page, which stays as it was underneath */
+.admin-banner {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 2rem;
+  background: var(--link-soft);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.admin-banner-btn {
+  min-height: 32px;
+}
 .admin-signin {
   max-width: 28rem;
   margin: 15vh auto;

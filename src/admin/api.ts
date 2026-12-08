@@ -20,6 +20,27 @@ export function getToken(): string | null {
 export const setToken = (t: string) => sessionStorage.setItem(KEY, t);
 export const clearToken = () => sessionStorage.removeItem(KEY);
 
+/** When the saved sign-in runs out (ms epoch), from the Google ID token's exp. */
+export function tokenExpiry(t: string | null = sessionStorage.getItem(KEY)): number | null {
+  if (!t) return null;
+  try {
+    return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000;
+  } catch {
+    return null;
+  }
+}
+
+// The server said our sign-in is no good (any more): the admin shows a "Sign in again" banner.
+const expiredListeners = new Set<() => void>();
+export function onAuthExpired(fn: () => void) {
+  expiredListeners.add(fn);
+  return () => void expiredListeners.delete(fn);
+}
+function authExpired() {
+  clearToken();
+  expiredListeners.forEach((fn) => fn());
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -40,7 +61,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401) clearToken();
+    if (res.status === 401) authExpired();
     throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`);
   }
   return data as T;
@@ -75,7 +96,7 @@ function putWithProgress<T>(path: string, body: Blob, type: string, onBytes: (lo
         onBytes(body.size);
         resolve(data as T);
       } else {
-        if (xhr.status === 401) clearToken();
+        if (xhr.status === 401) authExpired();
         reject(new ApiError(xhr.status, (data as { error?: string }).error ?? `HTTP ${xhr.status}`));
       }
     };
