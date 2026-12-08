@@ -846,6 +846,7 @@ td {
 }
 .player-controls {
   display: flex;
+  align-items: center; /* Prev / Next sit on Play's centre line, whatever their sizes */
   gap: 0.25rem;
 }
 .player-controls button {
