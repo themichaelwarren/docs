@@ -45,7 +45,7 @@ const en = {
   contactAnother: 'Send another',
   contactError: 'That didn’t send. Please try again in a moment.',
   linkCopied: 'Link copied',
-  copyTrackLink: 'Copy link to this track',
+  copyTrackLink: 'Copy link to track',
   subscribe: 'Subscribe',
   subscribeHint: 'Get new mixes in your podcast app',
   podcastApple: 'Apple Podcasts',
