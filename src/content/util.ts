@@ -44,6 +44,41 @@ export function toSeconds(t: string): number {
   return parts.reduce((acc, n) => acc * 60 + n, 0);
 }
 
+/** One file of an entry's audio, placed on the entry's timeline (seconds). */
+export interface AudioPart {
+  src: string;
+  start: number;
+  end?: number;
+}
+
+/**
+ * An entry's audio files. Usually the cell is one URL. A mix too long for one file lists its
+ * files one per line, each with where it starts in the mix, and may end with a line holding
+ * just the mix's total length:
+ *   0:00:00 https://…/500-01.m4a
+ *   3:24:17 https://…/500-02.m4a
+ *   34:52:10
+ * Track times in the tracklist count from the start of the whole mix.
+ */
+export function audioParts(audio: string | undefined): AudioPart[] {
+  const lines = (audio ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 1 && !/\s/.test(lines[0])) return [{ src: lines[0], start: 0 }];
+  const parts: AudioPart[] = [];
+  let total: number | undefined;
+  for (const l of lines) {
+    const m = /^(\d+(?::\d{1,2}){1,2})(?:\s+(\S+))?$/.exec(l);
+    if (!m) continue;
+    if (m[2]) parts.push({ src: m[2], start: toSeconds(m[1]) });
+    else total = toSeconds(m[1]);
+  }
+  parts.sort((a, b) => a.start - b.start);
+  parts.forEach((p, i) => (p.end = parts[i + 1]?.start ?? total));
+  return parts;
+}
+
+/** The part playing at `t` seconds into the entry. */
+export const partAt = (parts: AudioPart[], t: number) => parts.filter((p) => p.start <= t + 0.001).pop() ?? parts[0];
+
 export function fmtTime(s: number): string {
   if (!isFinite(s) || s < 0) s = 0;
   const h = Math.floor(s / 3600);

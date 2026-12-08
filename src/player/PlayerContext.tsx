@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Track } from '../content/types';
-import { isTime, pathOf, thumb, toSeconds } from '../content/util';
+import { audioParts, isTime, partAt, pathOf, thumb, toSeconds } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
 
 /**
@@ -187,6 +187,30 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     });
   }, [archive]);
 
+  // Times here are on the item's whole timeline. Most items are one file; a mix too long for
+  // one file is several (audioParts), played back to back as one: `offset` is where the
+  // loaded file starts in the mix, and pendingSeek is a mix time applied once a file loads.
+  const offset = useRef(0);
+  const mixNow = () => offset.current + (audio.current?.currentTime ?? 0);
+  /** Put the playhead at mix time t of item, loading the file that holds it if needed. */
+  const place = (item: PlayerItem, t: number, play: boolean) => {
+    const el = audio.current;
+    if (!el) return;
+    const part = partAt(audioParts(item.src), t);
+    if (!part) return;
+    el.dataset.id = item.id;
+    if (el.getAttribute('src') !== part.src) {
+      offset.current = part.start;
+      pendingSeek.current = t;
+      el.src = part.src;
+      el.load();
+    } else {
+      pendingSeek.current = null;
+      el.currentTime = Math.max(0, t - part.start);
+    }
+    if (play) el.play().catch(() => undefined);
+  };
+
   // Load a new source when the current item changes
   useEffect(() => {
     const el = audio.current;
@@ -196,16 +220,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       el.load();
       return;
     }
-    if (el.getAttribute('src') !== current.src) {
-      el.dataset.id = current.id;
-      if (pendingSeek.current == null && current.start) pendingSeek.current = current.start;
-      el.src = current.src;
-      el.load();
-    } else if (el.dataset.id !== current.id) {
-      // Same file (another track from the same mix): just move the playhead
-      el.dataset.id = current.id;
-      el.currentTime = pendingSeek.current ?? current.start ?? 0;
-      pendingSeek.current = null;
+    const part = partAt(audioParts(current.src), pendingSeek.current ?? current.start ?? 0);
+    if (el.getAttribute('src') !== part?.src || el.dataset.id !== current.id) {
+      // A new file, or another track from the same mix (then just the playhead moves)
+      place(current, pendingSeek.current ?? current.start ?? 0, false);
     }
     if (autoplay.current) el.play().catch(() => undefined);
   }, [current?.id, current?.src]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -221,9 +239,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const i = s.queue.findIndex((q) => q.id === item.id);
       if (i === s.index && audio.current?.dataset.id === item.id) {
         // already loaded: just seek / resume
-        if (at != null && audio.current) audio.current.currentTime = base + at;
-        audio.current?.play().catch(() => undefined);
-        pendingSeek.current = null;
+        if (at != null) place(item, base + at, true);
+        else audio.current?.play().catch(() => undefined);
+        if (at == null) pendingSeek.current = null;
         return s;
       }
       if (i >= 0) return { ...s, index: i, time: 0 };
@@ -261,7 +279,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const el = audio.current;
     if (!el || !el.getAttribute('src')) return;
     stall.current.tries++;
-    pendingSeek.current = el.currentTime;
+    pendingSeek.current = mixNow();
     el.load();
     el.play().catch(() => undefined);
   }, []);
@@ -315,8 +333,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const currentRef = useRef(current);
   currentRef.current = current;
   const seek = useCallback((t: number) => {
-    const abs = (currentRef.current?.start ?? 0) + t;
-    if (audio.current) audio.current.currentTime = abs;
+    const cur = currentRef.current;
+    const abs = (cur?.start ?? 0) + t;
+    // In a mix of several files this may load another one: keep playing if it was
+    if (cur) place(cur, abs, !!audio.current && !audio.current.paused);
     set({ time: abs });
   }, []);
 
@@ -337,15 +357,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     autoplay.current = true;
     const el = audio.current;
     if (el && item.src) {
-      el.dataset.id = item.id;
-      if (el.getAttribute('src') !== item.src) {
-        pendingSeek.current = item.start ?? null;
-        el.src = item.src;
-      } else {
-        pendingSeek.current = null;
-        el.currentTime = item.start ?? 0;
-      }
-      el.play().catch(() => undefined);
+      place(item, item.start ?? 0, true);
     } else {
       pendingSeek.current = null;
     }
@@ -361,7 +373,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .filter((t) => isTime(t.time))
       .map((t) => toSeconds(t.time))
       .sort((a, b) => a - b);
-  const relNow = () => (audio.current?.currentTime ?? 0) - (currentRef.current?.start ?? 0);
+  const relNow = () => mixNow() - (currentRef.current?.start ?? 0);
 
   const next = useCallback(() => {
     const now = relNow();
@@ -410,7 +422,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const swapCurrent = useCallback((item: PlayerItem) => {
     const el = audio.current;
-    pendingSeek.current = el ? el.currentTime : null;
+    pendingSeek.current = el ? mixNow() : null;
     setState((s) => {
       if (!s.queue[s.index]) return s;
       const queue = [...s.queue];
@@ -611,13 +623,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         onLoadedMetadata={(e) => {
           const el = e.currentTarget;
           if (pendingSeek.current != null) {
-            el.currentTime = pendingSeek.current;
+            el.currentTime = Math.max(0, pendingSeek.current - offset.current);
             pendingSeek.current = null;
           }
-          set({ duration: el.duration });
+          // A mix of several files is as long as all of them
+          const parts = audioParts(currentRef.current?.src);
+          const last = parts[parts.length - 1];
+          set({ duration: parts.length > 1 ? (last?.end ?? (el.getAttribute('src') === last?.src ? offset.current + el.duration : last.start)) : el.duration });
         }}
         onTimeUpdate={(e) => {
-          const t = e.currentTarget.currentTime;
+          const t = offset.current + e.currentTarget.currentTime;
           if (!e.currentTarget.paused) progressed();
           // While the page is hidden (phone locked) nothing shows the time: update it every 5 s,
           // not 4× a second, so the whole page isn't re-rendering in the background
@@ -655,6 +670,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           set({ buffering: false, playing: true });
         }}
         onEnded={() => {
+          // The next file of a mix in several, straight on (in this event: see stepTo)
+          const cur = currentRef.current;
+          const parts = audioParts(cur?.src);
+          const after = parts.find((p) => p.start > offset.current + 0.5);
+          if (cur && after && (cur.end == null || after.start < cur.end)) return place(cur, after.start, true);
           set({ playing: false });
           nextItem();
         }}

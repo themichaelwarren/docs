@@ -4,7 +4,7 @@
  */
 import type { Archive, Lang, Mix, Song } from '../src/content/types';
 import { STRINGS } from '../src/i18n/strings';
-import { isTime, pathOf, showTime, START_TAG, thumb } from '../src/content/util';
+import { audioParts, isTime, pathOf, showTime, START_TAG, thumb } from '../src/content/util';
 
 export const SITE = 'https://themichaelwarren.com';
 
@@ -93,7 +93,7 @@ export function pageMeta(a: Archive, pathname: string, search: URLSearchParams):
       description = (pick(mix, 'description', lang) || (lang === 'ja' ? 'DJミックス' : 'A DJ mix')) + tracks;
       image = img(mix.image) ?? image;
       type = 'music.playlist';
-      audio = mix.audio || undefined;
+      audio = audioParts(mix.audio)[0]?.src; // a mix in several files: its first
       // A shared track: /mixes/slug?t=3
       const n = Number(search.get('t'));
       const tr = n ? mix.tracks.find((x) => x.n === n) : undefined;

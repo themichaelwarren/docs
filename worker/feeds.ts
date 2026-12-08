@@ -4,7 +4,7 @@
  */
 import { marked } from 'marked';
 import type { Archive, Lang, Mix } from '../src/content/types';
-import { isTime, pathOf, showTime } from '../src/content/util';
+import { audioParts, isTime, pathOf, showTime } from '../src/content/util';
 import { SITE } from './meta';
 
 const MEDIA_BASE = 'https://media.themichaelwarren.com/';
@@ -53,13 +53,14 @@ async function sizes(bucket: R2Bucket, urls: string[]) {
 
 export async function mixesFeed(a: Archive, lang: Lang, bucket: R2Bucket): Promise<string> {
   const mixes = a.mixes.filter((m) => m.audio).sort((x, y) => y.date.localeCompare(x.date));
-  const len = await sizes(bucket, mixes.map((m) => m.audio));
+  const len = await sizes(bucket, mixes.flatMap((m) => audioParts(m.audio).map((p) => p.src)));
   const self = `${SITE}/feeds/${lang === 'ja' ? 'mixes-ja' : 'mixes'}.xml`;
   const cover = mixes.find((m) => m.image)?.image ?? `${SITE}/mw-logo.png`;
   const title = lang === 'ja' ? 'マイケル・ウォーレン — ミックス' : 'Michael Warren — Mixes';
   const about = lang === 'ja' ? 'マイケル・ウォーレンのDJミックス。音と色の小さなタイムカプセル。' : 'DJ mixes from Michael Warren: little time capsules of sound and color.';
 
-  const items = mixes.map((m) => {
+  // A podcast episode is one file: a mix in several files is an episode per file
+  const items = mixes.flatMap((m) => audioParts(m.audio).map((part, k, all) => {
     const link = `${SITE}/${lang}${pathOf(m)}`;
     const desc = pick(m, 'description', lang);
     const notes = pick(m, 'notes', lang);
@@ -68,11 +69,11 @@ export async function mixesFeed(a: Archive, lang: Lang, bucket: R2Bucket): Promi
       .join('\n');
     const text = [desc, tracklistText(m)].filter(Boolean).join('\n\n');
     return `    <item>
-      <title>${xml(titleOf(m, lang))}</title>
+      <title>${xml(titleOf(m, lang) + (all.length > 1 ? ` (${k + 1}/${all.length})` : ''))}</title>
       <link>${xml(link)}</link>
-      <guid isPermaLink="false">${xml(m.audio)}</guid>
+      <guid isPermaLink="false">${xml(part.src)}</guid>
       <pubDate>${rfc822(m.date)}</pubDate>
-      <enclosure url="${xml(m.audio)}" length="${len.get(m.audio) ?? 0}" type="${audioType(m.audio)}" />
+      <enclosure url="${xml(part.src)}" length="${len.get(part.src) ?? 0}" type="${audioType(part.src)}" />
       <description>${cdata(text)}</description>
       <content:encoded>${cdata(html)}</content:encoded>
       <itunes:summary>${cdata(text)}</itunes:summary>
@@ -80,7 +81,7 @@ export async function mixesFeed(a: Archive, lang: Lang, bucket: R2Bucket): Promi
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:explicit>false</itunes:explicit>
     </item>`;
-  });
+  }));
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">

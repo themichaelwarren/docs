@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Archive, Track } from '../content/types';
-import { allTags, day, isTime, stamp, START_TAG } from '../content/util';
+import { allTags, audioParts, day, isTime, stamp, START_TAG } from '../content/util';
 import MarkTool from './MarkTool';
 import Art from '../components/Art';
 import UploadPanel, { type UploadState } from './UploadPanel';
@@ -1625,7 +1625,7 @@ function FieldInput({
       return (
         <div className="admin-file">
           {f.type === 'image' && value && <img src={value} alt="" />}
-          {f.type === 'audio' && value && <audio controls preload="none" src={value} />}
+          {f.type === 'audio' && value && <audio controls preload="none" src={audioParts(value)[0]?.src} />}
           <input
             type="file"
             accept={f.type === 'audio' ? 'audio/*' : 'image/*'}
@@ -1636,7 +1636,18 @@ function FieldInput({
               e.target.value = '';
             }}
           />
-          <input id={id} value={value} placeholder="…or paste a URL" onChange={(e) => onChange(e.target.value)} />
+          {/* A mix in several files lists them one per line ("0:00:00 URL", then a line with the total length) */}
+          {f.type === 'audio' && value.includes('\n') ? (
+            <>
+              <textarea id={id} value={value} rows={Math.min(14, value.split('\n').length + 1)} spellCheck={false} onChange={(e) => onChange(e.target.value)} />
+              <p className="dim small">
+                {audioParts(value).length} files, played one after another as one mix. Each line: where the file starts in the mix, then its URL; the last line is the
+                mix's total length.
+              </p>
+            </>
+          ) : (
+            <input id={id} value={value} placeholder="…or paste a URL" onChange={(e) => onChange(e.target.value)} />
+          )}
         </div>
       );
     case 'tags': {
