@@ -70,6 +70,12 @@ interface PlayerApi extends PlayerState {
   pane: PlayerPane;
   setPane: (p: PlayerPane) => void;
   clear: () => void;
+  /** Close the player (stop, empty the queue), keeping what was there so undoClose can bring it back. */
+  close: () => void;
+  /** What close() put away, while it can still be undone. */
+  closed: { queue: PlayerItem[]; index: number; time: number } | null;
+  undoClose: () => void;
+  forgetClosed: () => void;
   /** Empty Up next but keep what's playing (and History). */
   clearUpcoming: () => void;
   /** Forget what's already played. */
@@ -377,6 +383,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, queue: [], index: 0, time: 0, playing: false, duration: 0 }));
   }, []);
 
+  const [closed, setClosed] = useState<{ queue: PlayerItem[]; index: number; time: number } | null>(null);
+  const close = useCallback(() => {
+    const s = stateRef.current;
+    if (!s.queue.length) return;
+    setClosed({ queue: s.queue, index: s.index, time: s.time });
+    clear();
+  }, [clear]);
+  const undoClose = useCallback(() => {
+    setClosed((c) => {
+      if (c) {
+        // same way a reload restores the saved queue: load it paused, at the same spot
+        pendingSeek.current = c.time || null;
+        if (audio.current) audio.current.dataset.id = '';
+        setState((s) => ({ ...s, queue: c.queue, index: c.index, time: c.time, playing: false }));
+      }
+      return null;
+    });
+  }, []);
+  const forgetClosed = useCallback(() => setClosed(null), []);
+
   // Which track of a mix is playing, from the tracklist's timestamps
   const currentTrack = useMemo(() => {
     const tracks = current?.tracks;
@@ -499,6 +525,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     jump,
     remove,
     clear,
+    close,
+    closed,
+    undoClose,
+    forgetClosed,
     clearUpcoming,
     clearHistory,
     move,

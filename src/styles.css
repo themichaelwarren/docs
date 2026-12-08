@@ -4862,3 +4862,37 @@ body.is-col-resizing iframe {
 .show-editor input[aria-invalid='true'] {
   border-color: var(--danger, #c0392b);
 }
+
+/* ---------- "Player closed · Undo" ---------- */
+.closed-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  font-size: 0.85rem;
+  background: var(--head);
+  color: var(--bg, #fff);
+  border-radius: 999px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  animation: toast-in 0.18s ease-out;
+}
+.closed-toast .linkish {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.closed-toast .icon-btn {
+  color: inherit;
+  opacity: 0.7;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+  }
+}

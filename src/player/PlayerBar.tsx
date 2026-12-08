@@ -401,11 +401,39 @@ export default function PlayerBar() {
           <button className="icon-btn show-panel-btn panel-only" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
           </button>
-          <button className="icon-btn player-close" onClick={() => p.clear()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
+          <button className="icon-btn player-close" onClick={() => p.close()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
             <CloseIcon />
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** After the player is closed: "Player closed · Undo" for a few seconds. */
+export function ClosedToast() {
+  const p = usePlayer();
+  const t = useT();
+  const { closed, forgetClosed, current } = p;
+  useEffect(() => {
+    if (!closed) return;
+    const id = setTimeout(forgetClosed, 8000);
+    return () => clearTimeout(id);
+  }, [closed, forgetClosed]);
+  // playing something new means there's nothing to undo
+  useEffect(() => {
+    if (current && closed) forgetClosed();
+  }, [current, closed, forgetClosed]);
+  if (!closed) return null;
+  return (
+    <div className="closed-toast" role="status">
+      <span>{t.playerClosed}</span>
+      <button className="linkish" onClick={p.undoClose}>
+        {t.undo}
+      </button>
+      <button className="icon-btn" onClick={forgetClosed} aria-label={t.close}>
+        <CloseIcon />
+      </button>
     </div>
   );
 }
@@ -460,7 +488,7 @@ export function SidePlayer() {
           <button className="icon-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
           </button>
-          <button className="icon-btn player-close" onClick={() => p.clear()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
+          <button className="icon-btn player-close" onClick={() => p.close()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
             <CloseIcon />
           </button>
         </span>
@@ -757,7 +785,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                 <MiniIcon />
               </button>
               {c && (
-                <button className="icon-btn player-close" onClick={() => p.clear()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
+                <button className="icon-btn player-close" onClick={() => p.close()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
                   <CloseIcon />
                 </button>
               )}

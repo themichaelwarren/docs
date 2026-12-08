@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { allEntries, day } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
-import PlayerBar, { DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
+import PlayerBar, { ClosedToast, DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import { Logo } from './bits';
@@ -317,6 +317,7 @@ export default function Layout() {
         note={lang === 'ja' ? '入力欄にいる間は、⌘付きのもの以外は効きません。' : 'Single keys work whenever you’re not typing in a box.'}
       />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} actions={searchActions} onAction={runAction} />
+      <ClosedToast />
     </div>
   );
 }
