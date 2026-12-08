@@ -4896,3 +4896,16 @@ body.is-col-resizing iframe {
     transform: translate(-50%, 0.5rem);
   }
 }
+.side-player-top .side-player-close {
+  flex: none;
+  align-self: flex-start;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  margin: -0.25rem -0.25rem 0 0;
+  color: var(--dim);
+}
+.side-player-top .side-player-close svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}

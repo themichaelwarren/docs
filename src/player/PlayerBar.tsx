@@ -464,6 +464,10 @@ export function SidePlayer() {
             </Marquee>
           </div>
         </div>
+        {/* the only place the player closes: shrink it to this card first */}
+        <button className="icon-btn player-close side-player-close" onClick={() => p.close()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
+          <CloseIcon />
+        </button>
       </div>
       <input
         className="side-player-seek"
@@ -487,9 +491,6 @@ export function SidePlayer() {
           </button>
           <button className="icon-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
-          </button>
-          <button className="icon-btn player-close" onClick={() => p.close()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
-            <CloseIcon />
           </button>
         </span>
       </div>
@@ -784,11 +785,6 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
               <button className="icon-btn" onClick={() => p.setDock('mini')} {...tip(t.dockMini, 'mini')}>
                 <MiniIcon />
               </button>
-              {c && (
-                <button className="icon-btn player-close" onClick={() => p.close()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
-                  <CloseIcon />
-                </button>
-              )}
             </>
           )}
         </span>
