@@ -401,6 +401,9 @@ export default function PlayerBar() {
           <button className="icon-btn show-panel-btn panel-only" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
           </button>
+          <button className="icon-btn player-close" onClick={() => p.clear()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
+            <CloseIcon />
+          </button>
         </div>
       </div>
     </div>
@@ -456,6 +459,9 @@ export function SidePlayer() {
           </button>
           <button className="icon-btn" onClick={() => p.setDock('panel')} {...tip(t.dockPanel, 'mini')} aria-label={t.dockPanel}>
             <PanelRightIcon />
+          </button>
+          <button className="icon-btn player-close" onClick={() => p.clear()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
+            <CloseIcon />
           </button>
         </span>
       </div>
@@ -750,6 +756,11 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
               <button className="icon-btn" onClick={() => p.setDock('mini')} {...tip(t.dockMini, 'mini')}>
                 <MiniIcon />
               </button>
+              {c && (
+                <button className="icon-btn player-close" onClick={() => p.clear()} {...tip(t.closePlayer)} aria-label={t.closePlayer}>
+                  <CloseIcon />
+                </button>
+              )}
             </>
           )}
         </span>

@@ -543,6 +543,10 @@ td {
   border-top: 1px dashed var(--link);
   border-bottom: 1px dashed var(--link);
 }
+/* rows share one border: the row above's solid line would win over the dashed top */
+.tracks tr:has(+ tr.is-target) td {
+  border-bottom-style: none;
+}
 .tracks tr.is-target td:first-child {
   border-left: 1px dashed var(--link);
 }

@@ -13,6 +13,35 @@ import Tooltips from './Tooltips';
 import Sidebar from './Sidebar';
 import { useTheme, type Theme } from './theme';
 
+/** Desktop window too narrow for sidebar + page + the docked player panel side by side. */
+function useCrowded(panelOpen: boolean) {
+  const [crowded, setCrowded] = useState(false);
+  useEffect(() => {
+    if (!panelOpen) return setCrowded(false);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const check = () => {
+      const w = window.innerWidth;
+      const panel = document.querySelector('.full-player.is-dock')?.getBoundingClientRect().width || 22 * rem;
+      // 60rem and under, the panel is already replaced by the bottom bar
+      setCrowded(w > 60 * rem && w < 17 * rem + panel + 42 * rem);
+    };
+    check();
+    // the panel may mount just after this runs; watch it once it's there (it can be dragged wider)
+    const ro = new ResizeObserver(check);
+    const raf = requestAnimationFrame(() => {
+      const el = document.querySelector('.full-player.is-dock');
+      if (el) ro.observe(el);
+    });
+    window.addEventListener('resize', check);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener('resize', check);
+    };
+  }, [panelOpen]);
+  return crowded;
+}
+
 export default function Layout() {
   const t = useT();
   const lang = useLang();
@@ -34,12 +63,23 @@ export default function Layout() {
   const [peek, setPeek] = useState(false);
   const shuffle = useShuffle();
   const shuffleModes = useShuffleModes();
-  const toggleSide = () =>
+  // With the player panel open on a narrow desktop window, tuck the sidebar away so the page keeps
+  // room to read. Not saved: widen the window (or close the panel) and it comes back.
+  const crowded = useCrowded(!!player.current && player.dock === 'panel');
+  const [forceSide, setForceSide] = useState(false);
+  const autoHidden = crowded && !sideHidden && !forceSide;
+  const hidden = sideHidden || autoHidden;
+  useEffect(() => {
+    if (!crowded) setForceSide(false);
+  }, [crowded]);
+  const toggleSide = () => {
+    setPeek(false);
+    if (crowded && !sideHidden) return setForceSide((f) => !f); // just for now, while it's tight
     setSideHidden((h) => {
       localStorage.setItem('tmw.side', h ? 'shown' : 'hidden');
-      setPeek(false);
       return !h;
     });
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -126,11 +166,11 @@ export default function Layout() {
 
   return (
     <div
-      className={`shell${player.current ? ' has-player' : ''}${navOpen ? ' nav-open' : ''}${sideHidden ? ' side-hidden' : ''}${peek ? ' side-peek' : ''}${
-        player.current ? (player.dock === 'panel' ? ' dock-panel' : sideHidden ? ' dock-bar' : ' dock-mini') : ''
+      className={`shell${player.current ? ' has-player' : ''}${navOpen ? ' nav-open' : ''}${hidden ? ' side-hidden' : ''}${peek ? ' side-peek' : ''}${
+        player.current ? (player.dock === 'panel' ? ' dock-panel' : hidden ? ' dock-bar' : ' dock-mini') : ''
       }`}
     >
-      {sideHidden && <div className="side-edge" onMouseEnter={() => setPeek(true)} aria-hidden="true" />}
+      {hidden && <div className="side-edge" onMouseEnter={() => setPeek(true)} aria-hidden="true" />}
       <aside className="side" onMouseLeave={() => setPeek(false)}>
         <div className="side-head">
           <Link to={href('/')} className="site-title" aria-label={t.siteTitle} title={t.siteTitle}>
@@ -217,12 +257,12 @@ export default function Layout() {
             </button>
           </div>
         </div>
-        {player.dock === 'mini' && !sideHidden && <SidePlayer />}
+        {player.dock === 'mini' && !hidden && <SidePlayer />}
       </aside>
 
       <div className="main">
         <header className="topbar">
-          {sideHidden && (
+          {hidden && (
             <Link to={href('/')} className="top-logo show-desktop" aria-label={t.siteTitle} title={t.siteTitle}>
               <Logo />
             </Link>
@@ -230,8 +270,8 @@ export default function Layout() {
           <button
             className="side-toggle icon-btn show-desktop"
             onClick={toggleSide}
-            {...tip(sideHidden ? t.showSidebar : t.hideSidebar, 'sidebar')}
-            aria-label={sideHidden ? t.showSidebar : t.hideSidebar}
+            {...tip(hidden ? t.showSidebar : t.hideSidebar, 'sidebar')}
+            aria-label={hidden ? t.showSidebar : t.hideSidebar}
           >
             <SidebarIcon />
           </button>
