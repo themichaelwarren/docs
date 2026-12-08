@@ -538,20 +538,23 @@ td {
   color: var(--link);
   background: var(--link-soft);
 }
-/* A linked track (#t2): one dashed box around the whole row */
+/* A linked track (#t2): the playing-row blue, fading out once you've seen where the link landed */
 .tracks tr.is-target td {
-  border-top: 1px dashed var(--link);
-  border-bottom: 1px dashed var(--link);
+  background: var(--link-soft);
+  animation: target-fade 1.2s ease-out 2.5s forwards;
 }
-/* rows share one border: the row above's solid line would win over the dashed top */
-.tracks tr:has(+ tr.is-target) td {
-  border-bottom-style: none;
+.tracks tr.is-target.is-current td {
+  animation: none;
 }
-.tracks tr.is-target td:first-child {
-  border-left: 1px dashed var(--link);
+@keyframes target-fade {
+  to {
+    background: transparent;
+  }
 }
-.tracks tr.is-target td:last-child {
-  border-right: 1px dashed var(--link);
+@media (prefers-reduced-motion: reduce) {
+  .tracks tr.is-target td {
+    animation-duration: 0.01s;
+  }
 }
 .catalogue.compact td {
   padding: 0.3rem 0.6rem 0.3rem 0;
