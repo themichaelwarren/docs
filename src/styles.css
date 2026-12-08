@@ -4991,3 +4991,10 @@ body.is-col-resizing iframe {
     box-shadow: -12px 0 40px rgba(0, 0, 0, 0.18);
   }
 }
+/* the show form is narrower in the drawer: date, venue and city stack in two columns */
+.in-drawer .show-editor-row {
+  grid-template-columns: minmax(8rem, 10rem) 1fr;
+}
+.in-drawer .show-editor-row .admin-field:last-child {
+  grid-column: 1 / -1;
+}

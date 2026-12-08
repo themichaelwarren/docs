@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Archive, Show } from '../content/types';
 import { keyTip, MOD } from '../components/Shortcuts';
@@ -34,7 +34,11 @@ function used(shows: Show[], pick: (s: Show) => string) {
   return [...n].sort((a, b) => b[1] - a[1]).map(([v]) => v);
 }
 
-/** The shows tab: a filterable table, and a form for one show (/admin/shows/SHOW-012 or /new). */
+/** Unsaved edits in the open show form, so switching shows can ask first. */
+const dirtyRef = { current: false };
+type Opener = (acc: string | null, from?: string) => void;
+
+/** The shows tab: a filterable table with a drawer editor (?edit=SHOW-012 or ?edit=new); /admin/shows/SHOW-012 is the full page. */
 export default function ShowsAdmin({ data, onSaved }: { data: Data; onSaved: () => Promise<void> }) {
   const { acc } = useParams();
   return acc ? <ShowEditor key={acc} data={data} acc={acc} onSaved={onSaved} /> : <ShowTable data={data} onSaved={onSaved} />;
@@ -48,7 +52,27 @@ function ShowTable({ data, onSaved }: { data: Data; onSaved: () => Promise<void>
   const year = params.get('year') ?? '';
   const [busy, setBusy] = useState<string | null>(null);
   const [sel, setSel] = useState(-1);
-  const nav = useNavigate();
+  const editing = params.get('edit');
+  const open: Opener = useCallback(
+    (acc, from) => {
+      if (acc === params.get('edit') && !from) return;
+      if (dirtyRef.current && !confirm('Leave without saving your changes?')) return;
+      dirtyRef.current = false;
+      setParams(
+        (p) => {
+          if (acc) p.set('edit', acc);
+          else p.delete('edit');
+          if (from) p.set('from', from);
+          else p.delete('from');
+          return p;
+        },
+        { replace: true },
+      );
+    },
+    [params, setParams],
+  );
+  const openRef = useRef(open);
+  openRef.current = open;
   const set = (k: string, v: string) =>
     setParams(
       (p) => {
@@ -70,28 +94,39 @@ function ShowTable({ data, onSaved }: { data: Data; onSaved: () => Promise<void>
   );
   const unnumbered = shows.filter((s) => !s.accession).length;
 
-  // J / K move through rows, Enter opens one
+  // J / K move through rows (and, with the drawer open, open the next one); Enter opens; Esc closes
   const listRef = useRef(list);
   listRef.current = list;
+  const editingRef = useRef(editing);
+  editingRef.current = editing;
+  const selRef = useRef(sel);
+  selRef.current = sel;
+  useEffect(() => {
+    const i = list.findIndex((s) => s.accession === editing);
+    if (editing && i >= 0) setSel(i);
+  }, [editing]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (/INPUT|TEXTAREA|SELECT/.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const n = listRef.current.length;
-      if (e.key === 'j') setSel((i) => Math.min(n - 1, i + 1));
-      else if (e.key === 'k') setSel((i) => Math.max(0, i - 1));
-      else if (e.key === 'Enter') {
-        setSel((i) => {
-          const s = listRef.current[i];
-          if (s?.accession) nav(`/admin/shows/${s.accession}`);
-          return i;
-        });
+      if (/INPUT|TEXTAREA|SELECT/.test(el.tagName) || el.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+      const l = listRef.current;
+      if (e.key === 'j' || e.key === 'k') {
+        const ed = editingRef.current;
+        const from = ed && ed !== 'new' ? l.findIndex((s) => s.accession === ed) : selRef.current;
+        const n = Math.max(0, Math.min(l.length - 1, (from < 0 && e.key === 'k' ? l.length : from) + (e.key === 'j' ? 1 : -1)));
+        setSel(n);
+        if (ed && l[n]?.accession) openRef.current(l[n].accession);
+      } else if (e.key === 'Enter') {
+        const s = l[selRef.current];
+        if (s?.accession) openRef.current(s.accession);
+      } else if (e.key === 'Escape' && editingRef.current) {
+        openRef.current(null);
       } else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [nav]);
+  }, []);
   useEffect(() => {
     document.querySelector('.shows-admin tbody tr.is-sel')?.scrollIntoView({ block: 'nearest' });
   }, [sel]);
@@ -107,12 +142,13 @@ function ShowTable({ data, onSaved }: { data: Data; onSaved: () => Promise<void>
   };
 
   return (
-    <div className="shows-admin">
+    <div className={`admin-split${editing ? ' has-drawer' : ''}`}>
+    <div className="shows-admin admin-split-list">
       <h1>
         Shows <span className="dim small">{shows.length}</span>{' '}
-        <Link to="/admin/shows/new" className="play-btn small" {...keyTip('Add a show')}>
+        <button className="play-btn small" onClick={() => open('new')} {...keyTip('Add a show')}>
           + New show
-        </Link>
+        </button>
       </h1>
       <p className="dim small">
         The sheet’s <code>shows</code> tab. Band pages list their shows, and <a href="/en/shows" target="_blank" rel="noopener">/shows ↗</a> lists them all. Rows can also be typed straight into the sheet: leave <em>accession</em> blank and number them here.
@@ -162,11 +198,33 @@ function ShowTable({ data, onSaved }: { data: Data; onSaved: () => Promise<void>
             const draft = s.accession && data.published[s.accession] === false;
             const to = s.accession ? `/admin/shows/${s.accession}` : '';
             return (
-              <tr key={s.accession || `${s.date}-${s.venue}-${i}`} className={`${i === sel ? 'is-sel' : ''}${draft ? ' is-draft' : ''}`} onClick={() => to && nav(to)} style={{ cursor: to ? 'pointer' : undefined }}>
+              <tr
+                key={s.accession || `${s.date}-${s.venue}-${i}`}
+                className={`${i === sel ? 'is-sel' : ''}${draft ? ' is-draft' : ''}${s.accession && s.accession === editing ? ' is-open' : ''}${to ? ' is-clickable' : ''}`}
+                onClick={(ev) => {
+                  if (!s.accession || (ev.target as HTMLElement).closest('a')) return;
+                  setSel(i);
+                  open(s.accession);
+                }}
+              >
                 <td className="acc nowrap">{s.accession || <span className="dim">new</span>}</td>
                 <td className="nowrap">{s.date}</td>
                 <td>
-                  {to ? <Link to={to}>{s.venue || <span className="dim">(no venue)</span>}</Link> : s.venue}
+                  {to ? (
+                    <Link
+                      to={to}
+                      onClick={(ev) => {
+                        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+                        ev.preventDefault();
+                        setSel(i);
+                        open(s.accession);
+                      }}
+                    >
+                      {s.venue || <span className="dim">(no venue)</span>}
+                    </Link>
+                  ) : (
+                    s.venue
+                  )}
                   {draft && <span className="badge small"> draft</span>}
                 </td>
                 <td className="dim hide-narrow">{s.city}</td>
@@ -179,10 +237,16 @@ function ShowTable({ data, onSaved }: { data: Data; onSaved: () => Promise<void>
         </tbody>
       </table>
     </div>
+      {editing && (
+        <aside className="admin-drawer" aria-label={`Edit ${editing}`}>
+          <ShowEditor key={`${editing}/${params.get('from') ?? ''}`} data={data} acc={editing} onSaved={onSaved} drawer={open} />
+        </aside>
+      )}
+    </div>
   );
 }
 
-function ShowEditor({ data, acc, onSaved }: { data: Data; acc: string; onSaved: () => Promise<void> }) {
+function ShowEditor({ data, acc, onSaved, drawer }: { data: Data; acc: string; onSaved: () => Promise<void>; drawer?: Opener }) {
   const nav = useNavigate();
   const shows = data.archive.shows ?? [];
   const isNew = acc === 'new';
@@ -201,6 +265,8 @@ function ShowEditor({ data, acc, onSaved }: { data: Data; acc: string; onSaved: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [other, setOther] = useState('');
   const dirty = !same(f, saved.current);
+  dirtyRef.current = dirty;
+  useEffect(() => () => void (dirtyRef.current = false), []);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }));
 
   const cities = useMemo(() => used(shows, (s) => s.city), [shows]);
@@ -250,11 +316,12 @@ function ShowEditor({ data, acc, onSaved }: { data: Data; acc: string; onSaved: 
       };
       const r = await api<{ saved: { accession: string } }>('/save', { method: 'POST', body: JSON.stringify({ tab: 'shows', row }) });
       saved.current = f;
+      dirtyRef.current = false;
       await onSaved();
       const a = r.saved.accession;
-      if (then === 'another') nav(`/admin/shows/new?from=${a}`);
-      else if (then === 'list') nav('/admin/shows');
-      else if (isNew) nav(`/admin/shows/${a}`, { replace: true });
+      if (then === 'another') drawer ? drawer('new', a) : nav(`/admin/shows/new?from=${a}`);
+      else if (then === 'list') drawer ? drawer(null) : nav('/admin/shows');
+      else if (isNew) drawer ? drawer(a) : nav(`/admin/shows/${a}`, { replace: true });
       else setMsg({ ok: true, text: 'Saved. The site updates within about a minute.' });
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
@@ -269,8 +336,10 @@ function ShowEditor({ data, acc, onSaved }: { data: Data; acc: string; onSaved: 
     try {
       await api('/save', { method: 'POST', body: JSON.stringify({ tab: 'shows', row: { accession: existing.accession }, remove: true }) });
       saved.current = f;
+      dirtyRef.current = false;
       await onSaved();
-      nav('/admin/shows');
+      if (drawer) drawer(null);
+      else nav('/admin/shows');
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
       setBusy(null);
@@ -302,16 +371,42 @@ function ShowEditor({ data, acc, onSaved }: { data: Data; acc: string; onSaved: 
   const setlistN = f.setlist.split('\n').filter((l) => l.trim()).length;
 
   return (
-    <div className="admin-editor show-editor">
-      <div className="crumbs small">
-        <Link to="/admin">Admin</Link> / <Link to="/admin/shows">Shows</Link> / {existing?.accession ?? 'new'}
-        {existing && (
-          <span className="show-editor-nav">
-            {prev ? <Link to={`/admin/shows/${prev.accession}`}>← {prev.date}</Link> : <span />}
-            {next && <Link to={`/admin/shows/${next.accession}`}>{next.date} →</Link>}
-          </span>
-        )}
-      </div>
+    <div className={`admin-editor show-editor${drawer ? ' in-drawer' : ''}`}>
+      {drawer ? (
+        <p className="crumbs drawer-head">
+          <span className="acc">{existing?.accession ?? 'new'}</span>
+          {existing && (
+            <>
+              {prev && (
+                <button className="linkish small" onClick={() => drawer(prev.accession)} {...keyTip('Earlier show')}>
+                  ← {prev.date}
+                </button>
+              )}
+              {next && (
+                <button className="linkish small" onClick={() => drawer(next.accession)} {...keyTip('Later show')}>
+                  {next.date} →
+                </button>
+              )}
+              <Link to={`/admin/shows/${existing.accession}`} className="dim small" {...keyTip('Open this show as a full page')}>
+                Full page ↗
+              </Link>
+            </>
+          )}
+          <button className="icon-btn drawer-close" onClick={() => drawer(null)} {...keyTip('Close', 'Esc')} aria-label="Close">
+            ×
+          </button>
+        </p>
+      ) : (
+        <div className="crumbs small">
+          <Link to="/admin">Admin</Link> / <Link to="/admin/shows">Shows</Link> / {existing?.accession ?? 'new'}
+          {existing && (
+            <span className="show-editor-nav">
+              {prev ? <Link to={`/admin/shows/${prev.accession}`}>← {prev.date}</Link> : <span />}
+              {next && <Link to={`/admin/shows/${next.accession}`}>{next.date} →</Link>}
+            </span>
+          )}
+        </div>
+      )}
       <h1>{existing ? `${f.venue || f.city || 'Show'}` : 'New show'}</h1>
       {existing && <p className="dim small">{existing.accession} · {f.date}</p>}
 
