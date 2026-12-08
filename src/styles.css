@@ -4663,3 +4663,27 @@ body.is-col-resizing iframe {
   margin: 0;
   white-space: nowrap;
 }
+/* Mixes / Songs list: filter box and view controls on one row, the chips below */
+.admin-tools:has(.admin-view) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'search view' 'chips chips';
+  align-items: center;
+}
+.admin-tools:has(.admin-view) input[type='search'] {
+  grid-area: search;
+  min-width: 0;
+}
+.admin-tools:has(.admin-view) .admin-chips {
+  grid-area: chips;
+}
+.admin-tools .admin-view {
+  grid-area: view;
+  margin-left: 0;
+}
+@media (max-width: 640px) {
+  .admin-tools:has(.admin-view) {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'search' 'view' 'chips';
+  }
+}

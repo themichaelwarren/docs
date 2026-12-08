@@ -694,7 +694,7 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
                   </button>
                 ))}
               </span>
-              {view === 'wall' && (
+              {(
                 <label className="small dim admin-wall-sort">
                   Sort{' '}
                   <select value={sort.key} onChange={(e) => setSort({ key: e.target.value as SortKey, desc: e.target.value !== 'title' })}>
