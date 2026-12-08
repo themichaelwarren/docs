@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon, SidebarIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
-import { stamp } from '../content/util';
+import { allEntries, day } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
 import PlayerBar, { DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
@@ -21,6 +21,8 @@ export default function Layout() {
   const loc = useLocation();
   const a = useArchive();
   const live = useArchiveLive();
+  // newest edit anywhere in the archive (shows carry no date of their own on the site)
+  const lastChange = allEntries(a).reduce((m, e) => ((e.updated ?? '') > m ? (e.updated ?? '') : m), '');
   const player = usePlayer();
   const [theme, setTheme, shownTheme] = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -204,12 +206,12 @@ export default function Layout() {
           </div>
           <Sidebar onNavigate={closeNav} />
           <div className="side-foot dim small">
-            <div>
-              {a.songs.length + a.mixes.length + a.news.length + a.bands.length} {t.entries}
-            </div>
-            <div title={a.source}>
-              {live ? '● live' : '○ seed'} · {stamp(a.generated)}
-            </div>
+            {lastChange && (
+              <div title={lang === 'ja' ? 'アーカイブの最終更新日' : 'When anything in the archive last changed'}>
+                {t.updated} {day(lastChange)}
+              </div>
+            )}
+            {!live && <div title={lang === 'ja' ? '最新の内容を読み込めず、保存版を表示中' : 'Couldn’t load the latest content; showing the built-in copy'}>○ {lang === 'ja' ? 'オフライン版' : 'offline copy'}</div>}
             <button className="linkish dim keys-link" onClick={() => setKeysOpen(true)}>
               <kbd>?</kbd> {SHORTCUTS.help[lang]}
             </button>
