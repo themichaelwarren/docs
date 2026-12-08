@@ -4537,3 +4537,16 @@ body.is-col-resizing iframe {
     display: none;
   }
 }
+
+/* Shuffle on the Mixes / Songs pages: sits with the page's links and opens to the right */
+.page-head .shuffle-btn {
+  gap: 0.35rem;
+  padding: 0;
+}
+.page-head .shuffle-btn[aria-expanded='true'] {
+  background: none;
+}
+.page-head .shuffle-pop {
+  left: 0;
+  right: auto;
+}

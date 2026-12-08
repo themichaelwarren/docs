@@ -464,7 +464,15 @@ export function SidePlayer() {
 }
 
 /** Shuffle button that offers the shuffle modes in a small pop-up. */
-export function ShuffleMenu({ label, className = 'tool-btn', onPicked }: { label?: string; className?: string; onPicked?: () => void }) {
+export interface ShuffleOption {
+  key: string;
+  label: string;
+  hint: string;
+  run: () => void;
+}
+
+/** Shuffle button with a menu of what to shuffle: the site-wide modes, or a page's own options. */
+export function ShuffleMenu({ label, className = 'tool-btn', onPicked, options }: { label?: string; className?: string; onPicked?: () => void; options?: ShuffleOption[] }) {
   const t = useT();
   const shuffle = useShuffle();
   const modes = useShuffleModes();
@@ -494,13 +502,13 @@ export function ShuffleMenu({ label, className = 'tool-btn', onPicked }: { label
       {open && (
         <div className="shuffle-pop" role="menu" aria-label={t.shuffleWhat}>
           <div className="sp-head">{t.shuffleWhat}</div>
-          {modes.map((m) => (
+          {(options ?? modes.map((m) => ({ key: m.mode, label: m.label, hint: m.hint, run: () => shuffle(m.mode) }))).map((m) => (
             <button
-              key={m.mode}
+              key={m.key}
               role="menuitem"
               onClick={() => {
                 setOpen(false);
-                shuffle(m.mode);
+                m.run();
                 onPicked?.();
               }}
             >

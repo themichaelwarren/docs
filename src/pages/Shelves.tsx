@@ -6,6 +6,8 @@ import type { Mix, Song } from '../content/types';
 import { day, groupByYear, pathOf } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
+import { ShuffleMenu } from '../player/PlayerBar';
+import { ShuffleIcon } from '../components/icons';
 import { toItem, trackItems } from '../player/toItem';
 import { Crumbs, FallbackNote, PlayButton, SubscribeMenu, Tags, titleOf } from '../components/bits';
 
@@ -33,7 +35,6 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
   const year = params.get('year');
   const all: (Song | Mix)[] = kind === 'songs' ? a.songs : a.mixes;
   const items = year ? all.filter((e) => e.date.startsWith(year)) : all;
-  const playable = items.filter((e) => e.audio);
   const label = kind === 'songs' ? t.songs : t.mixes;
   const tracks = kind === 'mixes' ? (items as Mix[]).flatMap((m) => trackItems(m, lang)) : [];
   // View (by year / wall / list) and sort live in the URL, so a link opens the same view;
@@ -61,6 +62,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
     if (!x.date !== !y.date) return x.date ? -1 : 1; // undated last either way
     return sort === 'old' ? x.date.localeCompare(y.date) : y.date.localeCompare(x.date);
   });
+  const playable = (view === 'years' ? items : sorted).filter((e) => e.audio);
   const blurb = kind === 'songs' ? (lang === 'ja' ? 'デモ、スケッチ、カバーなど' : 'demos, sketches, covers, etc.') : lang === 'ja' ? '音と色の小さなタイムカプセル' : 'little time capsules of sound and color';
 
   return (
@@ -73,15 +75,21 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
         </h1>
         <p className="dim">{blurb}</p>
         <div className="actions">
-          <button className="play-btn" onClick={() => player.playList(playable.map((e) => toItem(e, lang)))} disabled={!playable.length}>
+          <button className="play-btn" onClick={() => player.playList(playable.map((e) => toItem(e, lang)))} disabled={!playable.length} title={t.playAllHint}>
             ▶ {t.playAll}
           </button>
-          <button className="linkish" onClick={() => player.playList(shuffled(playable).map((e) => toItem(e, lang)))} disabled={!playable.length}>
-            ⇄ {kind === 'mixes' ? t.shuffleMixes : t.shuffle}
-          </button>
-          {kind === 'mixes' && tracks.length > 0 && (
-            <button className="linkish" onClick={() => player.playList(shuffled(tracks))} title={t.shuffleTracksHint}>
-              ⇄ {t.shuffleTracks}
+          {kind === 'mixes' && tracks.length > 0 ? (
+            <ShuffleMenu
+              label={t.shuffle}
+              className="linkish"
+              options={[
+                { key: 'mixes', label: t.mixes, hint: `${t.mixesHint} · ${playable.length}`, run: () => player.playList(shuffled(playable).map((e) => toItem(e, lang))) },
+                { key: 'tracks', label: t.trackRadio, hint: `${t.tracksHint} · ${tracks.length}`, run: () => player.playList(shuffled(tracks)) },
+              ]}
+            />
+          ) : (
+            <button className="linkish shuffle-btn" onClick={() => player.playList(shuffled(playable).map((e) => toItem(e, lang)))} disabled={!playable.length}>
+              <ShuffleIcon className="ico" /> {t.shuffle}
             </button>
           )}
           {kind === 'mixes' && <SubscribeMenu />}
