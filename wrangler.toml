@@ -29,9 +29,8 @@ GOOGLE_CLIENT_ID = "971402021916-kegdmiinb2thu5ujr1fftotg8er0h8h0.apps.googleuse
 # Secrets (set with `npx wrangler secret put NAME`, locally in .dev.vars):
 #   GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY, SHEET_ID, ADMIN_EMAILS
 
-# Contact-form notifications (Cloudflare Email Service). Turned on once the domain is
-# onboarded for sending and the destination address is verified; until then the
-# Worker just skips the email (messages still land in the sheet and the admin Inbox).
-# [[send_email]]
-# name = "EMAIL"
-# allowed_destination_addresses = ["michael.warren@gmail.com"]
+# Contact-form notifications (Cloudflare Email Service). The domain is onboarded for
+# sending and the address is a verified destination, so this sends free on any plan.
+[[send_email]]
+name = "EMAIL"
+allowed_destination_addresses = ["michael.warren@gmail.com"]
