@@ -38,6 +38,10 @@ interface Env {
   SHEET_ID: string;
   GOOGLE_CLIENT_ID: string;
   ADMIN_EMAILS: string;
+  /** Cloudflare Email Service send binding; notifications are skipped while it isn't set up. */
+  EMAIL?: { send(m: { to: string; from: { email: string; name: string }; replyTo?: { email: string; name: string }; subject: string; text: string; html?: string }): Promise<{ messageId: string }> };
+  /** Where Contact-form notifications go (a verified destination address). Defaults to the first ADMIN_EMAILS. */
+  NOTIFY_EMAIL?: string;
 }
 
 const MEDIA_BASE = 'https://media.themichaelwarren.com';
@@ -331,7 +335,35 @@ async function contact(req: Request, env: Env) {
   const id = `MSG-${now.replace(/\D/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6)}`;
   const row = { id, received: now, name, email, topic, message, lang: b.lang === 'ja' ? 'ja' : 'en', page: String(b.page ?? '').slice(0, 300), status: 'new' };
   await appendRows(c, env.SHEET_ID, 'messages', rowsToGrid('messages', [row]).slice(1));
+  await notify(env, row);
   return { ok: true };
+}
+
+const TOPIC_NAME: Record<string, string> = { music: 'Music / collaboration', dj: 'DJ booking', other: 'Something else' };
+const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
+
+/** Email a new Contact message to Michael. Never fails the send: the message is already in the sheet. */
+async function notify(env: Env, m: { name: string; email: string; topic: string; message: string; lang: string; page: string }) {
+  const to = (env.NOTIFY_EMAIL || env.ADMIN_EMAILS || '').split(',')[0].trim();
+  if (!env.EMAIL || !to) return;
+  const topic = TOPIC_NAME[m.topic] ?? m.topic;
+  const where = `${m.lang === 'ja' ? 'Japanese' : 'English'} site${m.page ? ` (${m.page})` : ''}`;
+  const inbox = 'https://themichaelwarren.com/admin/inbox';
+  try {
+    await env.EMAIL.send({
+      to,
+      from: { email: 'contact@themichaelwarren.com', name: 'themichaelwarren.com' },
+      replyTo: { email: m.email, name: m.name.replace(/[\r\n"<>]/g, ' ') },
+      subject: `${topic}: message from ${m.name}`.replace(/[\r\n]/g, ' ').slice(0, 200),
+      text: `${m.name} <${m.email}> wrote, from the ${where}:\n\n${m.message}\n\n—\nReply to this email to answer them. Inbox: ${inbox}`,
+      html:
+        `<p><b>${esc(m.name)}</b> &lt;${esc(m.email)}&gt; · ${esc(topic)} · from the ${esc(where)}</p>` +
+        `<blockquote style="margin:0;padding:0 0 0 1em;border-left:3px solid #7253ed;white-space:pre-wrap">${esc(m.message)}</blockquote>` +
+        `<p style="color:#8e8a95;font-size:13px">Reply to this email to answer them. <a href="${inbox}">Open the inbox</a></p>`,
+    });
+  } catch (e) {
+    console.error('contact notification failed', (e as { code?: string }).code, (e as Error).message);
+  }
 }
 
 async function readMessages(env: Env) {
