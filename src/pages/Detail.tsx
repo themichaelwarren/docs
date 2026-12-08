@@ -239,6 +239,9 @@ export function BandDetail() {
             {t.shows} <span className="dim small">{shows.length}</span>
           </h2>
           <ShowList shows={shows} self={b.slug} />
+          <p className="small">
+            <Link to={href(`/shows?band=${b.slug}`)}>{t.allShows} →</Link>
+          </p>
         </section>
       )}
     </article>

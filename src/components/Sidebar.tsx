@@ -121,6 +121,7 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
               </li>
             ))}
           </Branch>
+          {(a.shows?.length ?? 0) > 0 && <Branch id="shows" label={t.shows} to="/shows" count={a.shows!.length} />}
           <Branch id="reads" label={t.reads} to="/reads" count={a.reads.length} />
           <Branch id="tags" label={t.tags} to="/tags" count={tags.length}>
             {tags

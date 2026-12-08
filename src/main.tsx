@@ -8,6 +8,7 @@ import Layout from './components/Layout';
 import Home from './pages/Home';
 import StartHere from './pages/StartHere';
 import { Bands, Mixes, News, Reads, Songs } from './pages/Shelves';
+import Shows from './pages/Shows';
 import { BandDetail, MixDetail, NewsDetail, SongDetail } from './pages/Detail';
 import { Catalogue, TagPage, TagsIndex, YearPage, YearsIndex } from './pages/Index';
 import { About, Contact } from './pages/Static';
@@ -63,6 +64,7 @@ w.__tmwRoot.render(
                 <Route path="mixes/:slug" element={<MixDetail />} />
                 <Route path="bands" element={<Bands />} />
                 <Route path="bands/:slug" element={<BandDetail />} />
+                <Route path="shows" element={<Shows />} />
                 <Route path="reads" element={<Reads />} />
                 <Route path="catalogue" element={<Catalogue />} />
                 <Route path="tags" element={<TagsIndex />} />

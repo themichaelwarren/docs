@@ -8,6 +8,7 @@ import UploadPanel, { type UploadState } from './UploadPanel';
 import ImportMixes from './ImportMixes';
 import AboutAdmin from './AboutAdmin';
 import InboxAdmin, { loadMessages } from './InboxAdmin';
+import ShowsAdmin from './ShowsAdmin';
 import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/Shortcuts';
 import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
@@ -225,6 +226,10 @@ export default function AdminApp() {
               {data && <span className="count">{entries(data, t).length}</span>}
             </NavLink>
           ))}
+          <NavLink to="/admin/shows" {...keyTip('Every show played')}>
+            <span>Shows</span>
+            {data && <span className="count">{data.archive.shows?.length ?? 0}</span>}
+          </NavLink>
           <NavLink to="/admin/about" {...keyTip('About page and site settings', 'G A')}>
             <span>About</span>
           </NavLink>
@@ -248,6 +253,9 @@ export default function AdminApp() {
                 + {label}
               </Link>
             ))}
+            <Link to="/admin/shows/new" {...keyTip('Add a show')}>
+              + Show
+            </Link>
             <Link to="/admin/import" {...keyTip('Add many mixes from tracklist files')}>
               + Import tracklists
             </Link>
@@ -298,6 +306,8 @@ export default function AdminApp() {
             <Route path="import" element={<ImportMixes archive={data.archive} onSaved={reload} />} />
             <Route path="about" element={<AboutAdmin archive={data.archive} onSaved={reload} />} />
             <Route path="inbox" element={<InboxAdmin onCount={setUnread} />} />
+            <Route path="shows" element={<ShowsAdmin data={data} onSaved={reload} />} />
+            <Route path="shows/:acc" element={<ShowsAdmin data={data} onSaved={reload} />} />
             <Route path=":tab" element={<List data={data} />} />
             <Route path=":tab/new" element={<KeyedEditor data={data} onSaved={reload} />} />
             <Route path=":tab/:acc" element={<KeyedEditor data={data} onSaved={reload} />} />

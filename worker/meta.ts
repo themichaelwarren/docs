@@ -55,6 +55,7 @@ const SECTIONS: Record<string, keyof (typeof STRINGS)['en']> = {
   songs: 'songs',
   mixes: 'mixes',
   bands: 'bands',
+  shows: 'shows',
   reads: 'reads',
   tags: 'tags',
   catalogue: 'catalogue',

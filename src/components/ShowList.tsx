@@ -19,7 +19,7 @@ function monthDay(date: string, ja: boolean) {
 /**
  * Shows grouped by year, newest first: date, venue, city, the other acts on the bill (linked when
  * they're a band in the archive) and the event name. A setlist or notes open underneath.
- * `self` is the band whose page this is, left out of "with".
+ * `self` is the band whose page this is: left out, the rest read "with …". Without it every act shows.
  */
 export default function ShowList({ shows, self }: { shows: Show[]; self?: string }) {
   const a = useArchive();
@@ -54,7 +54,7 @@ export default function ShowList({ shows, self }: { shows: Show[]; self?: string
                     {others.length > 0 && (
                       <span className="dim">
                         {' '}
-                        · {t.showsWith}{' '}
+                        · {self ? `${t.showsWith} ` : ''}
                         {others.map((o, i) => {
                           const b = bands.get(o);
                           return (
