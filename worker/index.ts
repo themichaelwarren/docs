@@ -6,6 +6,8 @@
  *   GET  /api/admin/me                who am I (admin check)
  *   GET  /api/admin/archive           everything incl. drafts, uncached
  *   POST /api/admin/save              upsert one entry {tab, row, tracks?}
+ *   POST /api/admin/import            mixes in one go {mixes: [{title, description?, date?, tracks} | {accession, tracks}]}:
+ *                                     new ones as drafts; an existing mix only gets tracks if it has none
  *   PUT  /api/admin/upload?key=       small file (< 90 MB) straight to R2
  *   POST /api/admin/upload/start      {key, type} → {uploadId}      (multipart, for big mixes)
  *   PUT  /api/admin/upload/part?key=&uploadId=&part=   chunk → {etag}
@@ -212,6 +214,58 @@ export async function save(env: Env, body: SaveBody) {
   return rows[i];
 }
 
+interface ImportBody {
+  mixes: { accession?: string; title?: string; description?: string; date?: string; tracks: { artist: string; title: string; time?: string }[] }[];
+}
+
+/**
+ * Bulk-add mixes (from tracklist files): each a draft with its tracklist, numbered after the last
+ * mix. One read and one write of the sheet for the whole batch.
+ */
+async function importMixes(env: Env, body: ImportBody) {
+  const list = Array.isArray(body?.mixes) ? body.mixes : [];
+  if (!list.length) throw new HttpError(400, 'No mixes to import');
+  if (list.length > 200) throw new HttpError(400, 'At most 200 mixes at a time');
+  const grids = await readTabs(creds(env), env.SHEET_ID, ['mixes', 'tracks']);
+  const rows = gridToRows(grids.mixes);
+  const tracks = gridToRows(grids.tracks);
+  const now = new Date().toISOString();
+  const slugs = new Set(rows.map((r) => r.slug));
+  let max = rows.reduce((m, r) => Math.max(m, Number(/-(\d+)$/.exec(r.accession)?.[1] ?? 0)), 0);
+  const made: { accession: string; slug: string; title: string; tracks: number; filled?: boolean }[] = [];
+  const clean = (ts: ImportBody['mixes'][number]['tracks']) => (ts ?? []).filter((t) => t.artist || t.title);
+
+  for (const m of list) {
+    // An existing mix with an empty tracklist: fill it in, change nothing else
+    if (m.accession) {
+      const row = rows.find((r) => r.accession === m.accession);
+      if (!row) throw new HttpError(404, `${m.accession} not found`);
+      if (tracks.some((t) => t.mix === m.accession)) throw new HttpError(409, `${m.accession} already has a tracklist; edit it in the mix instead`);
+      const mine = clean(m.tracks);
+      mine.forEach((t, k) => tracks.push({ mix: row.accession, n: String(k + 1), artist: String(t.artist ?? '').trim(), title: String(t.title ?? '').trim(), time: String(t.time ?? '') }));
+      row.updated = now;
+      made.push({ accession: row.accession, slug: row.slug, title: row.title, tracks: mine.length, filled: true });
+      continue;
+    }
+    const title = String(m.title ?? '').trim();
+    if (!title) throw new HttpError(400, 'Every mix needs a title');
+    const base = slugify(title) || 'mix';
+    let slug = base;
+    for (let k = 2; slugs.has(slug); k++) slug = `${base}-${k}`;
+    slugs.add(slug);
+    const accession = `MIX-${String(++max).padStart(3, '0')}`;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(m.date ?? '')) ? String(m.date) : '';
+    rows.push({ accession, slug, title, description: String(m.description ?? '').trim(), date, published: 'FALSE', added: now, updated: now });
+    const mine = clean(m.tracks);
+    mine.forEach((t, k) => tracks.push({ mix: accession, n: String(k + 1), artist: String(t.artist ?? '').trim(), title: String(t.title ?? '').trim(), time: String(t.time ?? '') }));
+    made.push({ accession, slug, title, tracks: mine.length });
+  }
+
+  await writeTabs(creds(env), env.SHEET_ID, { mixes: rowsToGrid('mixes', rows), tracks: rowsToGrid('tracks', tracks) });
+  await clearCaches();
+  return made;
+}
+
 /** Replace the tags tab (tag → Japanese name), creating it the first time. */
 async function saveTags(env: Env, body: { tags: Record<string, string> }) {
   if (!body?.tags || typeof body.tags !== 'object') throw new HttpError(400, 'Expected { tags: { tag: ja } }');
@@ -251,6 +305,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/tags' && req.method === 'POST') return json({ saved: await saveTags(env, (await req.json()) as { tags: Record<string, string> }) });
 
   if (path === '/save' && req.method === 'POST') return json({ saved: await save(env, (await req.json()) as SaveBody) });
+  if (path === '/import' && req.method === 'POST') return json({ imported: await importMixes(env, (await req.json()) as ImportBody) });
 
   if (path === '/upload' && req.method === 'PUT') {
     const key = mediaKey(url);

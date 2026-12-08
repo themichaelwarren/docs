@@ -79,9 +79,34 @@ export async function upload(key: string, file: File, onProgress: (p: number) =>
   return r.url;
 }
 
+/**
+ * A SongShift playlist export (Apple Music → text):
+ *   ***playlist*** | SongShift | 02-07-2022 20:38 | MIX NAME | description or n/a | Apple Music | id
+ *   Song Title | Artist | Album |  applemusic | 123456
+ * Returns null when the text isn't one.
+ */
+export function parseSongShift(text: string): { title: string; description: string; tracks: { n: number; artist: string; title: string; time: string }[] } | null {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length || !/^\*{3}playlist\*{3}\s*\|/i.test(lines[0])) return null;
+  const head = lines[0].split('|').map((c) => c.trim());
+  const desc = head[4] ?? '';
+  return {
+    title: (head[3] ?? '').trim(),
+    // SongShift fills in "n/a" or its own note when the playlist had no description
+    description: /^n\/?a$/i.test(desc) || /transferred with songshift/i.test(desc) ? '' : desc,
+    tracks: lines
+      .slice(1)
+      .map((l) => l.split('|').map((c) => c.trim()))
+      .filter((c) => c.length >= 2 && (c[0] || c[1]))
+      .map((c, i) => ({ n: i + 1, artist: c[1], title: c[0], time: '' })),
+  };
+}
+
 /** Paste anything tracklist-ish → rows. Handles markdown tables, TSV/spreadsheet
  *  pastes, and "0:00 Artist - Title" / "1. Artist – Title (3:21)" lines. */
 export function parseTracklist(text: string): { n: number; artist: string; title: string; time: string }[] {
+  const songShift = parseSongShift(text);
+  if (songShift) return songShift.tracks;
   const TIME = /\b(\d{1,2}:\d{2}(?::\d{2})?(?:\.\d)?)\b/; // tenths too: 12:34.7
   const out: { n: number; artist: string; title: string; time: string }[] = [];
   for (let line of text.split('\n')) {

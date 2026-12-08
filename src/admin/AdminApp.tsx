@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useS
 import type { Archive, Track } from '../content/types';
 import { allTags, day, isTime, stamp, START_TAG } from '../content/util';
 import MarkTool from './MarkTool';
+import ImportMixes from './ImportMixes';
 import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/Shortcuts';
 import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
@@ -229,6 +230,9 @@ export default function AdminApp() {
                 + {label}
               </Link>
             ))}
+            <Link to="/admin/import" {...keyTip('Add many mixes from tracklist files')}>
+              + Import tracklists
+            </Link>
           </div>
         </nav>
         <div className="side-foot dim small">
@@ -270,6 +274,7 @@ export default function AdminApp() {
           <Routes>
             <Route index element={<Dashboard data={data} />} />
             <Route path="tags" element={<TagsAdmin data={data} onSaved={reload} />} />
+            <Route path="import" element={<ImportMixes archive={data.archive} onSaved={reload} />} />
             <Route path=":tab" element={<List data={data} />} />
             <Route path=":tab/new" element={<KeyedEditor data={data} onSaved={reload} />} />
             <Route path=":tab/:acc" element={<KeyedEditor data={data} onSaved={reload} />} />
@@ -703,7 +708,12 @@ function List({ data }: { data: AdminData }) {
         {TAB_LABEL[tab]}{' '}
         <Link className="play-btn small" to={`/admin/${tab}/new`}>
           + New
-        </Link>
+        </Link>{' '}
+        {tab === 'mixes' && (
+          <Link className="tool-btn small" to="/admin/import">
+            + Import tracklists
+          </Link>
+        )}
       </h1>
       <EntryTable key={tab} data={data} tab={tab} />
     </div>
@@ -717,6 +727,7 @@ const COMMANDS: { tag: string; title: string; sub: string; href: string; words: 
   { tag: 'Go', title: 'Dashboard', sub: 'G H', href: '/admin', words: 'home needs attention todo' },
   ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'Go', title: TAB_LABEL[t], sub: `G ${t[0].toUpperCase()}`, href: `/admin/${t}`, words: 'list section' })),
   { tag: 'Go', title: 'Tags', sub: 'G T · Japanese names', href: '/admin/tags', words: 'translate japanese' },
+  { tag: 'New', title: 'Import tracklists', sub: 'many mixes from .txt files (SongShift)', href: '/admin/import', words: 'bulk upload txt songshift playlist mixes add' },
   ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'New', title: NEW_LABEL[t], sub: `new entry in ${TAB_LABEL[t]}`, href: `/admin/${t}/new`, words: `add create + ${TAB_LABEL[t]}` })),
   { tag: 'Go', title: 'View site', sub: 'themichaelwarren.com', href: '/', words: 'public open' },
 ];

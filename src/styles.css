@@ -4024,3 +4024,75 @@ body.is-col-resizing iframe {
     grid-template-areas: 'art meta meta' 'art seek seek' 'art ctrl vol';
   }
 }
+
+/* Admin: import tracklists */
+.import-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 1rem 0;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.12s, background 0.12s;
+}
+.import-drop:hover,
+.import-drop.is-over {
+  border-color: var(--link);
+  background: var(--link-soft);
+}
+.import-table tr.is-off td {
+  opacity: 0.5;
+}
+.import-table td {
+  vertical-align: middle;
+}
+.import-input {
+  width: 100%;
+  min-width: 10rem;
+  font: inherit;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+}
+.import-input:hover,
+.import-input:focus {
+  border-color: var(--border);
+  background: var(--bg);
+}
+.import-tracks ol {
+  margin: 0.2rem 0 0.6rem;
+  padding-left: 1.6rem;
+  font-size: 0.78rem;
+  color: var(--dim);
+  columns: 2;
+}
+.import-made {
+  columns: 2;
+  margin-top: 1rem;
+}
+.import-input.import-date {
+  min-width: 0;
+  width: 6.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.import-input.is-bad {
+  border-color: #d33;
+}
+.import-input:disabled {
+  color: var(--dim);
+}
+.import-table td:nth-child(3),
+.import-table th:nth-child(3) {
+  width: 7rem;
+}
+.import-table td:nth-child(1),
+.import-table td:nth-child(5) {
+  width: 1%;
+  white-space: nowrap;
+}
