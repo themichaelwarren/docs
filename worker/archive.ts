@@ -223,3 +223,32 @@ export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' |
     ]),
   };
 }
+
+/** Undated first (oldest stuff, mostly), then by date; ties keep their current order. */
+const byDateThenNumber = (a: Row, b: Row) => {
+  const da = (a.date ?? '').trim(), db = (b.date ?? '').trim();
+  if (!da !== !db) return da ? 1 : -1;
+  const num = (r: Row) => Number(/-(\d+)$/.exec(r.accession ?? '')?.[1] ?? 1e9);
+  return da.localeCompare(db) || num(a) - num(b);
+};
+
+/**
+ * Number a tab's entries by date: PREFIX-001 is the oldest, the newest has the highest number.
+ * Sorts and renumbers rows in place; returns old → new for every number that changed.
+ */
+export function renumberByDate(rows: Row[], prefix: string): Map<string, string> {
+  rows.sort(byDateThenNumber);
+  const changed = new Map<string, string>();
+  rows.forEach((r, i) => {
+    const next = `${prefix}-${String(i + 1).padStart(3, '0')}`;
+    if (r.accession !== next) changed.set(r.accession, next);
+    r.accession = next;
+  });
+  return changed;
+}
+
+/** True when the numbers already follow the dates. */
+export function numberedByDate(rows: { accession: string; date: string }[]): boolean {
+  const sorted = [...rows].sort((a, b) => byDateThenNumber(a as Row, b as Row));
+  return sorted.every((r, i) => Number(/-(\d+)$/.exec(r.accession)?.[1]) === i + 1);
+}

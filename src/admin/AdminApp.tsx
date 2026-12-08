@@ -827,6 +827,44 @@ function EntryTable({ data, tab, limit, tools = true, editing, onOpen }: { data:
   );
 }
 
+/** Numbers follow dates (undated first, then oldest → newest)? */
+function numberedByDate(list: { accession: string; date?: string }[]) {
+  const num = (a: string) => Number(/-(\d+)$/.exec(a)?.[1] ?? 1e9);
+  const sorted = [...list].sort((a, b) => {
+    const da = (a.date ?? '').trim(), db = (b.date ?? '').trim();
+    if (!da !== !db) return da ? 1 : -1;
+    return da.localeCompare(db) || num(a.accession) - num(b.accession);
+  });
+  return sorted.every((e, i) => num(e.accession) === i + 1);
+}
+
+/** Shown when backfilled entries have left the numbers out of date order. */
+function RenumberButton({ data, tab, onSaved, onDone }: { data: AdminData; tab: 'mixes' | 'songs'; onSaved: () => Promise<void>; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const list = entries(data, tab) as { accession: string; date?: string }[];
+  if (numberedByDate(list)) return null;
+  const go = async () => {
+    if (unsaved.current && !confirm('Leave without saving your changes?')) return;
+    if (!confirm(`Renumber all ${list.length} ${TAB_LABEL[tab].toLowerCase()} by date? ${tab === 'mixes' ? 'MIX' : 'SONG'}-001 becomes the oldest (undated ones first) and the newest gets the highest number. Page addresses don’t change.`)) return;
+    setBusy(true);
+    try {
+      unsaved.current = false;
+      onDone();
+      await api('/renumber', { method: 'POST', body: JSON.stringify({ tab }) });
+      await onSaved();
+    } catch (e) {
+      alert((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button className="tool-btn small" onClick={go} disabled={busy} {...keyTip('Numbers are out of date order (new old entries were added). Renumber so the oldest is 001.')}>
+      {busy ? 'Renumbering…' : '↻ Renumber by date'}
+    </button>
+  );
+}
+
 function List({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void> }) {
   const tab = useParams().tab as Tab;
   const [params, setParams] = useSearchParams();
@@ -869,7 +907,8 @@ function List({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void>
           <Link className="tool-btn small" to="/admin/import">
             + Import tracklists
           </Link>
-        )}
+        )}{' '}
+        {(tab === 'mixes' || tab === 'songs') && <RenumberButton data={data} tab={tab} onSaved={onSaved} onDone={() => openEdit(null)} />}
       </h1>
       <EntryTable key={tab} data={data} tab={tab} editing={editing} onOpen={openEdit} />
       </div>

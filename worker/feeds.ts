@@ -70,7 +70,7 @@ export async function mixesFeed(a: Archive, lang: Lang, bucket: R2Bucket): Promi
     return `    <item>
       <title>${xml(titleOf(m, lang))}</title>
       <link>${xml(link)}</link>
-      <guid isPermaLink="false">${xml(m.accession)}</guid>
+      <guid isPermaLink="false">${xml(m.audio)}</guid>
       <pubDate>${rfc822(m.date)}</pubDate>
       <enclosure url="${xml(m.audio)}" length="${len.get(m.audio) ?? 0}" type="${audioType(m.audio)}" />
       <description>${cdata(text)}</description>

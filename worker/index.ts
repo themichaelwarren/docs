@@ -7,6 +7,7 @@
  *   GET  /api/admin/me                who am I (admin check)
  *   GET  /api/admin/archive           everything incl. drafts, uncached
  *   POST /api/admin/save              upsert one entry {tab, row, tracks?}; shows also take {remove: true}
+ *   POST /api/admin/renumber          {tab: mixes|songs}: number by date, oldest first (tracks follow their mix)
  *   POST /api/admin/shows/number      give SHOW numbers to rows added straight into the sheet
  *   POST /api/admin/site              About + site settings {values: {about_bio: …}} (known keys only)
  *   GET  /api/admin/messages          Contact form messages, newest first
@@ -24,7 +25,7 @@
  *
  * Everything else is the static site (assets, SPA fallback).
  */
-import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, rowsToGrid, type TabName } from './archive.ts';
+import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, renumberByDate, rowsToGrid, type TabName } from './archive.ts';
 import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { mixesFeed, newsFeed } from './feeds.ts';
 import { pageMeta, withMeta } from './meta.ts';
@@ -205,6 +206,24 @@ async function numberShowsTab(env: Env) {
     await clearCaches();
   }
   return n;
+}
+
+/** Renumber mixes or songs by date (MIX-001 = oldest); a mix's tracklist rows follow it. */
+async function renumber(env: Env, tab: 'mixes' | 'songs') {
+  if (tab !== 'mixes' && tab !== 'songs') throw new HttpError(400, 'Only mixes and songs are numbered by date');
+  const grids = await readTabs(creds(env), env.SHEET_ID, tab === 'mixes' ? ['mixes', 'tracks'] : ['songs']);
+  const rows = gridToRows(grids[tab]);
+  const changed = renumberByDate(rows, PREFIX[tab]!);
+  if (!changed.size) return { changed: 0 };
+  const out: Record<string, string[][]> = { [tab]: rowsToGrid(tab, rows) };
+  if (tab === 'mixes') {
+    const tracks = gridToRows(grids.tracks).map((t): Record<string, string> => ({ ...t, mix: changed.get(t.mix) ?? t.mix }));
+    tracks.sort((a, b) => a.mix.localeCompare(b.mix) || Number(a.n) - Number(b.n));
+    out.tracks = rowsToGrid('tracks', tracks);
+  }
+  await writeTabs(creds(env), env.SHEET_ID, out);
+  await clearCaches();
+  return { changed: changed.size };
 }
 
 export async function save(env: Env, body: SaveBody) {
@@ -473,6 +492,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/tags' && req.method === 'POST') return json({ saved: await saveTags(env, (await req.json()) as { tags: Record<string, string> }) });
 
   if (path === '/save' && req.method === 'POST') return json({ saved: await save(env, (await req.json()) as SaveBody) });
+  if (path === '/renumber' && req.method === 'POST') return json(await renumber(env, ((await req.json()) as { tab: 'mixes' | 'songs' }).tab));
   if (path === '/shows/number' && req.method === 'POST') return json({ numbered: await numberShowsTab(env) });
   if (path === '/site' && req.method === 'POST') return json({ saved: await saveSite(env, (await req.json()) as { values: Record<string, string> }) });
   if (path === '/messages' && req.method === 'GET') return json({ messages: (await readMessages(env)).sort((a, b) => b.received.localeCompare(a.received)) });

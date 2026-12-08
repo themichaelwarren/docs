@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Track } from '../content/types';
-import { thumb, toSeconds, isTime } from '../content/util';
+import { isTime, pathOf, thumb, toSeconds } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
 
 /**
@@ -163,21 +163,25 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // the live archive so edits (and moved media) show up in the player.
   const archive = useArchive();
   useEffect(() => {
-    const byId = new Map([...archive.songs, ...archive.mixes].map((e) => [e.accession, e]));
+    // Matched on the page path (/mixes/slug), not the accession: accessions are renumbered by date
+    // as the archive is backfilled, so a saved MIX-041 may be a different mix now.
+    const byPath = new Map([...archive.songs, ...archive.mixes].map((e) => [pathOf(e), e]));
     setState((s) => {
       let changed = false;
       const queue = s.queue.map((q) => {
-        const e = byId.get(baseId(q.id));
+        const e = byPath.get(q.path.split('#')[0]);
         if (!e) return q;
+        const suffix = q.id.includes('#') ? q.id.slice(q.id.indexOf('#')) : '';
+        const id = e.accession + suffix;
         if (q.start != null) {
-          if (q.image === e.image && q.src === e.audio) return q;
+          if (q.image === e.image && q.src === e.audio && q.id === id) return q;
           changed = true;
-          return { ...q, image: e.image, src: e.audio };
+          return { ...q, id, image: e.image, src: e.audio };
         }
         const tracks = e.kind === 'mix' ? e.tracks : undefined;
-        if (q.image === e.image && q.src === e.audio && JSON.stringify(q.tracks) === JSON.stringify(tracks)) return q;
+        if (q.image === e.image && q.src === e.audio && q.id === id && JSON.stringify(q.tracks) === JSON.stringify(tracks)) return q;
         changed = true;
-        return { ...q, image: e.image, src: e.audio, tracks };
+        return { ...q, id, image: e.image, src: e.audio, tracks };
       });
       return changed ? { ...s, queue } : s;
     });
