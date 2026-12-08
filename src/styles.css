@@ -4909,3 +4909,85 @@ body.is-col-resizing iframe {
   width: 0.85rem;
   height: 0.85rem;
 }
+
+/* ---------- admin: edit in a drawer beside the list ---------- */
+.admin-main:has(.admin-split.has-drawer) {
+  max-width: none;
+  padding-bottom: 1.5rem;
+}
+.admin-split.has-drawer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(46rem, 55%);
+  gap: 1.75rem;
+  align-items: start;
+}
+.admin-drawer {
+  position: sticky;
+  top: 3.5rem; /* under the admin header */
+  height: calc(100vh - 3.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: -1.5rem -2rem 0 0;
+  padding: 0 1.5rem 0 1.5rem;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}
+.admin-editor.in-drawer h1 {
+  font-size: 1.35rem;
+  margin-top: 0.25rem;
+}
+.drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 -1.5rem 0.5rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.drawer-head .drawer-close {
+  margin-left: auto;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+/* the save bar rides along the bottom of the drawer instead of the whole window */
+.admin-shell .in-drawer .admin-savebar {
+  position: sticky;
+  left: auto;
+  right: auto;
+  bottom: 0;
+  margin: 1.5rem -1.5rem 0;
+  padding: 0.75rem 1.5rem;
+}
+.admin-table tbody tr.is-clickable {
+  cursor: pointer;
+}
+.admin-table tbody tr.is-open,
+.admin-wall > li.is-open {
+  background: var(--link-soft);
+  box-shadow: inset 3px 0 0 var(--link);
+}
+.admin-wall > li.is-open {
+  box-shadow: 0 0 0 2px var(--link);
+  border-radius: 6px;
+}
+/* narrower windows: the drawer slides over the list instead of sitting beside it */
+@media (max-width: 75rem) {
+  .admin-split.has-drawer {
+    display: block;
+  }
+  .admin-drawer {
+    position: fixed;
+    top: 3.5rem;
+    right: 0;
+    bottom: 0;
+    width: min(42rem, 100vw);
+    height: auto;
+    margin: 0;
+    z-index: 25;
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.18);
+  }
+}

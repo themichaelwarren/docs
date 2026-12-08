@@ -308,7 +308,7 @@ export default function AdminApp() {
             <Route path="inbox" element={<InboxAdmin onCount={setUnread} />} />
             <Route path="shows" element={<ShowsAdmin data={data} onSaved={reload} />} />
             <Route path="shows/:acc" element={<ShowsAdmin data={data} onSaved={reload} />} />
-            <Route path=":tab" element={<List data={data} />} />
+            <Route path=":tab" element={<List data={data} onSaved={reload} />} />
             <Route path=":tab/new" element={<KeyedEditor data={data} onSaved={reload} />} />
             <Route path=":tab/:acc" element={<KeyedEditor data={data} onSaved={reload} />} />
           </Routes>
@@ -593,7 +593,7 @@ const HAS_ART: Tab[] = ['mixes', 'songs'];
 type ListView = 'table' | 'wall';
 
 /** Sortable, filterable list of one section's entries. */
-function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: Tab; limit?: number; tools?: boolean }) {
+function EntryTable({ data, tab, limit, tools = true, editing, onOpen }: { data: AdminData; tab: Tab; limit?: number; tools?: boolean; editing?: string | null; onOpen?: (acc: string) => void }) {
   const [q, setQ] = useState('');
   const [params] = useSearchParams();
   const [need, setNeed] = useState<Need | 'all'>(() => (tools && isNeed(params.get('need')) ? (params.get('need') as Need) : 'all'));
@@ -639,6 +639,20 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
   // J/K move through the rows, Enter/O opens one, F jumps to the filter
   const rowsRef = useRef(rows);
   rowsRef.current = rows;
+  const editingRef = useRef(editing);
+  editingRef.current = editing;
+  const onOpenRef = useRef(onOpen);
+  onOpenRef.current = onOpen;
+  // the keyboard selection follows whatever is open in the drawer
+  useEffect(() => {
+    if (editing) setSel(rowsRef.current.findIndex((r) => r.e.accession === editing));
+  }, [editing]);
+  // a click opens the drawer (⌘/Ctrl-click or middle-click still opens the full page in a new tab)
+  const openClick = (acc: string) => (ev: React.MouseEvent) => {
+    if (!onOpen || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+    ev.preventDefault();
+    onOpen(acc);
+  };
   useEffect(() => setSel(-1), [q, need, sort]);
   useEffect(() => {
     if (!tools) return;
@@ -648,14 +662,16 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
       const list = rowsRef.current;
       if (k === 'j' || k === 'k') {
         e.preventDefault();
-        setSel((i) => {
-          const n = Math.max(0, Math.min(list.length - 1, i + (k === 'j' ? 1 : -1)));
-          document.querySelectorAll('.admin-table tbody tr, .admin-wall > li')[n]?.scrollIntoView({ block: 'nearest' });
-          return n;
-        });
+        // with the drawer open, J/K step from the entry being edited and open the next one
+        const from = editingRef.current ? list.findIndex((r) => r.e.accession === editingRef.current) : sel;
+        const n = Math.max(0, Math.min(list.length - 1, (from < 0 && k === 'k' ? list.length : from) + (k === 'j' ? 1 : -1)));
+        document.querySelectorAll('.admin-table tbody tr, .admin-wall > li')[n]?.scrollIntoView({ block: 'nearest' });
+        setSel(n);
+        if (editingRef.current && list[n] && onOpenRef.current) onOpenRef.current(list[n].e.accession);
       } else if ((e.key === 'Enter' || k === 'o') && sel >= 0 && list[sel]) {
         e.preventDefault();
-        nav(`/admin/${tab}/${list[sel].e.accession}`);
+        if (onOpenRef.current) onOpenRef.current(list[sel].e.accession);
+        else nav(`/admin/${tab}/${list[sel].e.accession}`);
       } else if (k === 'f') {
         e.preventDefault();
         document.querySelector<HTMLInputElement>('.admin-tools input[type="search"]')?.focus();
@@ -726,8 +742,8 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
       {view === 'wall' ? (
         <ul className="admin-wall">
           {rows.map(({ e, n }, i) => (
-            <li key={e.accession} className={`${i === sel ? 'is-sel' : ''}${n.includes('draft') ? ' is-draft' : ''}`}>
-              <Link to={`/admin/${tab}/${e.accession}`} className="aw-link">
+            <li key={e.accession} className={`${i === sel ? 'is-sel' : ''}${n.includes('draft') ? ' is-draft' : ''}${e.accession === editing ? ' is-open' : ''}`}>
+              <Link to={`/admin/${tab}/${e.accession}`} className="aw-link" onClick={openClick(e.accession)}>
                 <span className="aw-art">
                   {e.image ? <Art src={String(e.image)} alt="" loading="lazy" /> : <span className="aw-noart">No art</span>}
                   {n.includes('draft') && <span className="aw-flag">Draft</span>}
@@ -766,10 +782,18 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
         )}
         <tbody>
           {rows.map(({ e, n }, i) => (
-            <tr key={e.accession} className={i === sel ? 'is-sel' : ''}>
+            <tr
+              key={e.accession}
+              className={`${i === sel ? 'is-sel' : ''}${e.accession === editing ? ' is-open' : ''}${onOpen ? ' is-clickable' : ''}`}
+              onClick={(ev) => {
+                if (onOpen && !(ev.target as HTMLElement).closest('a, button, input')) onOpen(e.accession);
+              }}
+            >
               <td className="acc nowrap">{e.accession}</td>
               <td className="at-title">
-                <Link to={`/admin/${tab}/${e.accession}`}>{e.title || '(untitled)'}</Link>
+                <Link to={`/admin/${tab}/${e.accession}`} onClick={openClick(e.accession)}>
+                  {e.title || '(untitled)'}
+                </Link>
                 {e.title_ja && (
                   <span className="dim small" lang="ja">
                     {e.title_ja}
@@ -803,11 +827,39 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
   );
 }
 
-function List({ data }: { data: AdminData }) {
+function List({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void> }) {
   const tab = useParams().tab as Tab;
+  const [params, setParams] = useSearchParams();
+  const editing = params.get('edit');
+  const openEdit = useCallback(
+    (acc: string | null) => {
+      if (acc === editing) return;
+      if (unsaved.current && !confirm('Leave without saving your changes?')) return;
+      unsaved.current = false;
+      setParams(
+        (p) => {
+          if (acc) p.set('edit', acc);
+          else p.delete('edit');
+          return p;
+        },
+        { replace: true },
+      );
+    },
+    [editing, setParams],
+  );
+  // Esc closes the drawer (when not typing in it)
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isTyping(e) && !document.querySelector('.queue-pop, [role=dialog]')) openEdit(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editing, openEdit]);
   if (!FIELDS[tab]) return <p>Unknown section.</p>;
   return (
-    <div>
+    <div className={`admin-split${editing ? ' has-drawer' : ''}`}>
+      <div className="admin-split-list">
       <h1>
         {TAB_LABEL[tab]}{' '}
         <Link className="play-btn small" to={`/admin/${tab}/new`}>
@@ -819,7 +871,13 @@ function List({ data }: { data: AdminData }) {
           </Link>
         )}
       </h1>
-      <EntryTable key={tab} data={data} tab={tab} />
+      <EntryTable key={tab} data={data} tab={tab} editing={editing} onOpen={openEdit} />
+      </div>
+      {editing && (
+        <aside className="admin-drawer" aria-label={`Edit ${editing}`}>
+          <Editor key={editing} data={data} onSaved={onSaved} tabIn={tab} accIn={editing} drawer={{ onClose: () => openEdit(null) }} />
+        </aside>
+      )}
     </div>
   );
 }
@@ -1100,9 +1158,10 @@ function KeyedEditor(props: { data: AdminData; onSaved: () => Promise<void> }) {
   return <Editor key={`${tab}/${acc ?? 'new'}`} {...props} />;
 }
 
-function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void> }) {
-  const { tab: tabParam, acc } = useParams();
-  const tab = tabParam as Tab;
+function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSaved: () => Promise<void>; tabIn?: Tab; accIn?: string; drawer?: { onClose: () => void } }) {
+  const params = useParams();
+  const tab = (tabIn ?? params.tab) as Tab;
+  const acc = accIn ?? params.acc;
   const nav = useNavigate();
   const existing = acc ? entries(data, tab).find((e) => e.accession === acc) : undefined;
   const [row, setRow] = useState<Row>(() => {
@@ -1233,10 +1292,22 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
   const publicUrl = existing && tab !== 'reads' ? `/en/${PUBLIC_PATH[tab]}/${existing.slug}` : null;
 
   return (
-    <div className="admin-editor">
-      <p className="crumbs">
-        <Link to="/admin">Admin</Link> / <Link to={`/admin/${tab}`}>{TAB_LABEL[tab]}</Link> / {existing?.accession ?? 'new'}
-      </p>
+    <div className={`admin-editor${drawer ? ' in-drawer' : ''}`}>
+      {drawer ? (
+        <p className="crumbs drawer-head">
+          <span className="acc">{existing?.accession}</span>
+          <Link to={`/admin/${tab}/${existing?.accession ?? ''}`} className="dim small" {...keyTip('Open this entry as a full page')}>
+            Full page ↗
+          </Link>
+          <button className="icon-btn drawer-close" onClick={drawer.onClose} {...keyTip('Close', 'Esc')} aria-label="Close">
+            ×
+          </button>
+        </p>
+      ) : (
+        <p className="crumbs">
+          <Link to="/admin">Admin</Link> / <Link to={`/admin/${tab}`}>{TAB_LABEL[tab]}</Link> / {existing?.accession ?? 'new'}
+        </p>
+      )}
       <h1>{row.title || `New ${TAB_LABEL[tab].toLowerCase().replace(/s$/, '')}`}</h1>
       {existing && (
         <dl className="record">
