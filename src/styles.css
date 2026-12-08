@@ -529,6 +529,23 @@ td {
   border-bottom: 1px solid var(--border);
   vertical-align: baseline;
 }
+.tracks td.track-more {
+  vertical-align: middle;
+  width: 2rem;
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+/* quiet until you're on the row (always shown on touch screens) */
+@media (hover: hover) {
+  .tracks td.track-more .more-btn:not(.is-open):not(.is-done) {
+    opacity: 0.25;
+  }
+  .tracks tr:hover td.track-more .more-btn,
+  .tracks td.track-more .more-btn:focus-visible {
+    opacity: 1;
+  }
+}
 .tracks .time {
   text-align: right;
   font-variant-numeric: tabular-nums;

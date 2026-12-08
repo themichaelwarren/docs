@@ -6,8 +6,8 @@ import type { Mix, Song } from '../content/types';
 import { pathOf, toSeconds, showTime } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
-import { toItem } from '../player/toItem';
-import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf } from '../components/bits';
+import { toItem, trackItems } from '../player/toItem';
+import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf, TrackMenu } from '../components/bits';
 import NotFound from './NotFound';
 import ShowList from '../components/ShowList';
 
@@ -108,6 +108,7 @@ export function MixDetail() {
   const lang = useLang();
   const loc = useLocation();
   const player = usePlayer();
+  const href = useHref();
   const m = a.mixes.find((x) => x.slug === slug);
 
   // Search hits link to #t7, shared links to ?t=7 — scroll that row into view
@@ -119,6 +120,8 @@ export function MixDetail() {
   if (!m) return <NotFound />;
   const notes = pick(m, 'notes', lang);
   const isCur = player.isCurrent(m.accession);
+  // each timed track as its own queue item (start/end within the mix's audio)
+  const singles = new Map(trackItems(m, lang).map((it) => [it.id, it]));
   return (
     <article>
       <AudioHeader e={m} label={t.mixes} base="/mixes" />
@@ -135,6 +138,7 @@ export function MixDetail() {
           <table className="tracks">
             <tbody>
               {m.tracks.map((tr) => {
+                const single = singles.get(`${m.accession}#${tr.n}`) ?? null;
                 const playing = isCur && player.currentTrack?.n === tr.n;
                 return (
                   <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}`}>
@@ -150,6 +154,9 @@ export function MixDetail() {
                       ) : (
                         tr.time
                       )}
+                    </td>
+                    <td className="track-more">
+                      <TrackMenu item={single} link={href(`${pathOf(m)}?t=${tr.n}`)} />
                     </td>
                   </tr>
                 );

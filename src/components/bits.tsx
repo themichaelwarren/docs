@@ -7,7 +7,7 @@ import type { Lang, Mix, Recorded, Song } from '../content/types';
 import { useArchive } from '../content/ArchiveContext';
 import { renderMd, shownTags, stamp, tagName, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
-import { usePlayer } from '../player/PlayerContext';
+import { usePlayer, type PlayerItem } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
 
 /** The archival record line: accession · released · filed · updated (JST). */
@@ -221,6 +221,25 @@ export function QueueMenu({ entry }: { entry: Song | Mix }) {
         { icon: <PlayLaterIcon />, label: t.playLater, hint: t.playLaterHint, onSelect: () => (p.enqueue(toItem(entry, lang)), t.queuedLater) },
       ]}
     >
+      <MoreIcon />
+    </PopMenu>
+  );
+}
+
+/** ⋯ on a tracklist row: queue just that track (a slice of the mix's audio), or copy a link to it. */
+export function TrackMenu({ item, link }: { item: PlayerItem | null; link: string }) {
+  const p = usePlayer();
+  const t = useT();
+  const items: MenuItem[] = [];
+  if (item) {
+    items.push(
+      { icon: <PlayNextIcon />, label: t.playNextLabel, hint: t.playNextHint, onSelect: () => (p.enqueueNext(item), t.queuedNext) },
+      { icon: <PlayLaterIcon />, label: t.playLater, hint: t.playLaterHint, onSelect: () => (p.enqueue(item), t.queuedLater) },
+    );
+  }
+  items.push({ icon: <LinkIcon />, label: t.copyTrackLink, onSelect: async () => (await copyText(new URL(link, location.origin).href), t.linkCopied) });
+  return (
+    <PopMenu label={t.more} menuLabel={item?.title ?? t.more} items={items}>
       <MoreIcon />
     </PopMenu>
   );
