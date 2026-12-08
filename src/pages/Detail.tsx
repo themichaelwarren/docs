@@ -9,6 +9,7 @@ import { usePlayer } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
 import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf } from '../components/bits';
 import NotFound from './NotFound';
+import ShowList from '../components/ShowList';
 
 function useTitle(title?: string) {
   const t = useT();
@@ -200,6 +201,7 @@ export function BandDetail() {
   if (!b) return <NotFound />;
   const d = pick(b, 'description', lang);
   const songs = a.songs.filter((s) => s.band === b.slug);
+  const shows = (a.shows ?? []).filter((s) => s.bands.includes(b.slug));
   return (
     <article>
       <Crumbs trail={[{ label: t.bands, to: '/bands' }, { label: titleOf(b, lang) }]} />
@@ -229,6 +231,14 @@ export function BandDetail() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {shows.length > 0 && (
+        <section>
+          <h2>
+            {t.shows} <span className="dim small">{shows.length}</span>
+          </h2>
+          <ShowList shows={shows} self={b.slug} />
         </section>
       )}
     </article>

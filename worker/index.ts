@@ -23,7 +23,7 @@
  *
  * Everything else is the static site (assets, SPA fallback).
  */
-import { CORE_TABS, gridsToArchive, gridToRows, rowsToGrid, type TabName } from './archive.ts';
+import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, rowsToGrid, type TabName } from './archive.ts';
 import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { mixesFeed, newsFeed } from './feeds.ts';
 import { pageMeta, withMeta } from './meta.ts';
@@ -57,13 +57,13 @@ const creds = (env: Env): GoogleCreds => ({ email: env.GOOGLE_SERVICE_ACCOUNT_EM
 
 // ---------- public content ----------
 
-/** Every tab. The optional ones (tags) are read on their own, so a sheet without them still works. */
+/** Every tab. The optional ones (tags, shows) are read one by one, so a sheet without them still works. */
 async function readAll(env: Env) {
-  const [grids, extra] = await Promise.all([
+  const [grids, ...extra] = await Promise.all([
     readTabs(creds(env), env.SHEET_ID, CORE_TABS),
-    readTabs(creds(env), env.SHEET_ID, ['tags']).catch(() => ({}) as Record<string, string[][]>),
+    ...OPTIONAL_TABS.map((t) => readTabs(creds(env), env.SHEET_ID, [t]).catch(() => ({}) as Record<string, string[][]>)),
   ]);
-  return { ...grids, ...extra };
+  return Object.assign({}, grids, ...extra) as Record<string, string[][]>;
 }
 
 const noStore = (r: Response) => {

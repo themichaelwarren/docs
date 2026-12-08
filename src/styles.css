@@ -4687,3 +4687,57 @@ body.is-col-resizing iframe {
     grid-template-areas: 'search' 'view' 'chips';
   }
 }
+
+/* ---------- shows (band pages) ---------- */
+.show-year {
+  margin: 1.4rem 0 0.3rem;
+  font-size: 1rem;
+}
+.show-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.show-list > ul > li {
+  border-bottom: 1px dotted var(--border);
+}
+.show-row,
+.show-list summary {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  align-items: baseline;
+}
+.show-list summary {
+  cursor: pointer;
+  list-style: none;
+}
+.show-list summary::-webkit-details-marker {
+  display: none;
+}
+.show-list summary .show-venue::after {
+  content: ' ▸';
+  color: var(--dim, inherit);
+  font-size: 0.8em;
+}
+.show-list details[open] summary .show-venue::after {
+  content: ' ▾';
+}
+.show-date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.show-event {
+  font-style: italic;
+}
+.show-setlist {
+  margin: 0 0 0.6rem 5.25rem;
+}
+.show-setlist ol {
+  margin: 0.2rem 0 0;
+  padding-left: 1.4rem;
+}
+.show-list details > :not(summary) {
+  margin-left: 5.25rem;
+}

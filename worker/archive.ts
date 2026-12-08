@@ -4,7 +4,7 @@
  * matched by header name, so they can be reordered (or extra columns added)
  * in the sheet without breaking anything.
  */
-import type { Archive, Band, Mix, NewsPost, Read, Song, Track } from '../src/content/types';
+import type { Archive, Band, Mix, NewsPost, Read, Show, Song, Track } from '../src/content/types';
 import type { Grid } from './google.ts';
 
 export const TABS = {
@@ -15,14 +15,17 @@ export const TABS = {
   bands: ['accession', 'slug', 'title', 'title_ja', 'order', 'description', 'description_ja', 'url', 'years', 'published', 'added', 'updated'],
   reads: ['accession', 'title', 'url', 'note'],
   site: ['key', 'value'],
+  shows: ['accession', 'date', 'city', 'venue', 'bands', 'event', 'setlist', 'notes', 'published', 'added', 'updated'], // optional
   tags: ['tag', 'ja'], // Japanese names for tags; optional, added by the admin on first save
   messages: ['id', 'received', 'name', 'email', 'topic', 'message', 'lang', 'page', 'status'], // the Contact form; private, created on the first message
 } as const;
 
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
-/** Tabs every sheet has. The rest may not exist yet and are read separately (messages never go into the public archive). */
-export const CORE_TABS = TAB_NAMES.filter((t) => t !== 'tags' && t !== 'messages');
+/** Tabs a sheet may not have yet: read one by one, so a missing one doesn't break the rest. */
+export const OPTIONAL_TABS: TabName[] = ['tags', 'shows'];
+/** Tabs every sheet has. Messages are private and never go into the public archive. */
+export const CORE_TABS = TAB_NAMES.filter((t) => !OPTIONAL_TABS.includes(t) && t !== 'messages');
 
 type Row = Record<string, string>;
 
@@ -139,6 +142,23 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     /* keep empty */
   }
 
+  const shows: Show[] = pick('shows')
+    .filter((r) => r.date)
+    .map((r) => ({
+      accession: r.accession,
+      date: r.date.trim(),
+      city: r.city,
+      venue: r.venue,
+      bands: (r.bands ?? '')
+        .split(',')
+        .map((b) => b.trim())
+        .filter(Boolean),
+      event: r.event ?? '',
+      setlist: r.setlist ?? '',
+      notes: r.notes ?? '',
+    }))
+    .sort(byDateDesc);
+
   const tags_ja = Object.fromEntries(
     gridToRows(grids.tags ?? [])
       .filter((r) => r.tag && r.ja)
@@ -161,11 +181,12 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     mixes: mixes.sort(byDateDesc),
     bands,
     reads,
+    shows,
   };
 }
 
 /** Archive → sheet tabs (used once, to seed the sheet from seed.json). */
-export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages'>, Grid> {
+export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows'>, Grid> {
   const j = (t: string[]) => t.join(', ');
   return {
     songs: rowsToGrid(

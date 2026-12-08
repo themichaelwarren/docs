@@ -85,6 +85,18 @@ export interface About {
   image: string;
 }
 
+/** One show, from the sheet's shows tab. Not an Entry: shows have no page of their own (yet). */
+export interface Show {
+  accession: string; // SHOW-001
+  date: string; // YYYY-MM-DD (or YYYY-MM / YYYY when unsure)
+  city: string;
+  venue: string;
+  bands: string[]; // band slugs (link to the band) or plain names such as "Solo"
+  event: string; // festival, tour or event name
+  setlist: string; // one song per line
+  notes: string; // markdown
+}
+
 export interface SiteSettings {
   epigraph: string;
   epigraph_by: string;
@@ -104,6 +116,8 @@ export interface Archive {
   mixes: Mix[];
   bands: Band[];
   reads: Read[];
+  /** Every show played, newest first. Optional: older caches and the seed have none. */
+  shows?: Show[];
 }
 
 export type Entry = Song | Mix | Band | NewsPost;
