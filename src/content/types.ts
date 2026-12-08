@@ -97,6 +97,17 @@ export interface Show {
   notes: string; // markdown
 }
 
+/** A concert Michael went to (not one he played), from the sheet's went tab: the "Went to" page. */
+export interface Went {
+  accession: string; // WENT-001
+  date: string; // YYYY-MM-DD (or YYYY-MM / YYYY when unsure)
+  artists: string[]; // as written, in billing order
+  venue: string;
+  city: string;
+  link: string; // setlist.fm, Songkick…
+  notes: string; // markdown
+}
+
 export interface SiteSettings {
   epigraph: string;
   epigraph_by: string;
@@ -118,6 +129,8 @@ export interface Archive {
   reads: Read[];
   /** Every show played, newest first. Optional: older caches and the seed have none. */
   shows?: Show[];
+  /** Concerts Michael went to, newest first. Optional like shows. */
+  went?: Went[];
 }
 
 export type Entry = Song | Mix | Band | NewsPost;

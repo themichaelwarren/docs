@@ -9,7 +9,7 @@ import { Md, titleOf } from './bits';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "2003-11-15" → "Nov 15" / "11月15日"; "2003-11" → "Nov"; a bare year shows nothing. */
-function monthDay(date: string, ja: boolean) {
+export function monthDay(date: string, ja: boolean) {
   const [, m, d] = date.split('-').map(Number);
   if (!m) return '';
   if (ja) return d ? `${m}月${d}日` : `${m}月`;

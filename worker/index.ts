@@ -49,10 +49,12 @@ interface Env {
 const MEDIA_BASE = 'https://media.themichaelwarren.com';
 const CONTENT_KEY = 'https://cache.internal/api/content';
 const LAST_GOOD_KEY = 'https://cache.internal/api/content/last-good';
-const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ', shows: 'SHOW' };
-const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads', 'shows'];
+const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ', shows: 'SHOW', went: 'WENT' };
+const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads', 'shows', 'went'];
 /** Tabs whose rows have no title or slug of their own. */
-const UNTITLED: TabName[] = ['reads', 'shows'];
+const UNTITLED: TabName[] = ['reads', 'shows', 'went'];
+/** Dated lists (shows played, concerts gone to): rows can be deleted, and the date is checked. */
+const DATED: TabName[] = ['shows', 'went'];
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
@@ -179,7 +181,7 @@ interface SaveBody {
   tab: TabName;
   row: Record<string, string>;
   tracks?: { n: number | string; artist: string; title: string; time: string }[];
-  /** Shows only: delete the row with this accession. */
+  /** Shows and went only: delete the row with this accession. */
   remove?: boolean;
 }
 
@@ -187,12 +189,12 @@ interface SaveBody {
  * Shows added straight into the sheet have no accession yet: give them the next SHOW numbers, oldest
  * first. Changes rows in place; returns how many it numbered.
  */
-function numberShows(rows: Record<string, string>[]) {
+function numberShows(rows: Record<string, string>[], prefix = 'SHOW') {
   let max = rows.reduce((m, r) => Math.max(m, Number(/-(\d+)$/.exec(r.accession ?? '')?.[1] ?? 0)), 0);
   const blank = rows.filter((r) => !r.accession?.trim() && (r.date || r.venue || r.city));
   blank.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
   for (const r of blank) {
-    r.accession = `SHOW-${String(++max).padStart(3, '0')}`;
+    r.accession = `${prefix}-${String(++max).padStart(3, '0')}`;
     if (!r.published) r.published = 'TRUE';
   }
   return blank.length;
@@ -237,12 +239,12 @@ export async function save(env: Env, body: SaveBody) {
 
   for (const k of Object.keys(row)) row[k] = String(row[k] ?? '').trim();
   const titled = !UNTITLED.includes(tab);
-  if (tab === 'shows') {
+  if (DATED.includes(tab)) {
     if (body.remove) {
       const at = rows.findIndex((r) => r.accession === row.accession);
       if (!row.accession || at < 0) throw new HttpError(404, `${row.accession || 'That show'} not found`);
       rows.splice(at, 1);
-      await writeTabs(creds(env), env.SHEET_ID, { shows: rowsToGrid('shows', rows) });
+      await writeTabs(creds(env), env.SHEET_ID, { [tab]: rowsToGrid(tab, rows) });
       await clearCaches();
       return { accession: row.accession, removed: 'TRUE' };
     }
@@ -260,7 +262,7 @@ export async function save(env: Env, body: SaveBody) {
 
   let i = row.accession ? rows.findIndex((r) => r.accession === row.accession) : -1;
   if (i < 0 && row.accession) throw new HttpError(404, `${row.accession} not found`);
-  if (tab === 'shows') numberShows(rows);
+  if (DATED.includes(tab)) numberShows(rows, PREFIX[tab]);
 
   if (i < 0) {
     // New entry: next accession number, filed now
@@ -484,7 +486,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
     const grids = await readAll(env);
     const a = gridsToArchive(grids, true);
     const published = Object.fromEntries(
-      (['songs', 'mixes', 'news', 'bands', 'shows'] as const).flatMap((t) => gridToRows(grids[t] ?? []).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
+      (['songs', 'mixes', 'news', 'bands', 'shows', 'went'] as const).flatMap((t) => gridToRows(grids[t] ?? []).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
     );
     return json({ archive: a, published });
   }
