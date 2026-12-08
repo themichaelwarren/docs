@@ -11,6 +11,7 @@
  *   PUT  /api/admin/upload/part?key=&uploadId=&part=   chunk → {etag}
  *   POST /api/admin/upload/complete   {key, uploadId, parts}
  *
+ *   GET  /sitemap.xml                 every public page, both languages (robots.txt points here)
  *   GET  /feeds/mixes(-ja).xml        the mixes as a podcast feed; /feeds/news(-ja).xml the news as RSS
  *   GET  /en/…, /ja/…                 the SPA shell with that page's title, description and link-preview tags
  *
@@ -20,6 +21,7 @@ import { CORE_TABS, gridsToArchive, gridToRows, rowsToGrid, type TabName } from 
 import { batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { mixesFeed, newsFeed } from './feeds.ts';
 import { pageMeta, withMeta } from './meta.ts';
+import { sitemap } from './sitemap.ts';
 import type { Archive } from '../src/content/types';
 
 interface Env {
@@ -81,6 +83,7 @@ const FEEDS: Record<string, (a: Archive, env: Env) => Promise<string> | string> 
   'mixes-ja.xml': (a, env) => mixesFeed(a, 'ja', env.MEDIA),
   'news.xml': (a) => newsFeed(a, 'en'),
   'news-ja.xml': (a) => newsFeed(a, 'ja'),
+  'sitemap.xml': (a) => sitemap(a), // served at /sitemap.xml
 };
 const feedKey = (name: string) => `https://cache.internal/feeds/${name}`;
 
@@ -99,7 +102,8 @@ async function feed(name: string, env: Env, ctx: ExecutionContext): Promise<Resp
   const hit = await caches.default.match(feedKey(name));
   if (hit) return hit;
   const body = await make(await archive(env, ctx), env);
-  const res = new Response(body, { headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
+  const type = name === 'sitemap.xml' ? 'application/xml' : 'application/rss+xml';
+  const res = new Response(body, { headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'public, max-age=1800' } });
   ctx.waitUntil(caches.default.put(feedKey(name), res.clone()));
   return res;
 }
@@ -287,6 +291,7 @@ export default {
       if (url.pathname === '/api/content' && req.method === 'GET') return await content(env, ctx);
       if (url.pathname.startsWith('/api/admin')) return await admin(req, env, url);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
+      if (url.pathname === '/sitemap.xml') return await feed('sitemap.xml', env, ctx);
       if (url.pathname.startsWith('/feeds/')) return await feed(url.pathname.slice('/feeds/'.length), env, ctx);
       if (/^\/(en|ja)(\/|$)/.test(url.pathname)) return await page(req, env, ctx, url);
     } catch (e) {

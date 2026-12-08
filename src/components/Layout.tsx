@@ -22,6 +22,8 @@ function useTheme() {
     const apply = () => {
       const now = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
       document.documentElement.dataset.theme = now;
+      // The installed app's title bar (and phone browsers' toolbars) match the chosen theme
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', now === 'dark' ? '#27262b' : '#ffffff'));
       setShown(now);
     };
     apply();
