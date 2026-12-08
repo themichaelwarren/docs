@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
 import { useArchive } from '../content/ArchiveContext';
@@ -5,22 +6,61 @@ import type { Mix, Song } from '../content/types';
 import { day, groupByYear, pathOf } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
-import { toItem } from '../player/toItem';
+import { toItem, trackItems } from '../player/toItem';
 import { Crumbs, FallbackNote, PlayButton, SubscribeMenu, Tags, titleOf } from '../components/bits';
 
-/** Ledger of playable entries, grouped by year, filterable with ?year= */
+const VIEWS = ['years', 'wall', 'list'] as const;
+const SORTS = ['new', 'old', 'title'] as const;
+type View = (typeof VIEWS)[number];
+type Sort = (typeof SORTS)[number];
+const shuffled = <T,>(xs: T[]) => {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+/** Playable entries: by year (ledger), a wall of artwork, or a tight list; filterable with ?year= */
 function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
   const a = useArchive();
   const t = useT();
   const lang = useLang();
   const href = useHref();
   const player = usePlayer();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const year = params.get('year');
   const all: (Song | Mix)[] = kind === 'songs' ? a.songs : a.mixes;
   const items = year ? all.filter((e) => e.date.startsWith(year)) : all;
   const playable = items.filter((e) => e.audio);
   const label = kind === 'songs' ? t.songs : t.mixes;
+  const tracks = kind === 'mixes' ? (items as Mix[]).flatMap((m) => trackItems(m, lang)) : [];
+  // View (by year / wall / list) and sort live in the URL, so a link opens the same view;
+  // the last choice is remembered for next time
+  const stored = (k: string) => (typeof localStorage === 'undefined' ? null : localStorage.getItem(`tmw.${kind}.${k}`));
+  const pickOpt = <T extends string>(k: string, opts: readonly T[], dflt: T): T => {
+    const u = params.get(k), m = stored(k);
+    return opts.includes(u as T) ? (u as T) : opts.includes(m as T) ? (m as T) : dflt;
+  };
+  const view = pickOpt<View>('view', VIEWS, 'years');
+  const sort = pickOpt<Sort>('sort', SORTS, 'new');
+  const setOpt = (k: 'view' | 'sort', v: string) => {
+    localStorage.setItem(`tmw.${kind}.${k}`, v);
+    const next = new URLSearchParams(params);
+    next.set(k, v);
+    setParams(next, { replace: true });
+  };
+  useEffect(() => {
+    // put a remembered view into the URL, so the address can be shared as-is
+    if (!params.get('view') && view !== 'years') setOpt('view', view);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const sorted = [...items].sort((x, y) => {
+    if (sort === 'title') return titleOf(x, lang).localeCompare(titleOf(y, lang), lang, { sensitivity: 'base', ignorePunctuation: true });
+    if (!x.date !== !y.date) return x.date ? -1 : 1; // undated last either way
+    return sort === 'old' ? x.date.localeCompare(y.date) : y.date.localeCompare(x.date);
+  });
   const blurb = kind === 'songs' ? (lang === 'ja' ? 'デモ、スケッチ、カバーなど' : 'demos, sketches, covers, etc.') : lang === 'ja' ? '音と色の小さなタイムカプセル' : 'little time capsules of sound and color';
 
   return (
@@ -36,16 +76,14 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
           <button className="play-btn" onClick={() => player.playList(playable.map((e) => toItem(e, lang)))} disabled={!playable.length}>
             ▶ {t.playAll}
           </button>
-          <button
-            className="linkish"
-            onClick={() =>
-              player.playList(
-                [...playable].sort(() => Math.random() - 0.5).map((e) => toItem(e, lang)),
-              )
-            }
-          >
-            ⇄ {t.shuffle}
+          <button className="linkish" onClick={() => player.playList(shuffled(playable).map((e) => toItem(e, lang)))} disabled={!playable.length}>
+            ⇄ {kind === 'mixes' ? t.shuffleMixes : t.shuffle}
           </button>
+          {kind === 'mixes' && tracks.length > 0 && (
+            <button className="linkish" onClick={() => player.playList(shuffled(tracks))} title={t.shuffleTracksHint}>
+              ⇄ {t.shuffleTracks}
+            </button>
+          )}
           {kind === 'mixes' && <SubscribeMenu />}
           <span className="dim small">
             {items.length} {t.entries}
@@ -53,7 +91,63 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
         </div>
       </header>
 
-      {groupByYear(items).map(([y, list]) => (
+      <div className="shelf-controls" role="toolbar" aria-label={t.viewAs}>
+        <span className="seg" role="group" aria-label={t.viewAs}>
+          {VIEWS.map((v) => (
+            <button key={v} className={view === v ? 'is-on' : ''} aria-pressed={view === v} onClick={() => setOpt('view', v)}>
+              {v === 'years' ? t.viewYears : v === 'wall' ? t.viewWall : t.viewList}
+            </button>
+          ))}
+        </span>
+        {view !== 'years' && (
+          <span className="seg" role="group" aria-label={t.sortBy}>
+            {SORTS.map((o) => (
+              <button key={o} className={sort === o ? 'is-on' : ''} aria-pressed={sort === o} onClick={() => setOpt('sort', o)}>
+                {o === 'new' ? t.sortNew : o === 'old' ? t.sortOld : t.sortTitle}
+              </button>
+            ))}
+          </span>
+        )}
+      </div>
+
+      {view === 'wall' && (
+        <ul className="wall">
+          {sorted.map((e) => (
+            <li key={e.slug} className={player.isCurrent(e.accession) ? 'is-current' : ''}>
+              <Link to={href(pathOf(e))} className="wall-art" tabIndex={-1} aria-hidden="true">
+                {e.image ? <Art src={e.image} alt="" loading="lazy" /> : <span className="noart" />}
+              </Link>
+              {e.audio && (
+                <span className="wall-play">
+                  <PlayButton entry={e} compact />
+                </span>
+              )}
+              <Link to={href(pathOf(e))} className="wall-title">
+                {titleOf(e, lang)}
+              </Link>
+              <span className="wall-meta dim">{e.date ? e.date.slice(0, 4) : t.undated}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {view === 'list' && (
+        <ul className="tight-list">
+          {sorted.map((e) => (
+            <li key={e.slug} className={player.isCurrent(e.accession) ? 'is-current' : ''}>
+              <span className="tl-play">{e.audio ? <PlayButton entry={e} compact /> : null}</span>
+              <span className="acc tl-acc">{e.accession}</span>
+              <Link to={href(pathOf(e))} className="tl-title">
+                {titleOf(e, lang)}
+              </Link>
+              <span className="tl-count dim">{e.kind === 'mix' && e.tracks.length ? `${e.tracks.length} ${t.tracks}` : ''}</span>
+              <span className="tl-date dim">{e.date || t.undated}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {view === 'years' && groupByYear(items).map(([y, list]) => (
         <section key={y} className="year-group">
           <h2 className="year">
             <Link to={href(`/${kind}?year=${y}`)}>{y}</Link>
