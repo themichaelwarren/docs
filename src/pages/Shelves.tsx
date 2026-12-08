@@ -9,7 +9,7 @@ import { usePlayer } from '../player/PlayerContext';
 import { toItem, trackItems } from '../player/toItem';
 import { Crumbs, FallbackNote, PlayButton, SubscribeMenu, Tags, titleOf } from '../components/bits';
 
-const VIEWS = ['years', 'wall', 'list'] as const;
+const VIEWS = ['wall', 'years', 'list'] as const;
 const SORTS = ['new', 'old', 'title'] as const;
 type View = (typeof VIEWS)[number];
 type Sort = (typeof SORTS)[number];
@@ -43,7 +43,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
     const u = params.get(k), m = stored(k);
     return opts.includes(u as T) ? (u as T) : opts.includes(m as T) ? (m as T) : dflt;
   };
-  const view = pickOpt<View>('view', VIEWS, 'years');
+  const view = pickOpt<View>('view', VIEWS, 'wall');
   const sort = pickOpt<Sort>('sort', SORTS, 'new');
   const setOpt = (k: 'view' | 'sort', v: string) => {
     localStorage.setItem(`tmw.${kind}.${k}`, v);
@@ -53,7 +53,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
   };
   useEffect(() => {
     // put a remembered view into the URL, so the address can be shared as-is
-    if (!params.get('view') && view !== 'years') setOpt('view', view);
+    if (!params.get('view') && view !== 'wall') setOpt('view', view);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const sorted = [...items].sort((x, y) => {
