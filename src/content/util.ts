@@ -116,3 +116,13 @@ export function fmtMark(s: number): string {
 
 /** A track time for display: whole seconds ("12:34.5" shows as 12:34). */
 export const showTime = (t: string) => t.replace(/\.\d+$/, '');
+
+/** A shuffled copy (Fisher–Yates). */
+export const shuffled = <T,>(xs: T[]) => {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};

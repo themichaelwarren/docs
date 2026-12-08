@@ -3,8 +3,10 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Entry, Mix, Song } from '../content/types';
 import { usePlayer } from '../player/PlayerContext';
-import { toItem } from '../player/toItem';
-import { allEntries, allTags, day, pathOf, tagPath, yearOf } from '../content/util';
+import { toItem, trackItems } from '../player/toItem';
+import { ShuffleMenu } from '../player/PlayerBar';
+import { ShuffleIcon } from '../components/icons';
+import { allEntries, allTags, day, pathOf, shuffled, tagPath, yearOf } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { Crumbs, kindLabel, PlayButton, titleOf, useTagName } from '../components/bits';
 
@@ -171,6 +173,9 @@ export function TagPage() {
     .filter((e) => 'tags' in e && e.tags.includes(tag))
     .sort((x, y) => dateOf(y).localeCompare(dateOf(x)));
   const playable = entries.filter((e): e is Song | Mix => (e.kind === 'song' || e.kind === 'mix') && !!e.audio);
+  // Every single track under this tag: each tagged song, plus each timed track of a tagged mix
+  const tracks = playable.flatMap((e) => (e.kind === 'mix' ? trackItems(e, lang) : [toItem(e, lang)]));
+  const hasMixTracks = tracks.length > playable.filter((e) => e.kind === 'song').length;
   const groups = (['mix', 'song', 'news'] as const).map((k) => [k, entries.filter((e) => e.kind === k)] as const).filter(([, l]) => l.length);
   const related = allTags(a)
     .filter(([other]) => other !== tag && entries.some((e) => 'tags' in e && e.tags.includes(other)))
@@ -190,6 +195,21 @@ export function TagPage() {
               ▶ {t.playAll}
             </button>
           )}
+          {(playable.length > 1 || tracks.length > 1) &&
+            (hasMixTracks ? (
+              <ShuffleMenu
+                label={t.shuffle}
+                className="linkish"
+                options={[
+                  { key: 'tracks', label: t.trackRadio, hint: `${lang === 'ja' ? '曲とミックスの中の1曲ずつ' : 'Songs, and single tracks from mixes'} · ${tracks.length}`, run: () => player.playList(shuffled(tracks)) },
+                  { key: 'whole', label: lang === 'ja' ? 'まるごと' : 'Whole entries', hint: `${lang === 'ja' ? 'ミックスは丸ごと' : 'Full mixes and songs'} · ${playable.length}`, run: () => player.playList(shuffled(playable).map((e) => toItem(e, lang))) },
+                ]}
+              />
+            ) : (
+              <button className="linkish shuffle-btn" onClick={() => player.playList(shuffled(playable).map((e) => toItem(e, lang)))}>
+                <ShuffleIcon className="ico" /> {t.shuffle}
+              </button>
+            ))}
           <span className="dim small">
             {entries.length} {t.entries}
             {entries.length > 0 && ` · ${dateOf(entries[entries.length - 1]).slice(0, 4)}–${dateOf(entries[0]).slice(0, 4)}`}

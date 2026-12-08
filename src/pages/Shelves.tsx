@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
 import { useArchive } from '../content/ArchiveContext';
 import type { Mix, Song } from '../content/types';
-import { day, groupByYear, pathOf } from '../content/util';
+import { day, groupByYear, pathOf, shuffled } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
 import { ShuffleMenu } from '../player/PlayerBar';
@@ -15,14 +15,6 @@ const VIEWS = ['wall', 'years', 'list'] as const;
 const SORTS = ['new', 'old', 'title'] as const;
 type View = (typeof VIEWS)[number];
 type Sort = (typeof SORTS)[number];
-const shuffled = <T,>(xs: T[]) => {
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
 
 /** Playable entries: by year (ledger), a wall of artwork, or a tight list; filterable with ?year= */
 function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
