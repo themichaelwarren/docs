@@ -74,8 +74,9 @@ export const PanelRightIcon = ({ size, className }: P) => (
 /** Shrink to the mini player (picture-in-picture). */
 export const MiniIcon = ({ size, className }: P) => (
   <svg {...line(size, className)}>
-    <path d="M20 10V6.5A2.5 2.5 0 0 0 17.5 4h-11A2.5 2.5 0 0 0 4 6.5v9A2.5 2.5 0 0 0 6.5 18H9" />
-    <rect x="12" y="12.5" width="9" height="7" rx="1.5" fill="currentColor" stroke="none" />
+    {/* the small window sits bottom-left, where the mini player docks */}
+    <path d="M4 10V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v9A2.5 2.5 0 0 1 17.5 18H15" />
+    <rect x="3" y="12.5" width="9" height="7" rx="1.5" fill="currentColor" stroke="none" />
   </svg>
 );
 
