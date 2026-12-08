@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useS
 import type { Archive, Track } from '../content/types';
 import { allTags, day, isTime, stamp, START_TAG } from '../content/util';
 import MarkTool from './MarkTool';
+import Art from '../components/Art';
 import UploadPanel, { type UploadState } from './UploadPanel';
 import ImportMixes from './ImportMixes';
 import AboutAdmin from './AboutAdmin';
@@ -576,6 +577,10 @@ function needs(data: AdminData, tab: Tab, e: Ent): Need[] {
 }
 
 type SortKey = 'accession' | 'title' | 'date' | 'updated';
+const SORT_LABEL: Record<SortKey, string> = { date: 'Date', title: 'Title', accession: 'No.', updated: 'Updated' };
+/** Sections with artwork can be shown as a wall of covers as well as the table. */
+const HAS_ART: Tab[] = ['mixes', 'songs'];
+type ListView = 'table' | 'wall';
 
 /** Sortable, filterable list of one section's entries. */
 function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: Tab; limit?: number; tools?: boolean }) {
@@ -584,6 +589,16 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
   const [need, setNeed] = useState<Need | 'all'>(() => (tools && isNeed(params.get('need')) ? (params.get('need') as Need) : 'all'));
   const [sel, setSel] = useState(-1);
   const nav = useNavigate();
+  const canWall = tools && HAS_ART.includes(tab);
+  const [view, setViewState] = useState<ListView>(() => {
+    if (!canWall) return 'table';
+    const v = params.get('view') ?? localStorage.getItem(`tmw.admin.view.${tab}`);
+    return v === 'wall' ? 'wall' : 'table';
+  });
+  const setView = (v: ListView) => {
+    localStorage.setItem(`tmw.admin.view.${tab}`, v);
+    setViewState(v);
+  };
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({
     key: tab === 'reads' ? 'accession' : 'date',
     desc: true,
@@ -625,7 +640,7 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
         e.preventDefault();
         setSel((i) => {
           const n = Math.max(0, Math.min(list.length - 1, i + (k === 'j' ? 1 : -1)));
-          document.querySelectorAll('.admin-table tbody tr')[n]?.scrollIntoView({ block: 'nearest' });
+          document.querySelectorAll('.admin-table tbody tr, .admin-wall > li')[n]?.scrollIntoView({ block: 'nearest' });
           return n;
         });
       } else if ((e.key === 'Enter' || k === 'o') && sel >= 0 && list[sel]) {
@@ -670,8 +685,63 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
               </button>
             ))}
           </span>
+          {canWall && (
+            <span className="admin-view">
+              <span className="seg small" role="group" aria-label="View">
+                {(['table', 'wall'] as const).map((v) => (
+                  <button key={v} className={view === v ? 'is-on' : ''} aria-pressed={view === v} onClick={() => setView(v)}>
+                    {v === 'table' ? 'Table' : 'Wall'}
+                  </button>
+                ))}
+              </span>
+              {view === 'wall' && (
+                <label className="small dim admin-wall-sort">
+                  Sort{' '}
+                  <select value={sort.key} onChange={(e) => setSort({ key: e.target.value as SortKey, desc: e.target.value !== 'title' })}>
+                    {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => (
+                      <option key={k} value={k}>
+                        {SORT_LABEL[k]}
+                      </option>
+                    ))}
+                  </select>{' '}
+                  <button className="linkish" onClick={() => setSort((x) => ({ ...x, desc: !x.desc }))} aria-label={sort.desc ? 'Descending' : 'Ascending'}>
+                    {sort.desc ? '↓' : '↑'}
+                  </button>
+                </label>
+              )}
+            </span>
+          )}
         </div>
       )}
+      {view === 'wall' ? (
+        <ul className="admin-wall">
+          {rows.map(({ e, n }, i) => (
+            <li key={e.accession} className={`${i === sel ? 'is-sel' : ''}${n.includes('draft') ? ' is-draft' : ''}`}>
+              <Link to={`/admin/${tab}/${e.accession}`} className="aw-link">
+                <span className="aw-art">
+                  {e.image ? <Art src={String(e.image)} alt="" loading="lazy" /> : <span className="aw-noart">No art</span>}
+                  {n.includes('draft') && <span className="aw-flag">Draft</span>}
+                </span>
+                <span className="aw-top">
+                  <span className="acc">{e.accession}</span>
+                  <span className="dim">{e.date || '—'}</span>
+                </span>
+                <span className="aw-title">{e.title || '(untitled)'}</span>
+              </Link>
+              <span className="at-status">
+                {n
+                  .filter((k) => k !== 'draft' && k !== 'art')
+                  .map((k) => (
+                    <span key={k} className={`need need-${k}`}>
+                      {k === 'times' ? `${(e.tracks as Track[]).filter((t) => !isTime(t.time)).length} untimed` : NEED_LABEL[k]}
+                    </span>
+                  ))}
+              </span>
+            </li>
+          ))}
+          {!rows.length && <li className="dim">Nothing matches.</li>}
+        </ul>
+      ) : (
       <table className="admin-table">
         {tools && (
           <thead>
@@ -718,6 +788,7 @@ function EntryTable({ data, tab, limit, tools = true }: { data: AdminData; tab: 
           )}
         </tbody>
       </table>
+      )}
     </>
   );
 }
