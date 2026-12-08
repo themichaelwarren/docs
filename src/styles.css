@@ -4307,3 +4307,67 @@ body.is-col-resizing iframe {
 .about-timeline .nowrap button {
   padding: 0 0.3rem;
 }
+
+/* Upload progress, under the Audio / Artwork field */
+.upload-panel {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--link);
+  background: var(--side);
+}
+.upload-panel.is-done {
+  border-left-color: #3c9d5d;
+}
+.upload-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.upload-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--head);
+}
+.upload-pct {
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  text-align: right;
+  color: var(--head);
+}
+.upload-bar {
+  position: relative;
+  height: 6px;
+  margin: 0.5rem 0 0.35rem;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.upload-bar > div {
+  height: 100%;
+  background: var(--link);
+  border-radius: 3px;
+  transition: width 0.25s linear;
+}
+.upload-panel.is-done .upload-bar > div {
+  background: #3c9d5d;
+}
+.upload-bar.is-busy > div {
+  background: linear-gradient(90deg, var(--link) 0 40%, color-mix(in srgb, var(--link) 45%, transparent) 50%, var(--link) 60% 100%);
+  background-size: 250% 100%;
+  animation: upload-sweep 1.2s linear infinite;
+}
+@keyframes upload-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upload-bar.is-busy > div { animation: none; }
+}
+.upload-meta {
+  font-variant-numeric: tabular-nums;
+}

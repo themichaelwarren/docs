@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useS
 import type { Archive, Track } from '../content/types';
 import { allTags, day, isTime, stamp, START_TAG } from '../content/util';
 import MarkTool from './MarkTool';
+import UploadPanel, { type UploadState } from './UploadPanel';
 import ImportMixes from './ImportMixes';
 import AboutAdmin from './AboutAdmin';
 import InboxAdmin, { loadMessages } from './InboxAdmin';
@@ -1036,6 +1037,9 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
   const [marking, setMarking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [up, setUp] = useState<UploadState | null>(null);
+  const uploadAbort = useRef<AbortController | null>(null);
+  const uploading = !!up && up.phase !== 'done';
   const [showJa, setShowJa] = useState(() => FIELDS[tab]?.some((f) => f.ja && row[f.name]));
   const saveRef = useRef<() => void>(() => undefined);
   useSaveKey(() => saveRef.current());
@@ -1060,11 +1064,13 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
   };
   useEffect(() => () => void (unsaved.current = false), []);
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !uploading) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [dirty, uploading]);
+  // Leaving the editor stops an upload that's still going
+  useEffect(() => () => uploadAbort.current?.abort(), []);
 
   if (!FIELDS[tab]) return <p>Unknown section.</p>;
   if (acc && !existing) return <p>{acc} not found.</p>;
@@ -1077,22 +1083,36 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
     const stamp36 = Date.now().toString(36);
     const key =
       field === 'audio' ? `${tab}/${row.date || today()}-${slugBase}-${stamp36}.${ext}` : `images/${tab}/${row.date || today()}-${slugBase}-${stamp36}.${ext}`;
-    setBusy(`Uploading ${file.name}… 0%`);
+    const ctl = new AbortController();
+    uploadAbort.current = ctl;
+    const started = Date.now();
+    setUp({ field, name: file.name, loaded: 0, total: file.size, started, phase: 'upload' });
     setMsg(null);
     try {
-      const url = await upload(key, file, (p) => setBusy(`Uploading ${file.name}… ${Math.round(p * 100)}%`));
+      const url = await upload(
+        key,
+        file,
+        ({ loaded, total }) =>
+          !ctl.signal.aborted && setUp({ field, name: file.name, loaded, total, started, phase: loaded >= total && total > 0 ? 'finishing' : 'upload' }),
+        ctl.signal,
+      );
       if (field === 'image') {
-        setBusy('Making thumbnails…');
+        setUp((u) => u && { ...u, loaded: u.total, phase: 'thumbs' });
         // The site falls back to the original if this fails, so don't block on it
         await uploadThumbs(key, file).catch((e) => console.warn('thumbnails', e));
       }
       set(field, url);
-      setMsg({ ok: true, text: `${file.name} uploaded. Save to keep it.` });
+      setUp((u) => u && { ...u, loaded: u.total, phase: 'done' });
     } catch (e) {
-      setMsg({ ok: false, text: `Upload failed: ${(e as Error).message}` });
+      setUp(null);
+      const cancelled = (e as Error).name === 'AbortError';
+      setMsg({ ok: false, text: cancelled ? `Upload of ${file.name} cancelled.` : `Upload failed: ${(e as Error).message}` });
     } finally {
-      setBusy(null);
+      if (uploadAbort.current === ctl) uploadAbort.current = null;
     }
+  };
+  const cancelUpload = () => {
+    if (confirm('Stop this upload?')) uploadAbort.current?.abort();
   };
 
   const save = async () => {
@@ -1110,6 +1130,7 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
       });
       snapshot.current = JSON.stringify({ row, tracks });
       unsaved.current = false;
+      setUp((u) => (u?.phase === 'done' ? null : u));
       await onSaved();
       setMsg({
         ok: true,
@@ -1124,7 +1145,7 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
   };
 
   saveRef.current = () => {
-    if (!busy) save();
+    if (!busy && !uploading) save();
   };
 
   const fields = FIELDS[tab].filter((f) => showJa || !f.ja);
@@ -1175,8 +1196,10 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
               value={row[f.name] ?? ''}
               onChange={(v) => set(f.name, v)}
               onFile={(file) => doUpload(f.type as 'audio' | 'image', file)}
+              uploading={uploading}
               data={data}
             />
+            {up && up.field === f.name && <UploadPanel up={up} onCancel={cancelUpload} />}
             {f.hint && <div className="dim small">{f.hint}</div>}
           </div>
         ))}
@@ -1280,7 +1303,12 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
       )}
 
       <div className={`admin-savebar${dirty ? ' is-dirty' : ''}`}>
-        <button className="play-btn" onClick={save} disabled={!!busy || (!!existing && !dirty)} {...keyTip(dirty || !existing ? 'Save to the Sheet' : 'Nothing to save', `${MOD}S`)}>
+        <button
+          className="play-btn"
+          onClick={save}
+          disabled={!!busy || uploading || (!!existing && !dirty)}
+          {...keyTip(uploading ? 'Wait for the upload to finish' : dirty || !existing ? 'Save to the Sheet' : 'Nothing to save', `${MOD}S`)}
+        >
           {!existing ? 'Save to archive' : dirty ? `Save ${nChanged} change${nChanged === 1 ? '' : 's'}` : 'Saved ✓'}
         </button>
         {existing && dirty && !busy && (
@@ -1290,6 +1318,8 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
         )}
         {busy ? (
           <span className="dim">{busy}</span>
+        ) : uploading ? (
+          <span className="dim">Uploading {up.name}… you can keep editing; save once it’s done.</span>
         ) : existing && dirty ? (
           <span className="savebar-pending">
             <span className="dot" aria-hidden="true" /> Unsaved: {changedLabels.join(', ')}
@@ -1308,12 +1338,14 @@ function FieldInput({
   value,
   onChange,
   onFile,
+  uploading = false,
   data,
 }: {
   f: Field;
   value: string;
   onChange: (v: string) => void;
   onFile: (file: File) => void;
+  uploading?: boolean;
   data: AdminData;
 }) {
   const id = `f-${f.name}`;
@@ -1345,6 +1377,7 @@ function FieldInput({
           <input
             type="file"
             accept={f.type === 'audio' ? 'audio/*' : 'image/*'}
+            disabled={uploading}
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) onFile(file);

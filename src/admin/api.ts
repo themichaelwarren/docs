@@ -49,32 +49,79 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 const SMALL = 80 * 1024 * 1024; // Worker request limit is 100 MB
 const PART = 20 * 1024 * 1024; // R2 multipart: equal parts ≥ 5 MB
 
-/** Upload a file to R2 under `key`, reporting progress 0–1. Returns the public URL. */
-export async function upload(key: string, file: File, onProgress: (p: number) => void): Promise<string> {
+export interface UploadProgress {
+  loaded: number; // bytes sent so far
+  total: number;
+}
+
+/** PUT with byte-level progress (fetch can't report upload progress; XHR can). Rejects with AbortError when cancelled. */
+function putWithProgress<T>(path: string, body: Blob, type: string, onBytes: (loaded: number) => void, signal?: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new DOMException('Upload cancelled', 'AbortError'));
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', `/api/admin${path}`);
+    const token = getToken();
+    if (token) xhr.setRequestHeader('authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('content-type', type);
+    xhr.upload.onprogress = (e) => onBytes(e.loaded);
+    xhr.onload = () => {
+      let data: unknown = {};
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        /* not JSON */
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onBytes(body.size);
+        resolve(data as T);
+      } else {
+        if (xhr.status === 401) clearToken();
+        reject(new ApiError(xhr.status, (data as { error?: string }).error ?? `HTTP ${xhr.status}`));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network error while uploading'));
+    xhr.onabort = () => reject(new DOMException('Upload cancelled', 'AbortError'));
+    signal?.addEventListener('abort', () => xhr.abort(), { once: true });
+    xhr.send(body);
+  });
+}
+
+/**
+ * Upload a file to R2 under `key`, reporting bytes sent as they go. Big files go up in 20 MB parts,
+ * three at a time, each retried twice. Returns the public URL. Pass a signal to cancel.
+ */
+export async function upload(key: string, file: File, onProgress: (p: UploadProgress) => void, signal?: AbortSignal): Promise<string> {
   const type = file.type || 'application/octet-stream';
+  const total = file.size;
+  onProgress({ loaded: 0, total });
   if (file.size <= SMALL) {
-    onProgress(0.05);
-    const r = await api<{ url: string }>(`/upload?key=${encodeURIComponent(key)}`, { method: 'PUT', body: file, headers: { 'content-type': type } });
-    onProgress(1);
+    const r = await putWithProgress<{ url: string }>(`/upload?key=${encodeURIComponent(key)}`, file, type, (loaded) => onProgress({ loaded, total }), signal);
     return r.url;
   }
   const { uploadId } = await api<{ uploadId: string }>('/upload/start', { method: 'POST', body: JSON.stringify({ key, type }) });
+  const count = Math.ceil(file.size / PART);
+  const sent = new Array<number>(count).fill(0);
+  const report = () => onProgress({ loaded: sent.reduce((a, b) => a + b, 0), total });
   const parts: { partNumber: number; etag: string }[] = [];
-  const total = Math.ceil(file.size / PART);
-  for (let i = 0; i < total; i++) {
-    const chunk = file.slice(i * PART, Math.min(file.size, (i + 1) * PART));
-    const q = `key=${encodeURIComponent(key)}&uploadId=${encodeURIComponent(uploadId)}&part=${i + 1}`;
-    let part: { partNumber: number; etag: string } | null = null;
-    for (let attempt = 0; attempt < 3 && !part; attempt++) {
-      try {
-        part = await api(`/upload/part?${q}`, { method: 'PUT', body: chunk, headers: { 'content-type': 'application/octet-stream' } });
-      } catch (e) {
-        if (attempt === 2) throw e;
+  let next = 0;
+  const worker = async () => {
+    while (next < count) {
+      const i = next++;
+      const chunk = file.slice(i * PART, Math.min(file.size, (i + 1) * PART));
+      const q = `key=${encodeURIComponent(key)}&uploadId=${encodeURIComponent(uploadId)}&part=${i + 1}`;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          parts[i] = await putWithProgress(`/upload/part?${q}`, chunk, 'application/octet-stream', (b) => ((sent[i] = b), report()), signal);
+          break;
+        } catch (e) {
+          if ((e as Error).name === 'AbortError' || attempt === 2) throw e;
+          sent[i] = 0;
+          report();
+        }
       }
     }
-    parts.push(part!);
-    onProgress((i + 1) / total);
-  }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, count) }, worker));
   const r = await api<{ url: string }>('/upload/complete', { method: 'POST', body: JSON.stringify({ key, uploadId, parts }) });
   return r.url;
 }
