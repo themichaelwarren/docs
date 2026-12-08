@@ -3,9 +3,13 @@
  *
  *   GET  /api/content                 public archive from the Google Sheet (edge-cached ~60s,
  *                                     falls back to the last good copy if Google errors)
+ *   POST /api/contact                 the Contact form → a row in the messages tab
  *   GET  /api/admin/me                who am I (admin check)
  *   GET  /api/admin/archive           everything incl. drafts, uncached
  *   POST /api/admin/save              upsert one entry {tab, row, tracks?}
+ *   POST /api/admin/site              About + site settings {values: {about_bio: …}} (known keys only)
+ *   GET  /api/admin/messages          Contact form messages, newest first
+ *   POST /api/admin/messages          {id, status: new | read | archived}
  *   POST /api/admin/import            mixes in one go {mixes: [{title, description?, date?, tracks} | {accession, tracks}]}:
  *                                     new ones as drafts; an existing mix only gets tracks if it has none
  *   PUT  /api/admin/upload?key=       small file (< 90 MB) straight to R2
@@ -20,7 +24,7 @@
  * Everything else is the static site (assets, SPA fallback).
  */
 import { CORE_TABS, gridsToArchive, gridToRows, rowsToGrid, type TabName } from './archive.ts';
-import { batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
+import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { mixesFeed, newsFeed } from './feeds.ts';
 import { pageMeta, withMeta } from './meta.ts';
 import { sitemap } from './sitemap.ts';
@@ -266,6 +270,85 @@ async function importMixes(env: Env, body: ImportBody) {
   return made;
 }
 
+// ---------- About + site settings ----------
+
+const SITE_KEYS = ['about_bio', 'about_bio_ja', 'about_image', 'about_timeline', 'epigraph', 'epigraph_by', 'instagram'] as const;
+
+/** Upsert known keys in the site tab; other rows (and unknown keys) are kept as they are. */
+async function saveSite(env: Env, body: { values: Record<string, string> }) {
+  const values = body?.values ?? {};
+  const keys = Object.keys(values).filter((k) => (SITE_KEYS as readonly string[]).includes(k));
+  if (!keys.length) throw new HttpError(400, 'Nothing to save');
+  if ('about_timeline' in values) {
+    try {
+      if (!Array.isArray(JSON.parse(values.about_timeline))) throw new Error();
+    } catch {
+      throw new HttpError(400, 'Timeline must be a JSON list');
+    }
+  }
+  const grids = await readTabs(creds(env), env.SHEET_ID, ['site']);
+  const rows = gridToRows(grids.site);
+  for (const k of keys) {
+    const v = String(values[k] ?? '');
+    const r = rows.find((x) => x.key === k);
+    if (r) r.value = v;
+    else rows.push({ key: k, value: v });
+  }
+  await writeTabs(creds(env), env.SHEET_ID, { site: rowsToGrid('site', rows) });
+  await clearCaches();
+  return keys.length;
+}
+
+// ---------- Contact form ----------
+
+const TOPICS = ['music', 'dj', 'other'];
+const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+
+/** A message from the Contact form: checked, rate-limited per address, appended to the messages tab. */
+async function contact(req: Request, env: Env) {
+  const b = (await req.json().catch(() => ({}))) as Record<string, string | number>;
+  // Bots fill the hidden field, or post the instant the page loads: say thanks, keep nothing
+  if (String(b.website ?? '').trim() || Number(b.elapsed ?? 0) < 3000) return { ok: true };
+  const name = String(b.name ?? '').trim().slice(0, 200);
+  const email = String(b.email ?? '').trim().slice(0, 200);
+  const message = String(b.message ?? '').trim().slice(0, 5000);
+  const topic = TOPICS.includes(String(b.topic)) ? String(b.topic) : 'other';
+  if (!name || !isEmail(email) || message.length < 2) throw new HttpError(400, 'Please fill in your name, a valid email and a message.');
+
+  // At most 5 messages an hour from one address (per Cloudflare location; enough to stop a flood)
+  const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
+  const key = `https://cache.internal/contact-rate/${encodeURIComponent(ip)}/${new Date().toISOString().slice(0, 13)}`;
+  const seen = Number((await (await caches.default.match(key))?.text()) ?? 0);
+  if (seen >= 5) throw new HttpError(429, 'Too many messages for now; please try again later.');
+  await caches.default.put(key, new Response(String(seen + 1), { headers: { 'cache-control': 'max-age=3600' } }));
+
+  const c = creds(env);
+  if (!(await listTabs(c, env.SHEET_ID)).some((t) => t.title === 'messages')) {
+    await batchUpdate(c, env.SHEET_ID, [{ addSheet: { properties: { title: 'messages', gridProperties: { frozenRowCount: 1 } } } }]);
+    await writeTabs(c, env.SHEET_ID, { messages: rowsToGrid('messages', []) });
+  }
+  const now = new Date().toISOString();
+  const id = `MSG-${now.replace(/\D/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6)}`;
+  const row = { id, received: now, name, email, topic, message, lang: b.lang === 'ja' ? 'ja' : 'en', page: String(b.page ?? '').slice(0, 300), status: 'new' };
+  await appendRows(c, env.SHEET_ID, 'messages', rowsToGrid('messages', [row]).slice(1));
+  return { ok: true };
+}
+
+async function readMessages(env: Env) {
+  const grids = await readTabs(creds(env), env.SHEET_ID, ['messages']).catch(() => ({ messages: [] as string[][] }));
+  return gridToRows(grids.messages ?? []);
+}
+
+async function setMessageStatus(env: Env, body: { id: string; status: string }) {
+  if (!['new', 'read', 'archived'].includes(body?.status)) throw new HttpError(400, 'Bad status');
+  const rows = await readMessages(env);
+  const r = rows.find((x) => x.id === body.id);
+  if (!r) throw new HttpError(404, 'No such message');
+  r.status = body.status;
+  await writeTabs(creds(env), env.SHEET_ID, { messages: rowsToGrid('messages', rows) });
+  return r;
+}
+
 /** Replace the tags tab (tag → Japanese name), creating it the first time. */
 async function saveTags(env: Env, body: { tags: Record<string, string> }) {
   if (!body?.tags || typeof body.tags !== 'object') throw new HttpError(400, 'Expected { tags: { tag: ja } }');
@@ -305,6 +388,9 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/tags' && req.method === 'POST') return json({ saved: await saveTags(env, (await req.json()) as { tags: Record<string, string> }) });
 
   if (path === '/save' && req.method === 'POST') return json({ saved: await save(env, (await req.json()) as SaveBody) });
+  if (path === '/site' && req.method === 'POST') return json({ saved: await saveSite(env, (await req.json()) as { values: Record<string, string> }) });
+  if (path === '/messages' && req.method === 'GET') return json({ messages: (await readMessages(env)).sort((a, b) => b.received.localeCompare(a.received)) });
+  if (path === '/messages' && req.method === 'POST') return json({ message: await setMessageStatus(env, (await req.json()) as { id: string; status: string }) });
   if (path === '/import' && req.method === 'POST') return json({ imported: await importMixes(env, (await req.json()) as ImportBody) });
 
   if (path === '/upload' && req.method === 'PUT') {
@@ -345,6 +431,7 @@ export default {
     try {
       if (url.pathname === '/api/content' && req.method === 'GET') return await content(env, ctx);
       if (url.pathname.startsWith('/api/admin')) return await admin(req, env, url);
+      if (url.pathname === '/api/contact' && req.method === 'POST') return json(await contact(req, env));
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       if (url.pathname === '/sitemap.xml') return await feed('sitemap.xml', env, ctx);
       if (url.pathname.startsWith('/feeds/')) return await feed(url.pathname.slice('/feeds/'.length), env, ctx);

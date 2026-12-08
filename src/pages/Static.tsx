@@ -1,13 +1,17 @@
+import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { useLang, useT } from '../i18n/lang';
-import { Crumbs, Md } from '../components/bits';
+import { Crumbs, FallbackNote, Md } from '../components/bits';
 
 export function About() {
   const a = useArchive();
   const t = useT();
   const lang = useLang();
   const { about } = a;
-  const bio = lang === 'ja' ? [about.bio_ja, about.bio] : [about.bio, about.bio_ja];
+  // Each language has its own page: the Japanese bio on /ja, the English on /en (the other one only if this one is empty)
+  const own = lang === 'ja' ? about.bio_ja : about.bio;
+  const bio = own.trim() ? own : lang === 'ja' ? about.bio : about.bio_ja;
   return (
     <article>
       <Crumbs trail={[{ label: t.about }]} />
@@ -20,28 +24,107 @@ export function About() {
         {about.timeline.map((r) => (
           <div key={r.years}>
             <dt>{r.years}</dt>
-            <dd>{r.place}</dd>
+            <dd>{(lang === 'ja' && r.place_ja) || r.place}</dd>
           </div>
         ))}
       </dl>
       <hr />
-      <Md md={bio[0]} />
-      <hr />
-      <Md md={bio[1]} className="dim" />
+      {lang === 'ja' && !own.trim() && <FallbackNote show />}
+      <Md md={bio} />
     </article>
   );
 }
 
 export function Contact() {
-  const a = useArchive();
   const t = useT();
+  const lang = useLang();
+  const [params] = useSearchParams();
+  const opened = useRef(Date.now());
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [err, setErr] = useState('');
+  const pre = params.get('topic');
+  const [f, setF] = useState({ name: '', email: '', topic: pre === 'dj' || pre === 'music' ? pre : 'music', message: '', website: '' });
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState('sending');
+    setErr('');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...f, lang, page: document.referrer ? new URL(document.referrer).pathname : '', elapsed: Date.now() - opened.current }),
+      });
+      if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error || t.contactError);
+      setState('sent');
+    } catch (x) {
+      setErr((x as Error).message || t.contactError);
+      setState('error');
+    }
+  };
+
   return (
-    <article>
+    <article className="contact">
       <Crumbs trail={[{ label: t.contact }]} />
       <header className="page-head">
         <h1>{t.contact}</h1>
+        <p className="dim">{t.contactIntro}</p>
       </header>
-      <iframe className="contact-form" src={a.site.contact_form} title={t.contact} loading="lazy" />
+      {state === 'sent' ? (
+        <div className="contact-sent" role="status">
+          <p>{t.contactThanks}</p>
+          <button
+            className="linkish"
+            onClick={() => {
+              setF((x) => ({ ...x, message: '' }));
+              opened.current = Date.now();
+              setState('idle');
+            }}
+          >
+            {t.contactAnother}
+          </button>
+        </div>
+      ) : (
+        <form className="contact-form" onSubmit={send}>
+          <label>
+            <span>{t.contactName}</span>
+            <input required autoComplete="name" value={f.name} onChange={set('name')} maxLength={200} />
+          </label>
+          <label>
+            <span>{t.contactEmail}</span>
+            <input required type="email" autoComplete="email" value={f.email} onChange={set('email')} maxLength={200} />
+          </label>
+          <fieldset>
+            <legend>{t.contactTopic}</legend>
+            {(
+              [
+                ['music', t.topicMusic],
+                ['dj', t.topicDj],
+                ['other', t.topicOther],
+              ] as const
+            ).map(([v, label]) => (
+              <label key={v} className="contact-topic">
+                <input type="radio" name="topic" value={v} checked={f.topic === v} onChange={set('topic')} /> {label}
+              </label>
+            ))}
+          </fieldset>
+          <label>
+            <span>{t.contactMessage}</span>
+            <textarea required rows={7} value={f.message} onChange={set('message')} maxLength={5000} />
+          </label>
+          {/* Left empty by people; bots fill it in */}
+          <label className="contact-trap" aria-hidden="true">
+            Website <input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} />
+          </label>
+          <p>
+            <button className="play-btn" type="submit" disabled={state === 'sending'}>
+              {state === 'sending' ? t.contactSending : t.contactSend}
+            </button>{' '}
+            {state === 'error' && <span className="admin-error" role="alert">{err}</span>}
+          </p>
+        </form>
+      )}
     </article>
   );
 }

@@ -4,9 +4,12 @@ import type { Archive, Track } from '../content/types';
 import { allTags, day, isTime, stamp, START_TAG } from '../content/util';
 import MarkTool from './MarkTool';
 import ImportMixes from './ImportMixes';
+import AboutAdmin from './AboutAdmin';
+import InboxAdmin, { loadMessages } from './InboxAdmin';
 import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/Shortcuts';
 import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
+import { useTheme, type Theme } from '../components/theme';
 import { api, clearToken, getToken, GOOGLE_CLIENT_ID, parseTracklist, setToken, upload, uploadThumbs } from './api';
 
 type Tab = 'news' | 'songs' | 'mixes' | 'bands' | 'reads';
@@ -162,6 +165,9 @@ export default function AdminApp() {
   const [error, setError] = useState<string>();
   const [data, setData] = useState<AdminData | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [, setTheme, shownTheme] = useTheme();
+  const [unread, setUnread] = useState<number | null>(null);
+  const flipTo = shownTheme === 'dark' ? 'light' : 'dark';
   const toggleKeys = useCallback(() => setKeysOpen((o) => !o), []);
   useLocation(); // re-render on navigation so the sidebar's "C" hints follow the section
   const closeKeys = useCallback(() => setKeysOpen(false), []);
@@ -181,6 +187,9 @@ export default function AdminApp() {
     api<{ email: string }>('/me')
       .then((r) => {
         setMe(r.email);
+        loadMessages()
+          .then((m) => setUnread(m.filter((x) => x.status === 'new').length))
+          .catch(() => setUnread(0));
         return reload();
       })
       .catch((e) => {
@@ -204,12 +213,19 @@ export default function AdminApp() {
           <NavLink to="/admin" end {...keyTip('Dashboard', 'G H')}>
             Dashboard
           </NavLink>
+          <NavLink to="/admin/inbox" {...keyTip('Messages from the Contact form', 'G I')}>
+            <span>Inbox</span>
+            {!!unread && <span className="count is-unread">{unread}</span>}
+          </NavLink>
           {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
             <NavLink key={t} to={`/admin/${t}`} {...keyTip(TAB_LABEL[t], `G ${t[0].toUpperCase()}`)}>
               <span>{TAB_LABEL[t]}</span>
               {data && <span className="count">{entries(data, t).length}</span>}
             </NavLink>
           ))}
+          <NavLink to="/admin/about" {...keyTip('About page and site settings', 'G A')}>
+            <span>About</span>
+          </NavLink>
           <NavLink to="/admin/tags" {...keyTip('Japanese tag names', 'G T')}>
             <span>Tags</span>
             {data && (
@@ -255,10 +271,13 @@ export default function AdminApp() {
           <button className="linkish dim keys-link" onClick={toggleKeys} {...keyTip('Show every shortcut', '?')}>
             <kbd>?</kbd> Keyboard shortcuts
           </button>
+          <button className="linkish dim theme-link" onClick={() => setTheme(flipTo)} {...keyTip(`Switch to ${flipTo} mode (same setting as the public site)`)}>
+            {flipTo === 'dark' ? '☾ Dark' : '☀ Light'}
+          </button>
         </div>
       </aside>
       <div className="admin-body">
-        <header className="admin-top">{data && <AdminSearch data={data} />}</header>
+        <header className="admin-top">{data && <AdminSearch data={data} onTheme={setTheme} />}</header>
       <Tooltips />
       <ShortcutsSheet
         open={keysOpen}
@@ -275,6 +294,8 @@ export default function AdminApp() {
             <Route index element={<Dashboard data={data} />} />
             <Route path="tags" element={<TagsAdmin data={data} onSaved={reload} />} />
             <Route path="import" element={<ImportMixes archive={data.archive} onSaved={reload} />} />
+            <Route path="about" element={<AboutAdmin archive={data.archive} onSaved={reload} />} />
+            <Route path="inbox" element={<InboxAdmin onCount={setUnread} />} />
             <Route path=":tab" element={<List data={data} />} />
             <Route path=":tab/new" element={<KeyedEditor data={data} onSaved={reload} />} />
             <Route path=":tab/:acc" element={<KeyedEditor data={data} onSaved={reload} />} />
@@ -318,7 +339,7 @@ function newTip(t: Tab, label: string) {
   return keyTip(`New ${label.toLowerCase()}`, here ? 'C' : undefined);
 }
 
-const GO: Record<string, string> = { h: '/admin', n: '/admin/news', s: '/admin/songs', m: '/admin/mixes', b: '/admin/bands', r: '/admin/reads', t: '/admin/tags' };
+const GO: Record<string, string> = { h: '/admin', n: '/admin/news', s: '/admin/songs', m: '/admin/mixes', b: '/admin/bands', r: '/admin/reads', t: '/admin/tags', i: '/admin/inbox', a: '/admin/about' };
 
 const ADMIN_KEYS: ShortcutGroup[] = [
   {
@@ -328,6 +349,7 @@ const ADMIN_KEYS: ShortcutGroup[] = [
       { keys: ['G H'], label: 'Dashboard' },
       { keys: ['G N', 'G S', 'G M'], label: 'News, Songs, Mixes' },
       { keys: ['G B', 'G R', 'G T'], label: 'Bands, Reads, Tags' },
+      { keys: ['G I', 'G A'], label: 'Inbox, About' },
       { keys: ['C'], label: 'New entry in this section' },
       { keys: ['?'], label: 'These shortcuts' },
     ],
@@ -343,7 +365,7 @@ const ADMIN_KEYS: ShortcutGroup[] = [
   {
     title: 'Editing',
     items: [
-      { keys: [`${MOD}S`], label: 'Save (entries, tag names)' },
+      { keys: [`${MOD}S`], label: 'Save (entries, About, tag names)' },
       { keys: ['Esc'], label: 'Leave the field you’re typing in' },
     ],
   },
@@ -727,12 +749,17 @@ const COMMANDS: { tag: string; title: string; sub: string; href: string; words: 
   { tag: 'Go', title: 'Dashboard', sub: 'G H', href: '/admin', words: 'home needs attention todo' },
   ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'Go', title: TAB_LABEL[t], sub: `G ${t[0].toUpperCase()}`, href: `/admin/${t}`, words: 'list section' })),
   { tag: 'Go', title: 'Tags', sub: 'G T · Japanese names', href: '/admin/tags', words: 'translate japanese' },
+  { tag: 'Go', title: 'Inbox', sub: 'G I · Contact form messages', href: '/admin/inbox', words: 'messages contact mail' },
+  { tag: 'Go', title: 'About', sub: 'G A · bio, photo, timeline, site settings', href: '/admin/about', words: 'profile bio settings epigraph instagram プロフィール' },
   { tag: 'New', title: 'Import tracklists', sub: 'many mixes from .txt files (SongShift)', href: '/admin/import', words: 'bulk upload txt songshift playlist mixes add' },
   ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'New', title: NEW_LABEL[t], sub: `new entry in ${TAB_LABEL[t]}`, href: `/admin/${t}/new`, words: `add create + ${TAB_LABEL[t]}` })),
   { tag: 'Go', title: 'View site', sub: 'themichaelwarren.com', href: '/', words: 'public open' },
+  { tag: 'Theme', title: 'Dark ☾', sub: 'dark mode', href: 'theme:dark', words: 'theme night ダーク' },
+  { tag: 'Theme', title: 'Light ☀', sub: 'light mode', href: 'theme:light', words: 'theme day ライト' },
+  { tag: 'Theme', title: 'Auto', sub: 'follow the system', href: 'theme:system', words: 'theme system auto' },
 ];
 
-function AdminSearch({ data }: { data: AdminData }) {
+function AdminSearch({ data, onTheme }: { data: AdminData; onTheme: (t: Theme) => void }) {
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
@@ -782,7 +809,8 @@ function AdminSearch({ data }: { data: AdminData }) {
   const go = (i: number) => {
     const h = list[i];
     if (!h) return;
-    if (h.href.startsWith('/admin')) nav(h.href);
+    if (h.href.startsWith('theme:')) onTheme(h.href.slice(6) as Theme);
+    else if (h.href.startsWith('/admin')) nav(h.href);
     else location.assign(h.href);
     setQ('');
     setOpen(false);
@@ -1015,6 +1043,21 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
   const snapshot = useRef(JSON.stringify({ row, tracks }));
   const dirty = JSON.stringify({ row, tracks }) !== snapshot.current;
   unsaved.current = dirty;
+  // Which fields differ from the saved version (for the save bar and the marks beside fields)
+  const savedState = JSON.parse(snapshot.current) as { row: Row; tracks: Track[] };
+  const changedFields = dirty
+    ? Object.keys({ ...savedState.row, ...row }).filter((k) => (savedState.row[k] ?? '') !== (row[k] ?? ''))
+    : [];
+  const tracksChanged = dirty && JSON.stringify(savedState.tracks) !== JSON.stringify(tracks);
+  const fieldLabel = (k: string) => (k === 'published' ? 'Published' : FIELDS[tab]?.find((f) => f.name === k)?.label ?? k);
+  const changedLabels = [...changedFields.map(fieldLabel), ...(tracksChanged ? ['Tracklist'] : [])];
+  const nChanged = changedLabels.length;
+  const discard = () => {
+    if (!confirm('Discard your unsaved changes?')) return;
+    setRow(savedState.row);
+    setTracks(savedState.tracks);
+    setMsg(null);
+  };
   useEffect(() => () => void (unsaved.current = false), []);
   useEffect(() => {
     if (!dirty) return;
@@ -1125,7 +1168,7 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
 
       <div className="admin-form">
         {fields.map((f) => (
-          <div key={f.name} className={`admin-field${f.ja ? ' is-ja' : ''}`}>
+          <div key={f.name} className={`admin-field${f.ja ? ' is-ja' : ''}${changedFields.includes(f.name) ? ' is-dirty' : ''}`}>
             <label htmlFor={`f-${f.name}`}>{f.label}</label>
             <FieldInput
               f={f}
@@ -1158,7 +1201,7 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
       </div>
 
       {tab === 'mixes' && (
-        <section className="admin-tracks">
+        <section className={`admin-tracks${tracksChanged ? ' is-dirty' : ''}`}>
           <h2>
             Tracklist <span className="dim small">{tracks.length}</span>
           </h2>
@@ -1236,12 +1279,25 @@ function Editor({ data, onSaved }: { data: AdminData; onSaved: () => Promise<voi
         </section>
       )}
 
-      <div className="admin-savebar">
-        <button className="play-btn" onClick={save} disabled={!!busy} {...keyTip('Save to the Sheet', `${MOD}S`)}>
-          {existing ? 'Save changes' : 'Save to archive'}
+      <div className={`admin-savebar${dirty ? ' is-dirty' : ''}`}>
+        <button className="play-btn" onClick={save} disabled={!!busy || (!!existing && !dirty)} {...keyTip(dirty || !existing ? 'Save to the Sheet' : 'Nothing to save', `${MOD}S`)}>
+          {!existing ? 'Save to archive' : dirty ? `Save ${nChanged} change${nChanged === 1 ? '' : 's'}` : 'Saved ✓'}
         </button>
-        {busy && <span className="dim">{busy}</span>}
-        {msg && <span className={msg.ok ? 'admin-ok' : 'admin-error'}>{msg.text}</span>}
+        {existing && dirty && !busy && (
+          <button className="linkish dim" onClick={discard}>
+            Discard
+          </button>
+        )}
+        {busy ? (
+          <span className="dim">{busy}</span>
+        ) : existing && dirty ? (
+          <span className="savebar-pending">
+            <span className="dot" aria-hidden="true" /> Unsaved: {changedLabels.join(', ')}
+          </span>
+        ) : (
+          msg && <span className={msg.ok ? 'admin-ok' : 'admin-error'}>{msg.text}</span>
+        )}
+        {msg && !msg.ok && dirty && <span className="admin-error">{msg.text}</span>}
       </div>
     </div>
   );

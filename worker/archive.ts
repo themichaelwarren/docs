@@ -16,12 +16,13 @@ export const TABS = {
   reads: ['accession', 'title', 'url', 'note'],
   site: ['key', 'value'],
   tags: ['tag', 'ja'], // Japanese names for tags; optional, added by the admin on first save
+  messages: ['id', 'received', 'name', 'email', 'topic', 'message', 'lang', 'page', 'status'], // the Contact form; private, created on the first message
 } as const;
 
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
-/** Tabs every sheet has. The rest may not exist yet and are read separately. */
-export const CORE_TABS = TAB_NAMES.filter((t) => t !== 'tags');
+/** Tabs every sheet has. The rest may not exist yet and are read separately (messages never go into the public archive). */
+export const CORE_TABS = TAB_NAMES.filter((t) => t !== 'tags' && t !== 'messages');
 
 type Row = Record<string, string>;
 
@@ -164,7 +165,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
 }
 
 /** Archive → sheet tabs (used once, to seed the sheet from seed.json). */
-export function archiveToGrids(a: Archive): Record<TabName, Grid> {
+export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages'>, Grid> {
   const j = (t: string[]) => t.join(', ');
   return {
     songs: rowsToGrid(

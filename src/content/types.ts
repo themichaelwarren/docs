@@ -79,7 +79,7 @@ export interface Read {
 }
 
 export interface About {
-  timeline: { years: string; place: string }[];
+  timeline: { years: string; place: string; place_ja?: string }[];
   bio: string;
   bio_ja: string;
   image: string;

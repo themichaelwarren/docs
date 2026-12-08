@@ -627,10 +627,69 @@ td {
 .timeline dd {
   margin: 0;
 }
+/* Contact form */
 .contact-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 34rem;
+}
+.contact-form label > span,
+.contact-form legend {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--dim);
+  margin-bottom: 0.3rem;
+}
+.contact-form input:not([type='radio']),
+.contact-form textarea {
   width: 100%;
-  min-height: 30rem;
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.contact-form input:focus,
+.contact-form textarea:focus {
+  outline: 2px solid var(--link);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+.contact-form fieldset {
   border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+.contact-form legend {
+  width: 100%;
+  padding: 0;
+}
+.contact-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  accent-color: var(--link);
+}
+.contact-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.contact-sent {
+  padding: 1.25rem 1.4rem;
+  border-radius: 8px;
+  background: var(--link-soft);
+  max-width: 34rem;
+}
+.contact-sent p {
+  margin: 0 0 0.5rem;
 }
 .nf {
   padding: 1rem 0 2rem;
@@ -4095,4 +4154,156 @@ body.is-col-resizing iframe {
 .import-table td:nth-child(5) {
   width: 1%;
   white-space: nowrap;
+}
+.theme-link {
+  display: block;
+  margin-top: 0.3rem;
+  padding: 0;
+}
+
+/* Admin editor: unsaved edits are visible */
+/* A purple rule in the gutter beside each changed field (layout doesn't move) */
+.admin-field.is-dirty,
+.admin-tracks.is-dirty {
+  margin-left: -0.75rem;
+  padding-left: 0.75rem;
+  box-shadow: inset 3px 0 0 var(--link);
+}
+.admin-savebar.is-dirty {
+  border-top-color: var(--link);
+}
+.savebar-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.savebar-pending .dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--link);
+  flex: none;
+}
+.admin-savebar .play-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Admin: Inbox */
+.admin-nav .count.is-unread {
+  background: var(--link);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 0.45rem;
+  font-weight: 600;
+}
+.inbox h1 .seg {
+  vertical-align: middle;
+  margin-left: 0.5rem;
+}
+.inbox-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.inbox-list li {
+  border-bottom: 1px solid var(--border);
+}
+.inbox-row {
+  display: grid;
+  grid-template-columns: 0.6rem minmax(8rem, 12rem) minmax(7rem, 11rem) minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.65rem 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.inbox-row:hover {
+  background: var(--hover);
+}
+.inbox-row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+.inbox-list li.is-new .inbox-dot {
+  background: var(--link);
+}
+.inbox-list li.is-new .inbox-from {
+  font-weight: 600;
+  color: var(--head);
+}
+.inbox-body {
+  padding: 0.25rem 0.5rem 1rem 1.85rem;
+}
+.inbox-text {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  max-width: 46rem;
+}
+.inbox-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+@media (max-width: 52rem) {
+  .inbox-row {
+    grid-template-columns: 0.6rem minmax(0, 1fr) auto;
+  }
+  .inbox-topic,
+  .inbox-snippet {
+    display: none;
+  }
+}
+
+/* Admin: About */
+.about-bios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.about-bios textarea {
+  width: 100%;
+}
+@media (max-width: 60rem) {
+  .about-bios {
+    grid-template-columns: 1fr;
+  }
+}
+.about-admin > .admin-field,
+.about-bios > .admin-field {
+  margin-bottom: 1.25rem;
+}
+.about-timeline input {
+  width: 100%;
+}
+.about-timeline .nowrap {
+  white-space: nowrap;
+  width: 1%;
+}
+
+.about-admin .admin-file > button {
+  justify-self: start;
+}
+.about-timeline .nowrap button {
+  padding: 0 0.3rem;
 }

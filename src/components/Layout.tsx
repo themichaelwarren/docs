@@ -11,29 +11,7 @@ import { Logo } from './bits';
 import ShortcutsSheet, { SHORTCUTS, siteGroups, tip } from './Shortcuts';
 import Tooltips from './Tooltips';
 import Sidebar from './Sidebar';
-
-type Theme = 'light' | 'dark' | 'system';
-
-function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('tmw.theme') as Theme) || 'system');
-  const [shown, setShown] = useState<'light' | 'dark'>('light'); // what's on screen now (Auto resolved)
-  useEffect(() => {
-    const mq = matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const now = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
-      document.documentElement.dataset.theme = now;
-      // The installed app's title bar (and phone browsers' toolbars) match the chosen theme
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', now === 'dark' ? '#27262b' : '#ffffff'));
-      setShown(now);
-    };
-    apply();
-    if (theme === 'system') localStorage.removeItem('tmw.theme');
-    else localStorage.setItem('tmw.theme', theme);
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, [theme]);
-  return [theme, setTheme, shown] as const;
-}
+import { useTheme, type Theme } from './theme';
 
 export default function Layout() {
   const t = useT();

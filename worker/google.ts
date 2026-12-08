@@ -90,6 +90,14 @@ export async function batchUpdate(creds: GoogleCreds, sheetId: string, requests:
 }
 
 /** Overwrite whole tabs (clears first). */
+/** Add rows to the end of a tab (no read-modify-write, so two at once can't clobber each other). */
+export async function appendRows(creds: GoogleCreds, sheetId: string, tab: string, rows: Grid) {
+  await api(creds, `${SHEETS}/${sheetId}/values/${encodeURIComponent(`'${tab}'!A1`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, {
+    method: 'POST',
+    body: JSON.stringify({ values: rows }),
+  });
+}
+
 export async function writeTabs(creds: GoogleCreds, sheetId: string, data: Record<string, Grid>) {
   const ranges = Object.keys(data).map((t) => `'${t}'`);
   await api(creds, `${SHEETS}/${sheetId}/values:batchClear`, { method: 'POST', body: JSON.stringify({ ranges }) });
