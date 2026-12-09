@@ -1324,13 +1324,12 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
   });
   const [tracks, setTracks] = useState<Track[]>(() => (TRACKED.includes(tab) && existing ? ((existing as unknown as { tracks: Track[] }).tracks ?? []) : []));
   const [paste, setPaste] = useState('');
-  // An album's lines are just titles (a mix's are Artist - Title): a lone name is the title
   // An album's lines are titles with their length, e.g. "Oh Wow 3:45" (a mix's are "0:00 Artist - Title")
   const parsePasted = (txt: string) =>
     tab === 'albums'
       ? parseTracklist(txt).map((x) => {
           const t = x.title ? x : { ...x, title: x.artist, artist: '' };
-          const m = /^(.*?)[\s(\[]+(\d{1,2}:\d{2}(?::\d{2})?)[)\]]?\s*$/.exec(t.title);
+          const m = /^(.*?)[\s(\[\-–—]+(\d{1,2}:\d{2}(?::\d{2})?)[)\]]?\s*$/.exec(t.title);
           return m && !t.time ? { ...t, title: m[1].trim(), time: m[2] } : t;
         })
       : parseTracklist(txt);
