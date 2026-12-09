@@ -5870,3 +5870,122 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
 .plays-more {
   margin-top: 0.6rem;
 }
+
+/* ---------- Admin › Plays ---------- */
+.plays-admin section {
+  margin-top: 2rem;
+}
+.plays-admin h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.plays-admin h2 .seg {
+  font-weight: normal;
+}
+.plays-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+  margin: 0.5rem 0 1rem;
+}
+.plays-tiles > div {
+  display: flex;
+  flex-direction: column;
+}
+.plays-tiles b {
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--head);
+}
+.plays-chart {
+  margin: 0;
+  max-width: 56rem;
+}
+.plays-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plays-readout {
+  min-height: 1.4em;
+  margin: 0 0 0.3rem;
+}
+.pc-base {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.pc-hit {
+  fill: transparent;
+}
+.pc-bar {
+  fill: var(--link);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.pc-bar.is-on {
+  opacity: 1;
+}
+.pc-axis {
+  fill: var(--dim);
+  font: 11px var(--font);
+}
+.reach-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 56rem;
+}
+.reach-list li {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.reach-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+}
+.reach-bars {
+  display: flex;
+  align-items: flex-end;
+  height: 2.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.reach-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 1px;
+  max-width: 2.5rem;
+}
+.reach-bar {
+  width: 100%;
+  background: var(--link);
+  opacity: 0.75;
+  border-radius: 2px 2px 0 0;
+}
+.reach-col.is-on .reach-bar {
+  opacity: 1;
+}
+.reach-col.is-on {
+  background: var(--hover);
+}
+.reach-readout {
+  min-height: 1.3em;
+}
+.never-group {
+  margin: 0.5rem 0;
+}
+.never-group summary {
+  cursor: pointer;
+}
+.never-list {
+  columns: 2 18rem;
+  padding-left: 1.2rem;
+}

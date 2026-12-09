@@ -8,6 +8,7 @@ import UploadPanel, { type UploadState } from './UploadPanel';
 import ImportMixes from './ImportMixes';
 import AboutAdmin from './AboutAdmin';
 import InboxAdmin, { loadMessages } from './InboxAdmin';
+import PlaysAdmin from './PlaysAdmin';
 import ShowsAdmin from './ShowsAdmin';
 import WentAdmin from './WentAdmin';
 import ImagesAdmin from './ImagesAdmin';
@@ -327,6 +328,9 @@ export default function AdminApp() {
             <span>Inbox</span>
             {!!unread && <span className="count is-unread">{unread}</span>}
           </NavLink>
+          <NavLink to="/admin/plays" {...keyTip('Play counts: over time, how far people get, never played')}>
+            Plays
+          </NavLink>
           {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
             <NavLink key={t} to={`/admin/${t}`} {...keyTip(TAB_LABEL[t], GO[t[0]] === `/admin/${t}` ? `G ${t[0].toUpperCase()}` : undefined)}>
               <span>{TAB_LABEL[t]}</span>
@@ -434,6 +438,7 @@ export default function AdminApp() {
             <Route path="import" element={<ImportMixes archive={data.archive} onSaved={reload} />} />
             <Route path="about" element={<AboutAdmin archive={data.archive} onSaved={reload} />} />
             <Route path="inbox" element={<InboxAdmin onCount={setUnread} />} />
+            <Route path="plays" element={<PlaysAdmin archive={data.archive} published={data.published} />} />
             <Route path="shows" element={<ShowsAdmin data={data} onSaved={reload} />} />
             <Route path="shows/:acc" element={<ShowsAdmin data={data} onSaved={reload} />} />
             <Route path="went" element={<WentAdmin data={data} onSaved={reload} />} />
@@ -1063,6 +1068,7 @@ const COMMANDS: { tag: string; title: string; sub: string; href: string; words: 
   ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'Go', title: TAB_LABEL[t], sub: GO[t[0]] === `/admin/${t}` ? `G ${t[0].toUpperCase()}` : '', href: `/admin/${t}`, words: 'list section' })),
   { tag: 'Go', title: 'Tags', sub: 'G T · Japanese names', href: '/admin/tags', words: 'translate japanese' },
   { tag: 'Go', title: 'Inbox', sub: 'G I · Contact form messages', href: '/admin/inbox', words: 'messages contact mail' },
+  { tag: 'Go', title: 'Plays', sub: 'Play counts and listening', href: '/admin/plays', words: 'plays stats analytics listens most played' },
   { tag: 'Go', title: 'About', sub: 'G A · bio, photo, timeline, site settings', href: '/admin/about', words: 'profile bio settings epigraph instagram プロフィール' },
   { tag: 'New', title: 'Import tracklists', sub: 'many mixes from .txt files (SongShift)', href: '/admin/import', words: 'bulk upload txt songshift playlist mixes add' },
   ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'New', title: NEW_LABEL[t], sub: `new entry in ${TAB_LABEL[t]}`, href: `/admin/${t}/new`, words: `add create + ${TAB_LABEL[t]}` })),

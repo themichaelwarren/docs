@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
 import { useArchive } from '../content/ArchiveContext';
+import { entryKey, usePlays } from '../content/plays';
 import type { Album, Mix, Playable, Track } from '../content/types';
 import { day, groupByYear, pathOf, shuffled } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
@@ -12,7 +13,7 @@ import { toItem, trackItems } from '../player/toItem';
 import { Crumbs, FallbackNote, PlayButton, Tags, titleOf } from '../components/bits';
 
 const VIEWS = ['wall', 'years', 'list'] as const;
-const SORTS = ['new', 'old', 'title'] as const;
+const SORTS = ['new', 'old', 'title', 'plays'] as const;
 type View = (typeof VIEWS)[number];
 type Sort = (typeof SORTS)[number];
 /** Seasons come from the mixes' tags; "fall" counts as autumn */
@@ -256,7 +257,11 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
     if (!params.get('view') && view !== 'wall') setOpt('view', view);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const stats = usePlays();
+  const playsOf = (e: Playable) => stats?.counts.get(entryKey(e))?.[0] ?? 0;
   const sorted = [...items].sort((x, y) => {
+    // Most played (all time); ties, and anything not yet played, newest first
+    if (sort === 'plays') return playsOf(y) - playsOf(x) || y.date.localeCompare(x.date) || x.accession.localeCompare(y.accession, undefined, { numeric: true });
     if (sort === 'title') return titleOf(x, lang).localeCompare(titleOf(y, lang), lang, { sensitivity: 'base', ignorePunctuation: true });
     if (!x.date !== !y.date) return x.date ? -1 : 1; // undated last either way
     // Same day (a series made together): in catalogue order, I, II, III
@@ -376,7 +381,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
           <span className="seg" role="group" aria-label={t.sortBy}>
             {SORTS.map((o) => (
               <button key={o} className={sort === o ? 'is-on' : ''} aria-pressed={sort === o} onClick={() => setOpt('sort', o)}>
-                {o === 'new' ? t.sortNew : o === 'old' ? t.sortOld : t.sortTitle}
+                {o === 'new' ? t.sortNew : o === 'old' ? t.sortOld : o === 'title' ? t.sortTitle : t.sortPlays}
               </button>
             ))}
           </span>

@@ -13,6 +13,7 @@
  *   POST /api/admin/shows/number      give SHOW numbers to rows added straight into the sheet
  *   POST /api/admin/site              About + site settings {values: {about_bio: …}} (known keys only)
  *   GET  /api/admin/messages          Contact form messages, newest first
+ *   GET  /api/admin/plays             plays per day, last year: {days: [day, whole entries, tracks]}
  *   POST /api/admin/messages          {id, status: new | read | archived}
  *   POST /api/admin/import            mixes in one go {mixes: [{title, description?, date?, tracks} | {accession, tracks}]}:
  *                                     new ones as drafts; an existing mix only gets tracks if it has none
@@ -27,7 +28,7 @@
  *
  * Everything else is the static site (assets, SPA fallback).
  */
-import { moveListens, playStats, recordPlay } from './plays.ts';
+import { moveListens, playsByDay, playStats, recordPlay } from './plays.ts';
 import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, renumberByDate, rowsToGrid, type TabName } from './archive.ts';
 import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { newsFeed } from './feeds.ts';
@@ -556,6 +557,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/renumber' && req.method === 'POST') return json(await renumber(env, ((await req.json()) as { tab: 'mixes' | 'songs' }).tab));
   if (path === '/shows/number' && req.method === 'POST') return json({ numbered: await numberShowsTab(env) });
   if (path === '/site' && req.method === 'POST') return json({ saved: await saveSite(env, (await req.json()) as { values: Record<string, string> }) });
+  if (path === '/plays' && req.method === 'GET') return json(await playsByDay(env));
   if (path === '/messages' && req.method === 'GET') return json({ messages: (await readMessages(env)).sort((a, b) => b.received.localeCompare(a.received)) });
   if (path === '/messages' && req.method === 'POST') return json({ message: await setMessageStatus(env, (await req.json()) as { id: string; status: string }) });
   if (path === '/import' && req.method === 'POST') return json({ imported: await importMixes(env, (await req.json()) as ImportBody) });

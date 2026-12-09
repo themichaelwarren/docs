@@ -102,3 +102,12 @@ export async function playStats(env: PlaysEnv, ctx: ExecutionContext): Promise<R
   ctx.waitUntil(caches.default.put(STATS_KEY, res.clone()));
   return forBrowser(res);
 }
+
+/** GET /api/admin/plays: plays per day for the last year (whole entries, and tracks heard inside mixes and albums), uncached */
+export async function playsByDay(env: PlaysEnv): Promise<{ days: [string, number, number][] }> {
+  if (!env.PLAYS) return { days: [] };
+  const r = await env.PLAYS.prepare(
+    "SELECT day, SUM(CASE WHEN track = '' THEN n ELSE 0 END) AS whole, SUM(CASE WHEN track <> '' THEN n ELSE 0 END) AS tracks FROM listens WHERE day >= date('now', '-365 days') GROUP BY day ORDER BY day",
+  ).all<{ day: string; whole: number; tracks: number }>();
+  return { days: r.results.map((x) => [x.day, x.whole, x.tracks]) };
+}
