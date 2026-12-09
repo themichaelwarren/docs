@@ -316,31 +316,42 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
       {(hasTracks || someSilent || seriesList.length > 0 || seasonCount.size > 0) && (
         <div className="shelf-filters">
           {hasTracks && <FindBox value={q} onChange={(v) => setParam('q', v.trim() ? v : '')} label={t.findInTracklists} />}
-          {seriesList.length > 0 && (
-            <select className={`series-pick${series ? ' is-on' : ''}`} value={series} onChange={(e) => setParam('series', e.target.value)} aria-label={t.series}>
+          {(seriesList.length > 0 || seasonCount.size > 0) && (
+            // One picker for series and seasons, so two can't be combined into an empty list
+            <select
+              className={`series-pick${series || season ? ' is-on' : ''}`}
+              value={season ? `season:${season}` : series}
+              onChange={(e) => {
+                const v = e.target.value;
+                const next = new URLSearchParams(params);
+                next.delete('series');
+                next.delete('season');
+                if (v.startsWith('season:')) next.set('season', v.slice(7));
+                else if (v) next.set('series', v);
+                setParams(next, { replace: true });
+              }}
+              aria-label={t.series}
+            >
               <option value="">{t.allSeries}</option>
-              {seriesList.map(([name, n]) => (
-                <option key={name} value={name}>
-                  {name} ({n})
-                </option>
-              ))}
+              {seasonCount.size > 0 && (
+                <optgroup label={t.season}>
+                  {SEASONS.filter((x) => seasonCount.get(x)).map((x) => (
+                    <option key={x} value={`season:${x}`}>
+                      {t[x]} ({seasonCount.get(x)})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {seriesList.length > 0 && (
+                <optgroup label={t.series}>
+                  {seriesList.map(([name, n]) => (
+                    <option key={name} value={name}>
+                      {name} ({n})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </select>
-          )}
-          {seasonCount.size > 0 && (
-            <span className="seg season-pick" role="group" aria-label={t.season}>
-              {SEASONS.map((x) => (
-                <button
-                  key={x}
-                  className={season === x ? 'is-on' : ''}
-                  aria-pressed={season === x}
-                  disabled={!seasonCount.get(x)}
-                  title={`${t[x]} · ${seasonCount.get(x) ?? 0}`}
-                  onClick={() => setParam('season', season === x ? '' : x)}
-                >
-                  {t[x]}
-                </button>
-              ))}
-            </span>
           )}
           {someSilent && (
             <button className={`toggle-chip${audioOnly ? ' is-on' : ''}`} aria-pressed={audioOnly} onClick={() => setParam('audio', audioOnly ? '' : '1')}>

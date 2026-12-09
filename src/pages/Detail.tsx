@@ -58,7 +58,10 @@ function SeriesLine({ m }: { m: Mix }) {
   const t = useT();
   const href = useHref();
   const name = m.series ?? '';
-  const list = a.mixes.filter((x) => x.series === name).sort((x, y) => x.date.localeCompare(y.date) || x.accession.localeCompare(y.accession, undefined, { numeric: true }));
+  const list = a.mixes.filter((x) => x.series === name).sort((x, y) =>
+    // A date known only to the year ("2010") can't be placed against "2010-09-06": fall back to catalogue order
+    (x.date.startsWith(y.date) || y.date.startsWith(x.date) ? 0 : x.date.localeCompare(y.date)) || x.accession.localeCompare(y.accession, undefined, { numeric: true }),
+  );
   if (!name || list.length < 2) return null;
   // Show what tells them apart: "ALPHABET BOX 2009 · C" → C, "STAY HOME III" → III, else the whole title
   const short = (x: Mix) => {
