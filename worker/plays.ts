@@ -76,10 +76,17 @@ export async function moveListens(env: PlaysEnv, kind: string, from: string, to:
   await caches.default.delete(STATS_KEY);
 }
 
-/** GET /api/plays: totals per entry and track, all time and the last 30 days. Cached for 5 minutes. */
+/** GET /api/plays: totals per entry and track, all time and the last 30 days. */
 export async function playStats(env: PlaysEnv, ctx: ExecutionContext): Promise<Response> {
+  // The Worker keeps a copy for 5 minutes (dropped whenever a play is counted); browsers may keep theirs
+  // only 15 s, so a new listen shows on the next reload
+  const forBrowser = (r: Response) => {
+    const out = new Response(r.body, r);
+    out.headers.set('cache-control', 'public, max-age=15');
+    return out;
+  };
   const hit = await caches.default.match(STATS_KEY);
-  if (hit) return hit;
+  if (hit) return forBrowser(hit);
   let rows: [string, string, string, number, number][] = [];
   let since = '';
   if (env.PLAYS) {
@@ -93,5 +100,5 @@ export async function playStats(env: PlaysEnv, ctx: ExecutionContext): Promise<R
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' },
   });
   ctx.waitUntil(caches.default.put(STATS_KEY, res.clone()));
-  return res;
+  return forBrowser(res);
 }

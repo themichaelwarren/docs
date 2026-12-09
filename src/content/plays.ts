@@ -20,7 +20,8 @@ let pending: Promise<PlayStats> | null = null;
 let fetchedAt = 0;
 
 function load(): Promise<PlayStats> {
-  if (cache && Date.now() - fetchedAt < 5 * 60_000) return Promise.resolve(cache);
+  // Fresh enough for 15 s (the same as the browser cache), so moving between pages doesn't refetch each time
+  if (cache && Date.now() - fetchedAt < 15_000) return Promise.resolve(cache);
   pending ??= fetch('/api/plays')
     .then((r) => (r.ok ? r.json() : { since: '', rows: [] }))
     .catch(() => ({ since: '', rows: [] }))
