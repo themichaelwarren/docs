@@ -20,14 +20,14 @@
  *   POST /api/admin/upload/complete   {key, uploadId, parts}
  *
  *   GET  /sitemap.xml                 every public page, both languages (robots.txt points here)
- *   GET  /feeds/mixes(-ja).xml        the mixes as a podcast feed; /feeds/news(-ja).xml the news as RSS
+ *   GET  /feeds/news(-ja).xml         the news as RSS (the mixes' podcast feed, /feeds/mixes(-ja).xml, is off: 410 Gone)
  *   GET  /en/…, /ja/…                 the SPA shell with that page's title, description and link-preview tags
  *
  * Everything else is the static site (assets, SPA fallback).
  */
 import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, renumberByDate, rowsToGrid, type TabName } from './archive.ts';
 import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
-import { mixesFeed, newsFeed } from './feeds.ts';
+import { newsFeed } from './feeds.ts';
 import { pageMeta, withMeta } from './meta.ts';
 import { sitemap } from './sitemap.ts';
 import type { Archive } from '../src/content/types';
@@ -118,8 +118,6 @@ async function content(env: Env, ctx: ExecutionContext): Promise<Response> {
 }
 
 const FEEDS: Record<string, (a: Archive, env: Env) => Promise<string> | string> = {
-  'mixes.xml': (a, env) => mixesFeed(a, 'en', env.MEDIA),
-  'mixes-ja.xml': (a, env) => mixesFeed(a, 'ja', env.MEDIA),
   'news.xml': (a) => newsFeed(a, 'en'),
   'news-ja.xml': (a) => newsFeed(a, 'ja'),
   'sitemap.xml': (a) => sitemap(a), // served at /sitemap.xml
@@ -135,7 +133,14 @@ async function archive(env: Env, ctx: ExecutionContext): Promise<Archive> {
   return res.json();
 }
 
+/**
+ * Feeds switched off, answered 410 Gone so podcast apps and directories drop them. The mixes' podcast feed
+ * (mixesFeed in feeds.ts) is off while the mixes are streamed only on the site itself.
+ */
+const GONE = new Set(['mixes.xml', 'mixes-ja.xml']);
+
 async function feed(name: string, env: Env, ctx: ExecutionContext): Promise<Response> {
+  if (GONE.has(name)) return new Response('This feed has been retired.\n', { status: 410, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
   const make = FEEDS[name];
   if (!make) return json({ error: 'No such feed' }, 404);
   const hit = await caches.default.match(feedKey(name));

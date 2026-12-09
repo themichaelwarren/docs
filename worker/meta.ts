@@ -173,12 +173,11 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export function headTags(p: PageMeta, siteName: string): string {
   const m = (prop: string, content?: string) => (content ? `<meta property="${prop}" content="${esc(content)}" />` : '');
   const n = (name: string, content?: string) => (content ? `<meta name="${name}" content="${esc(content)}" />` : '');
-  const feeds = p.lang === 'ja' ? { mixes: '/feeds/mixes-ja.xml', news: '/feeds/news-ja.xml' } : { mixes: '/feeds/mixes.xml', news: '/feeds/news.xml' };
+  const feeds = p.lang === 'ja' ? { news: '/feeds/news-ja.xml' } : { news: '/feeds/news.xml' };
   return [
     `<link rel="canonical" href="${esc(p.canonical)}" />`,
     `<link rel="alternate" hreflang="en" href="${esc(p.alternates.en)}" />`,
     `<link rel="alternate" hreflang="ja" href="${esc(p.alternates.ja)}" />`,
-    `<link rel="alternate" type="application/rss+xml" title="${esc(p.lang === 'ja' ? 'ミックス（ポッドキャスト）' : 'Mixes (podcast)')}" href="${feeds.mixes}" />`,
     `<link rel="alternate" type="application/rss+xml" title="${esc(p.lang === 'ja' ? 'ニュース' : 'News')}" href="${feeds.news}" />`,
     m('og:site_name', siteName),
     m('og:type', p.type),

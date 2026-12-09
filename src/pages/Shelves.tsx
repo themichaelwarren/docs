@@ -9,7 +9,7 @@ import { usePlayer } from '../player/PlayerContext';
 import { ShuffleMenu } from '../player/PlayerBar';
 import { ShuffleIcon } from '../components/icons';
 import { toItem, trackItems } from '../player/toItem';
-import { Crumbs, FallbackNote, PlayButton, SubscribeMenu, Tags, titleOf } from '../components/bits';
+import { Crumbs, FallbackNote, PlayButton, Tags, titleOf } from '../components/bits';
 
 const VIEWS = ['wall', 'years', 'list'] as const;
 const SORTS = ['new', 'old', 'title'] as const;
@@ -84,7 +84,6 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
               <ShuffleIcon className="ico" /> {t.shuffle}
             </button>
           )}
-          {kind === 'mixes' && <SubscribeMenu />}
           <span className="dim small">
             {items.length} {t.entries}
           </span>

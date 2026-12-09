@@ -302,7 +302,7 @@ export function ShareButton({ url, title, className = 'more-btn', label }: { url
 
 const FEED = { en: '/feeds/mixes.xml', ja: '/feeds/mixes-ja.xml' };
 
-/** Subscribe to the mixes as a podcast. */
+/** Subscribe to the mixes as a podcast. Unused while the podcast feed is off (worker GONE). */
 export function SubscribeMenu() {
   const t = useT();
   const lang = useLang();
