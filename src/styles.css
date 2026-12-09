@@ -5865,3 +5865,8 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
   border-radius: 3px;
   padding: 0 0.3rem;
 }
+.season-pick button:disabled {
+  color: var(--dim);
+  opacity: 0.45;
+  cursor: default;
+}

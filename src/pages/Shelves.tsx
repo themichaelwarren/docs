@@ -15,6 +15,10 @@ const VIEWS = ['wall', 'years', 'list'] as const;
 const SORTS = ['new', 'old', 'title'] as const;
 type View = (typeof VIEWS)[number];
 type Sort = (typeof SORTS)[number];
+/** Seasons come from the mixes' tags; "fall" counts as autumn */
+const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+type Season = (typeof SEASONS)[number];
+const seasonOf = (e: Playable): Season[] => SEASONS.filter((s) => e.tags.some((t) => t.toLowerCase() === s || (s === 'autumn' && t.toLowerCase() === 'fall')));
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
 /** A–Z by the English title (romaji in Japanese too), digits and the rest under # */
 const letterOf = (e: Playable) => {
@@ -186,6 +190,9 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
   const all: Playable[] = kind === 'songs' ? a.songs : kind === 'albums' ? (a.albums ?? []) : a.mixes;
   const audioOnly = params.get('audio') === '1';
   const series = kind === 'mixes' ? (params.get('series') ?? '') : '';
+  const season = kind === 'mixes' && SEASONS.includes(params.get('season') as Season) ? (params.get('season') as Season) : null;
+  const seasonCount = new Map<Season, number>();
+  if (kind === 'mixes') for (const e of all) for (const x of seasonOf(e)) seasonCount.set(x, (seasonCount.get(x) ?? 0) + 1);
   // Series in use, biggest first: [name, how many]
   const seriesList =
     kind === 'mixes'
@@ -214,9 +221,11 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
       (!letter || letterOf(e) === letter) &&
       (!audioOnly || e.audio) &&
       (!series || (e as Mix).series === series) &&
+      (!season || seasonOf(e).includes(season)) &&
       (!words.length || hits.has(e.accession)),
   );
-  const group = [year || letter, series].filter(Boolean).join(' · ');
+  const seasonName = season ? t[season] : '';
+  const group = [year || letter, series, seasonName].filter(Boolean).join(' · ');
   const filtered = !!(group || audioOnly || words.length);
   const setParam = (k: string, v: string) => {
     const next = new URLSearchParams(params);
@@ -292,7 +301,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
               className="linkish small clear-filter"
               onClick={() => {
                 const next = new URLSearchParams(params);
-                for (const k of ['year', 'letter', 'audio', 'q', 'series']) next.delete(k);
+                for (const k of ['year', 'letter', 'audio', 'q', 'series', 'season']) next.delete(k);
                 setParams(next);
               }}
             >
@@ -304,7 +313,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
 
       <JumpBar all={all} mode={jumpMode} setMode={setJumpMode} year={year} letter={letter} />
 
-      {(hasTracks || someSilent || seriesList.length > 0) && (
+      {(hasTracks || someSilent || seriesList.length > 0 || seasonCount.size > 0) && (
         <div className="shelf-filters">
           {hasTracks && <FindBox value={q} onChange={(v) => setParam('q', v.trim() ? v : '')} label={t.findInTracklists} />}
           {seriesList.length > 0 && (
@@ -316,6 +325,22 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
                 </option>
               ))}
             </select>
+          )}
+          {seasonCount.size > 0 && (
+            <span className="seg season-pick" role="group" aria-label={t.season}>
+              {SEASONS.map((x) => (
+                <button
+                  key={x}
+                  className={season === x ? 'is-on' : ''}
+                  aria-pressed={season === x}
+                  disabled={!seasonCount.get(x)}
+                  title={`${t[x]} · ${seasonCount.get(x) ?? 0}`}
+                  onClick={() => setParam('season', season === x ? '' : x)}
+                >
+                  {t[x]}
+                </button>
+              ))}
+            </span>
           )}
           {someSilent && (
             <button className={`toggle-chip${audioOnly ? ' is-on' : ''}`} aria-pressed={audioOnly} onClick={() => setParam('audio', audioOnly ? '' : '1')}>
