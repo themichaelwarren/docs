@@ -238,6 +238,7 @@ export function QueueMenu({ entry }: { entry: Playable }) {
 export function TrackMenu({ item, link, find }: { item: PlayerItem | null; link: string; find?: string }) {
   const p = usePlayer();
   const t = useT();
+  const lang = useLang();
   const items: MenuItem[] = [];
   if (item) {
     items.push(
@@ -252,7 +253,7 @@ export function TrackMenu({ item, link, find }: { item: PlayerItem | null; link:
     items.push(
       { icon: <SearchIcon />, group: 'out', label: t.findYouTube, onSelect: go(`https://www.youtube.com/results?search_query=${q}`) },
       { icon: <SearchIcon />, group: 'out', label: t.findApple, onSelect: go(`https://music.apple.com/search?term=${q}`) },
-      { icon: <SearchIcon />, group: 'out', label: t.findSongLink, onSelect: go(`/api/songlink?q=${q}`) },
+      { icon: <SearchIcon />, group: 'out', label: t.findSongLink, onSelect: () => openSongLink(find, lang) },
     );
   }
   return (
@@ -260,6 +261,23 @@ export function TrackMenu({ item, link, find }: { item: PlayerItem | null; link:
       <MoreIcon />
     </PopMenu>
   );
+}
+
+/** song.link needs a streaming URL, not words: find the song with Apple's iTunes Search API (from the browser:
+ *  Apple refuses Cloudflare's servers) and open song.link for the top match, else an Apple Music search.
+ *  The tab opens at once, inside the click, so popup blockers let it through. */
+function openSongLink(find: string, lang: string) {
+  const w = window.open('', '_blank');
+  const search = `https://music.apple.com/search?term=${encodeURIComponent(find)}`;
+  if (!w) return void window.open(search, '_blank', 'noopener');
+  w.opener = null;
+  fetch(`https://itunes.apple.com/search?entity=song&limit=1&country=${lang === 'ja' ? 'jp' : 'us'}&term=${encodeURIComponent(find)}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j: { results?: { trackViewUrl?: string }[] } | null) => {
+      const found = j?.results?.[0]?.trackViewUrl;
+      w.location.href = found ? `https://song.link/${found.replace(/[?&]uo=\d+/, '')}` : search;
+    })
+    .catch(() => (w.location.href = search));
 }
 
 /** Copy text to the clipboard (with a fallback for older browsers). */
