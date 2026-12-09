@@ -31,6 +31,7 @@ export const BUILT_IN: Record<string, [string, string]> = {
   '/life-experiments': ['Life Experiments', '生活実験'],
   '/heroes': ['Hero Wall', 'ヒーローの壁'],
   '/projects': ['Projects', 'プロジェクト'],
+  '/plays': ['Most played', 'よく聴かれている'],
   '/tags': ['Tags', 'タグ'],
   '/catalogue': ['Index', '索引'],
   '/contact': ['Contact', 'お問い合わせ'],

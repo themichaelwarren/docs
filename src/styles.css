@@ -577,6 +577,15 @@ td {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.tracks .tr-plays {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75em;
+  color: var(--dim);
+  opacity: 0.8;
+}
 .tracks tr.is-current td {
   color: var(--link);
   background: var(--link-soft);
@@ -2118,6 +2127,7 @@ button.twisty:hover {
   }
   .catalogue .play-btn,
   .index-list .play-btn,
+  .plays-list .play-btn,
   .ledger-play .play-btn {
     min-width: 2.75rem;
     min-height: 2.5rem;
@@ -4604,17 +4614,20 @@ body.is-col-resizing iframe {
 .tight-list li.is-current {
   background: linear-gradient(90deg, var(--link-soft), transparent 70%);
 }
-.tight-list .play-btn {
+.tight-list .play-btn,
+.plays-list .play-btn {
   padding: 0.15rem 0.45rem;
   font-size: 0.7rem;
   background: var(--link-soft);
   color: var(--link);
 }
-.tight-list .play-btn.is-playing {
+.tight-list .play-btn.is-playing,
+.plays-list .play-btn.is-playing {
   background: var(--link);
   color: #fff;
 }
-.tight-list .play-group > :not(.play-btn) {
+.tight-list .play-group > :not(.play-btn),
+.plays-list .play-group > :not(.play-btn) {
   display: none;
 }
 .tl-title {
@@ -5522,3 +5535,174 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
 .gallery-field img { width: 7rem; height: 7rem; object-fit: cover; display: block; border: 1px solid var(--border); }
 .gallery-tools { display: flex; justify-content: space-between; }
 .gallery-field label { cursor: pointer; }
+
+/* Jump bar under the breadcrumb: 123 (years) / ABC (letters), always one row; it side-scrolls
+   when it doesn't fit, with ‹ › at the ends and a fade on the side that has more */
+.jump-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.78rem;
+}
+.jump-bar .jump-mode {
+  flex: none;
+}
+.jump-scroll {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+.jump-keys {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.1rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  position: relative;
+}
+.jump-keys::-webkit-scrollbar {
+  display: none;
+}
+.jump-scroll.can-r .jump-keys {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+}
+.jump-scroll.can-l .jump-keys {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem);
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem);
+}
+.jump-scroll.can-l.can-r .jump-keys {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+.jump-keys button {
+  flex: none;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  padding: 0.2rem 0.4rem;
+  color: var(--link);
+  letter-spacing: 0.02em;
+}
+.jump-keys.is-abc {
+  gap: 0;
+}
+.jump-keys.is-abc button {
+  min-width: 1.35rem;
+  padding: 0.2rem 0.15rem;
+}
+.jump-keys button:hover:not(:disabled):not(.is-on) {
+  background: var(--link-soft);
+}
+.jump-keys button.is-on {
+  background: var(--link);
+  color: var(--bg);
+}
+.jump-keys button:disabled {
+  color: var(--dim);
+  opacity: 0.45;
+  cursor: default;
+}
+.jump-arrow {
+  flex: none;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 1.6rem;
+  height: 1.6rem;
+  line-height: 1;
+  padding: 0 0 0.1rem;
+  color: var(--link);
+  font-size: 1rem;
+}
+.jump-arrow[hidden] {
+  display: none;
+}
+.jump-arrow:hover:not(:disabled) {
+  background: var(--link-soft);
+}
+.jump-arrow:disabled {
+  color: var(--dim);
+  opacity: 0.35;
+  cursor: default;
+}
+.jump-arrow.is-l {
+  margin-right: 0.25rem;
+}
+.jump-arrow.is-r {
+  margin-left: 0.25rem;
+}
+
+/* Most played (/plays) */
+.plays-page section {
+  margin-top: 1.75rem;
+}
+.plays-page h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+.plays-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.plays-list li {
+  display: grid;
+  grid-template-columns: 1.75rem 2.75rem minmax(0, 1fr) auto 2rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.plays-list.is-tracks li {
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto 2rem;
+}
+.plays-list .pl-rank {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.plays-list .pl-art img,
+.plays-list .pl-art .noart {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.plays-list .pl-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.plays-list .pl-main > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plays-list .pl-count {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.least-played > p {
+  margin: -0.25rem 0 0.5rem;
+}
+.plays-note {
+  margin-top: 2rem;
+}
+.actions .play-count {
+  text-decoration: none;
+}
+@media (max-width: 40rem) {
+  .plays-list li {
+    grid-template-columns: 1.25rem 2.5rem minmax(0, 1fr) auto 2rem;
+    gap: 0.5rem;
+  }
+  .plays-list.is-tracks li {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto 2rem;
+  }
+}

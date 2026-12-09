@@ -179,6 +179,7 @@ const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
   ['/life-experiments', 'lifeExperiments', 'experiments no haircuts'],
   ['/heroes', 'heroWall', 'heroes teachers inspiration'],
   ['/projects', 'projects', 'work case studies festival website made'],
+  ['/plays', 'mostPlayed', 'popular plays charts top least played stats listens'],
   ['/tags', 'tags', ''],
   ['/catalogue', 'catalogue', 'index all everything'],
   ['/years', 'years', 'archive'],

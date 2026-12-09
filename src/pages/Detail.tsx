@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { playsOf, usePlays } from '../content/plays';
+import { playsLabel } from './Plays';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Album, Mix, Playable } from '../content/types';
@@ -51,6 +53,8 @@ function MixShuffle({ mix }: { mix: Mix | Album }) {
 
 function AudioHeader({ e, label, base, children }: { e: Playable; label: string; base: string; children?: React.ReactNode }) {
   const lang = useLang();
+  const t = useT();
+  const plays = playsOf(usePlays(), e.accession);
   const href = useHref();
   const desc = pick(e, 'description', lang);
   const title = titleOf(e, lang);
@@ -72,6 +76,11 @@ function AudioHeader({ e, label, base, children }: { e: Playable; label: string;
             <PlayButton entry={e} noQueue />
             {e.kind !== 'song' && <MixShuffle mix={e} />}
             <ShareButton url={href(pathOf(e))} title={title} />
+            {plays > 0 && (
+              <Link to={href('/plays')} className="dim small play-count">
+                {playsLabel(t, plays)}
+              </Link>
+            )}
           </div>
           {children}
           <Tags tags={e.tags} />
@@ -134,6 +143,10 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   const starts = new Map(timedTracks(m).map((x) => [x.n, x.time]));
   // A mix is other people's songs: each one's menu searches YouTube, Apple Music and song.link, and the list copies as text, so the mix can be found and rebuilt
   const findable = m.kind === 'mix';
+  // Plays of each track (a faint column, only once any track here has been played)
+  const stats = usePlays();
+  const trackPlays = (n: number) => playsOf(stats, `${m.accession}#${n}`);
+  const showPlays = m.tracks.some((tr) => trackPlays(tr.n) > 0);
   const [copied, setCopied] = useState(false);
   const line = (tr: { artist: string; title: string }) => [tr.artist, tr.title].filter(Boolean).join(' – ');
   const copy = () => {
@@ -164,6 +177,7 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                   </th>
                   <th className="tr-artist">{t.colArtist}</th>
                   <th>{t.colTitle}</th>
+                  {showPlays && <th className="tr-plays">{t.colPlays}</th>}
                   <th className="time">{m.tracks.some((x) => x.time) && t.colTime}</th>
                   <th className="track-more">
                     <span className="sr-only">{t.more}</span>
@@ -180,6 +194,11 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                     <td className="acc">{String(tr.n).padStart(2, '0')}</td>
                     {artists && <td className="tr-artist">{tr.artist}</td>}
                     <td>{tr.title}</td>
+                    {showPlays && (
+                      <td className="tr-plays" title={trackPlays(tr.n) ? playsLabel(t, trackPlays(tr.n)) : undefined}>
+                        {trackPlays(tr.n) > 0 && trackPlays(tr.n).toLocaleString()}
+                      </td>
+                    )}
                     <td className="time">
                       {m.audio && starts.get(tr.n) ? (
                         <button className="linkish" title={t.jumpTo} onClick={() => player.play(toItem(m, lang), toSeconds(starts.get(tr.n)!))}>

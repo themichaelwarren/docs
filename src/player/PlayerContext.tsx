@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Track } from '../content/types';
 import { audioParts, isTime, partAt, pathOf, thumb, timedTracks, toSeconds } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
+import { countListen } from './plays';
 
 /**
  * One <audio> element lives here, above the router, so playback keeps going
@@ -633,7 +634,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }}
         onTimeUpdate={(e) => {
           const t = offset.current + e.currentTarget.currentTime;
-          if (!e.currentTarget.paused) progressed();
+          if (!e.currentTarget.paused) {
+            progressed();
+            if (currentRef.current) countListen(currentRef.current, stateRef.current.index, t, stateRef.current.duration);
+          }
           // While the page is hidden (phone locked) nothing shows the time: update it every 5 s,
           // not 4× a second, so the whole page isn't re-rendering in the background
           if (!document.hidden || Math.floor(t / 5) !== Math.floor(stateRef.current.time / 5)) set({ time: t });

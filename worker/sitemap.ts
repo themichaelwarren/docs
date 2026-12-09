@@ -15,7 +15,7 @@ export function sitemap(a: Archive): string {
 
   const everything = [...a.mixes, ...a.songs, ...(a.albums ?? []), ...a.news, ...a.bands];
   pages.push({ path: '', lastmod: newest(everything) });
-  for (const p of ['/now', '/start', '/mixes', '/songs', '/albums', '/life-experiments', '/heroes', '/projects', '/news', '/bands', '/shows', '/went-to', '/reads', '/tags', '/years', '/catalogue', '/about', '/contact']) pages.push({ path: p });
+  for (const p of ['/now', '/start', '/mixes', '/songs', '/albums', '/life-experiments', '/heroes', '/projects', '/plays', '/news', '/bands', '/shows', '/went-to', '/reads', '/tags', '/years', '/catalogue', '/about', '/contact']) pages.push({ path: p });
   for (const e of everything) pages.push({ path: pathOf(e), lastmod: e.updated });
   for (const p of a.projects ?? []) pages.push({ path: `/projects/${p.slug}`, lastmod: p.updated });
   for (const [tag] of allTags(a)) pages.push({ path: tagPath(tag) });

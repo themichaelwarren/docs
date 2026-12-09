@@ -1,6 +1,7 @@
 import { createContext, memo, useCallback, useContext, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
+import { usePlays } from '../content/plays';
 import { allTags, groupByYear, pathOf, tagName, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { titleOf } from './bits';
@@ -61,6 +62,7 @@ try {
 
 export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const a = useArchive();
+  const plays = usePlays();
   const t = useT();
   const lang = useLang();
   const href = useHref();
@@ -142,6 +144,7 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
           <Branch id="reads" label={t.reads} to="/reads" count={a.reads.length} />
           <Branch id="life" label={t.lifeExperiments} to="/life-experiments" />
           {(a.heroes?.length ?? 0) > 0 && <Branch id="heroes" label={t.heroWall} to="/heroes" count={a.heroes!.length} />}
+          {(plays?.counts.size ?? 0) > 0 && <Branch id="plays" label={t.mostPlayed} to="/plays" />}
           <Branch id="tags" label={t.tags} to="/tags" count={tags.length}>
             {tags
               .filter(([, n]) => n > 1)

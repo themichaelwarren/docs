@@ -14,6 +14,7 @@ import Splash from './pages/Splash';
 import LifeExperiments from './pages/LifeExperiments';
 import Heroes from './pages/Heroes';
 import Projects, { ProjectDetail } from './pages/Projects';
+import Plays from './pages/Plays';
 import { AlbumDetail, BandDetail, MixDetail, NewsDetail, SongDetail } from './pages/Detail';
 import { Catalogue, TagPage, TagsIndex, YearPage, YearsIndex } from './pages/Index';
 import { About, Contact } from './pages/Static';
@@ -78,6 +79,7 @@ w.__tmwRoot.render(
                 <Route path="life-experiments" element={<LifeExperiments />} />
                 <Route path="heroes" element={<Heroes />} />
                 <Route path="projects" element={<Projects />} />
+                <Route path="plays" element={<Plays />} />
                 <Route path="projects/:slug" element={<ProjectDetail />} />
                 <Route path="reads" element={<Reads />} />
                 <Route path="catalogue" element={<Catalogue />} />

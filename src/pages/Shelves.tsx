@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
 import { useArchive } from '../content/ArchiveContext';
@@ -15,6 +15,104 @@ const VIEWS = ['wall', 'years', 'list'] as const;
 const SORTS = ['new', 'old', 'title'] as const;
 type View = (typeof VIEWS)[number];
 type Sort = (typeof SORTS)[number];
+const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
+/** A–Z by the English title (romaji in Japanese too), digits and the rest under # */
+const letterOf = (e: Playable) => {
+  const c = (e.title || '').normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase();
+  return c >= 'A' && c <= 'Z' ? c : '#';
+};
+
+type JumpMode = '123' | 'abc';
+/** Which the jump bar shows, years (123) or letters (ABC): a chosen group decides, else ?jump=, else the last choice */
+function useJumpMode(kind: string, year: string | null, letter: string | null): [JumpMode, (m: JumpMode) => void] {
+  const [params, setParams] = useSearchParams();
+  const stored = typeof localStorage === 'undefined' ? null : localStorage.getItem(`tmw.${kind}.jump`);
+  const mode: JumpMode = letter ? 'abc' : year ? '123' : params.get('jump') === 'abc' || (!params.get('jump') && stored === 'abc') ? 'abc' : '123';
+  const setMode = (m: JumpMode) => {
+    localStorage.setItem(`tmw.${kind}.jump`, m);
+    const next = new URLSearchParams(params);
+    next.delete('year');
+    next.delete('letter');
+    next.set('jump', m);
+    setParams(next, { replace: true });
+  };
+  return [mode, setMode];
+}
+
+/**
+ * Under the breadcrumb: a timeline of years (123, newest first) or the alphabet (ABC) to jump to a group;
+ * the 123 / ABC switch sits with the view and sort buttons.
+ * Always one row: when it doesn't fit it side-scrolls, with ‹ › at the ends and the chosen key kept in view.
+ */
+function JumpBar({ all, mode, year, letter }: { all: Playable[]; mode: JumpMode; year: string | null; letter: string | null }) {
+  const t = useT();
+  const [params, setParams] = useSearchParams();
+  const go = (k: 'year' | 'letter' | null, v?: string) => {
+    const next = new URLSearchParams(params);
+    next.delete('year');
+    next.delete('letter');
+    if (k && v) next.set(k, v);
+    setParams(next);
+  };
+  const count = new Map<string, number>();
+  for (const e of all) {
+    const k = mode === 'abc' ? letterOf(e) : e.date.slice(0, 4);
+    if (k) count.set(k, (count.get(k) ?? 0) + 1);
+  }
+  // Every year from this one back to the first, so gaps show as greyed-out years on the timeline
+  const ys = [...count.keys()].map(Number).filter(Boolean);
+  const top = Math.max(new Date().getFullYear(), ...ys);
+  const years = ys.length ? Array.from({ length: top - Math.min(...ys) + 1 }, (_, i) => String(top - i)) : [];
+  const keys = mode === 'abc' ? LETTERS : years;
+  const on = mode === 'abc' ? letter : year;
+
+  const row = useRef<HTMLSpanElement>(null);
+  const [edge, setEdge] = useState({ l: false, r: false });
+  const measure = () => {
+    const r = row.current;
+    if (r) setEdge({ l: r.scrollLeft > 2, r: r.scrollLeft + r.clientWidth < r.scrollWidth - 2 });
+  };
+  useEffect(() => {
+    const r = row.current, b = r?.querySelector<HTMLElement>('.is-on');
+    if (r && b && r.scrollWidth > r.clientWidth) r.scrollLeft = b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2;
+    measure();
+  }, [on, mode]);
+  useEffect(() => {
+    const r = row.current;
+    if (!r || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(r);
+    return () => ro.disconnect();
+  }, []);
+  const step = (dir: number) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.7, behavior: 'smooth' });
+  const overflow = edge.l || edge.r;
+
+  return (
+    <nav className="jump-bar" aria-label={mode === 'abc' ? t.jumpLetter : t.jumpYear}>
+      <span className={`jump-scroll${edge.l ? ' can-l' : ''}${edge.r ? ' can-r' : ''}`}>
+        <button className="jump-arrow is-l" onClick={() => step(-1)} aria-label="‹" tabIndex={-1} hidden={!overflow} disabled={!edge.l}>
+          ‹
+        </button>
+        <span ref={row} className={`jump-keys is-${mode}`} onScroll={measure}>
+          <button className={!on ? 'is-on' : ''} aria-pressed={!on} onClick={() => go(null)}>
+            {t.jumpAll}
+          </button>
+          {keys.map((k) => {
+            const n = count.get(k) ?? 0;
+            return (
+              <button key={k} className={on === k ? 'is-on' : ''} aria-pressed={on === k} disabled={!n} title={n ? `${k} · ${n}` : undefined} onClick={() => go(mode === 'abc' ? 'letter' : 'year', k)}>
+                {k}
+              </button>
+            );
+          })}
+        </span>
+        <button className="jump-arrow is-r" onClick={() => step(1)} aria-label="›" tabIndex={-1} hidden={!overflow} disabled={!edge.r}>
+          ›
+        </button>
+      </span>
+    </nav>
+  );
+}
 
 /** Playable entries: by year (ledger), a wall of artwork, or a tight list; filterable with ?year= */
 function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
@@ -25,8 +123,11 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
   const player = usePlayer();
   const [params, setParams] = useSearchParams();
   const year = params.get('year');
+  const letter = params.get('letter');
   const all: Playable[] = kind === 'songs' ? a.songs : kind === 'albums' ? (a.albums ?? []) : a.mixes;
-  const items = year ? all.filter((e) => e.date.startsWith(year)) : all;
+  const items = year ? all.filter((e) => e.date.startsWith(year)) : letter ? all.filter((e) => letterOf(e) === letter) : all;
+  const group = year || letter;
+  const [jumpMode, setJumpMode] = useJumpMode(kind, year, letter);
   const label = kind === 'songs' ? t.songs : kind === 'albums' ? t.albums : t.mixes;
   const tracks = kind === 'mixes' ? (items as Mix[]).flatMap((m) => trackItems(m, lang)) : [];
   // View (by year / wall / list) and sort live in the URL, so a link opens the same view;
@@ -59,11 +160,13 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
 
   return (
     <article>
-      <Crumbs trail={year ? [{ label, to: `/${kind}` }, { label: year }] : [{ label }]} />
+      {/* Always two levels (Mixes / All, Mixes / 2009, Mixes / H), so picking a group doesn't shift the page */}
+      <Crumbs trail={[{ label, to: `/${kind}` }, { label: group || t.jumpAll }]} />
+      <JumpBar all={all} mode={jumpMode} year={year} letter={letter} />
       <header className="page-head">
         <h1>
           {label}
-          {year && <span className="dim"> / {year}</span>}
+          {group && <span className="dim"> / {group}</span>}
         </h1>
         <p className="dim">{blurb}</p>
         <div className="actions">
@@ -91,6 +194,14 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
       </header>
 
       <div className="shelf-controls" role="toolbar" aria-label={t.viewAs}>
+        <span className="seg jump-mode" role="group" aria-label={t.jumpYear}>
+          <button className={jumpMode === '123' ? 'is-on' : ''} aria-pressed={jumpMode === '123'} onClick={() => setJumpMode('123')} title={t.jumpYear}>
+            123
+          </button>
+          <button className={jumpMode === 'abc' ? 'is-on' : ''} aria-pressed={jumpMode === 'abc'} onClick={() => setJumpMode('abc')} title={t.jumpLetter}>
+            ABC
+          </button>
+        </span>
         <span className="seg" role="group" aria-label={t.viewAs}>
           {VIEWS.map((v) => (
             <button key={v} className={view === v ? 'is-on' : ''} aria-pressed={view === v} onClick={() => setOpt('view', v)}>

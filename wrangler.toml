@@ -22,6 +22,13 @@ run_worker_first = ["/api/*", "/feeds/*", "/sitemap.xml", "/en", "/en/*", "/ja",
 binding = "MEDIA"
 bucket_name = "themichaelwarren-media"
 
+# Play counts (anonymous: an entry, a track and a day; no IPs, no cookies)
+[[d1_databases]]
+binding = "PLAYS"
+database_name = "themichaelwarren-plays"
+database_id = "2202a6e3-304f-49d5-b3bb-bec200c4d0da"
+migrations_dir = "migrations"
+
 [vars]
 # Public (it's in the sign-in button too)
 GOOGLE_CLIENT_ID = "971402021916-kegdmiinb2thu5ujr1fftotg8er0h8h0.apps.googleusercontent.com"

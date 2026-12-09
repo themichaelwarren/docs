@@ -1,0 +1,171 @@
+import { useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import Art from '../components/Art';
+import { Crumbs, PlayButton, titleOf } from '../components/bits';
+import { PlayIcon } from '../components/icons';
+import { useArchive } from '../content/ArchiveContext';
+import { usePlays, type PlayStats } from '../content/plays';
+import type { Lang, Mix, Album, Playable } from '../content/types';
+import { day, pathOf } from '../content/util';
+import { useHref, useLang, useT } from '../i18n/lang';
+import { usePlayer } from '../player/PlayerContext';
+import { trackItems } from '../player/toItem';
+
+type Strings = ReturnType<typeof useT>;
+export const playsLabel = (t: Strings, n: number) => (n === 1 ? t.playsOne : t.playsCount.replace('{n}', n.toLocaleString()));
+
+/** A stable shuffle for the day, so "least played" ties change daily but don't jump around on every visit */
+const dayRank = (id: string) => {
+  let h = 2166136261;
+  for (const c of `${id}${new Date().toISOString().slice(0, 10)}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+};
+
+function EntryRows({ list, stats, col, t, lang }: { list: Playable[]; stats: PlayStats; col: 0 | 1; t: Strings; lang: Lang }) {
+  const href = useHref();
+  return (
+    <ol className="plays-list">
+      {list.map((e, i) => (
+        <li key={e.accession}>
+          <span className="pl-rank dim">{i + 1}</span>
+          <Link to={href(pathOf(e))} className="pl-art" tabIndex={-1} aria-hidden="true">
+            {e.image ? <Art src={e.image} alt="" loading="lazy" /> : <span className="noart" />}
+          </Link>
+          <span className="pl-main">
+            <Link to={href(pathOf(e))}>{titleOf(e, lang)}</Link>
+            <span className="dim small">{e.date.slice(0, 4)}</span>
+          </span>
+          <span className="pl-count dim small">{playsLabel(t, stats.counts.get(e.accession)?.[col] ?? 0)}</span>
+          <span className="pl-play">
+            <PlayButton entry={e} compact />
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Most played (and least played): public play counts, all time or the last 30 days */
+export default function Plays() {
+  const a = useArchive();
+  const t = useT();
+  const lang = useLang();
+  const href = useHref();
+  const player = usePlayer();
+  const stats = usePlays();
+  const [params, setParams] = useSearchParams();
+  const col: 0 | 1 = params.get('range') === '30' ? 1 : 0;
+  useEffect(() => {
+    document.title = `${t.mostPlayed} — ${t.siteTitle}`;
+  }, [t.mostPlayed, t.siteTitle]);
+
+  const n = (id: string) => stats?.counts.get(id)?.[col] ?? 0;
+  const top = <T extends Playable>(list: T[], k = 10) =>
+    list
+      .filter((e) => e.audio && n(e.accession) > 0)
+      .sort((x, y) => n(y.accession) - n(x.accession))
+      .slice(0, k);
+  const songs = top(a.songs);
+  const mixes = top(a.mixes);
+  const albums = top(a.albums ?? []);
+  // Tracks heard inside mixes and albums (on their own or as part of the whole)
+  const holders = [...a.mixes, ...(a.albums ?? [])] as (Mix | Album)[];
+  const tracks = holders
+    .flatMap((m) => m.tracks.map((tr) => ({ m, tr, id: `${m.accession}#${tr.n}` })))
+    .filter((x) => n(x.id) > 0)
+    .sort((x, y) => n(y.id) - n(x.id))
+    .slice(0, 15);
+  const playTrack = (m: Mix | Album, id: string) => {
+    const item = trackItems(m, lang).find((x) => x.id === id);
+    if (item) player.playList([item]);
+  };
+  // Least played: every playable thing, fewest plays (all time) first
+  const least = [...a.songs, ...a.mixes, ...(a.albums ?? [])]
+    .filter((e) => e.audio)
+    .sort((x, y) => (stats?.counts.get(x.accession)?.[0] ?? 0) - (stats?.counts.get(y.accession)?.[0] ?? 0) || dayRank(x.accession) - dayRank(y.accession))
+    .slice(0, 8);
+  const any = songs.length + mixes.length + albums.length + tracks.length > 0;
+  const setRange = (r: string) => {
+    const next = new URLSearchParams(params);
+    if (r === '30') next.set('range', '30');
+    else next.delete('range');
+    setParams(next, { replace: true });
+  };
+
+  return (
+    <article className="plays-page">
+      <Crumbs trail={[{ label: t.mostPlayed }]} />
+      <header className="page-head">
+        <h1>{t.mostPlayed}</h1>
+        <p className="dim">{t.mostPlayedBlurb}</p>
+      </header>
+      <div className="shelf-controls">
+        <span className="seg" role="group">
+          <button className={col === 0 ? 'is-on' : ''} aria-pressed={col === 0} onClick={() => setRange('all')}>
+            {t.playsAllTime}
+          </button>
+          <button className={col === 1 ? 'is-on' : ''} aria-pressed={col === 1} onClick={() => setRange('30')}>
+            {t.plays30}
+          </button>
+        </span>
+      </div>
+
+      {stats && !any && <p className="dim">{t.playsNone}</p>}
+      {songs.length > 0 && (
+        <section>
+          <h2>{t.songs}</h2>
+          <EntryRows list={songs} stats={stats!} col={col} t={t} lang={lang} />
+        </section>
+      )}
+      {mixes.length > 0 && (
+        <section>
+          <h2>{t.mixes}</h2>
+          <EntryRows list={mixes} stats={stats!} col={col} t={t} lang={lang} />
+        </section>
+      )}
+      {tracks.length > 0 && (
+        <section>
+          <h2>{t.playsTracks}</h2>
+          <ol className="plays-list is-tracks">
+            {tracks.map(({ m, tr, id }, i) => (
+              <li key={id}>
+                <span className="pl-rank dim">{i + 1}</span>
+                <span className="pl-main">
+                  <span>
+                    {tr.title || tr.artist}
+                    {tr.title && tr.artist && <span className="dim"> · {tr.artist}</span>}
+                  </span>
+                  <Link to={href(`${pathOf(m)}#t${tr.n}`)} className="small">
+                    {titleOf(m, lang)}
+                  </Link>
+                </span>
+                <span className="pl-count dim small">{playsLabel(t, n(id))}</span>
+                <span className="pl-play">
+                  {m.audio && (
+                    <button className="play-btn" onClick={() => playTrack(m, id)} aria-label={`${t.play} ${tr.title || tr.artist}`}>
+                      <PlayIcon />
+                    </button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {albums.length > 0 && (
+        <section>
+          <h2>{t.albums}</h2>
+          <EntryRows list={albums} stats={stats!} col={col} t={t} lang={lang} />
+        </section>
+      )}
+      {stats && least.length > 0 && (
+        <section className="least-played">
+          <h2>{t.leastPlayed}</h2>
+          <p className="dim">{t.leastPlayedBlurb}</p>
+          <EntryRows list={least} stats={stats} col={0} t={t} lang={lang} />
+        </section>
+      )}
+      {stats?.since && <p className="dim small plays-note">{t.playsSince.replace('{d}', day(stats.since))}</p>}
+    </article>
+  );
+}

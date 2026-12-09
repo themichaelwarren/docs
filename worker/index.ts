@@ -4,6 +4,8 @@
  *   GET  /api/content                 public archive from the Google Sheet (edge-cached ~60s,
  *                                     falls back to the last good copy if Google errors)
  *   POST /api/contact                 the Contact form → a row in the messages tab
+ *   POST /api/play                    count one listen {id, track?} (worker/plays.ts, D1)
+ *   GET  /api/plays                   play totals per entry and track (edge-cached 5 min)
  *   GET  /api/admin/me                who am I (admin check)
  *   GET  /api/admin/archive           everything incl. drafts, uncached
  *   POST /api/admin/save              upsert one entry {tab, row, tracks?}; shows also take {remove: true}
@@ -25,6 +27,7 @@
  *
  * Everything else is the static site (assets, SPA fallback).
  */
+import { playStats, recordPlay } from './plays.ts';
 import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, renumberByDate, rowsToGrid, type TabName } from './archive.ts';
 import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { newsFeed } from './feeds.ts';
@@ -44,6 +47,8 @@ interface Env {
   EMAIL?: { send(m: { to: string; from: { email: string; name: string }; replyTo?: { email: string; name: string }; subject: string; text: string; html?: string }): Promise<{ messageId: string }> };
   /** Where Contact-form notifications go (a verified destination address). Defaults to the first ADMIN_EMAILS. */
   NOTIFY_EMAIL?: string;
+  /** Play counts (worker/plays.ts) */
+  PLAYS?: D1Database;
 }
 
 const MEDIA_BASE = 'https://media.themichaelwarren.com';
@@ -585,6 +590,8 @@ export default {
       if (url.pathname === '/api/content' && req.method === 'GET') return await content(env, ctx);
       if (url.pathname.startsWith('/api/admin')) return await admin(req, env, url);
       if (url.pathname === '/api/contact' && req.method === 'POST') return json(await contact(req, env));
+      if (url.pathname === '/api/play' && req.method === 'POST') return await recordPlay(req, env, () => archive(env, ctx));
+      if (url.pathname === '/api/plays' && req.method === 'GET') return await playStats(env, ctx);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       if (url.pathname === '/sitemap.xml') return await feed('sitemap.xml', env, ctx);
       if (url.pathname.startsWith('/feeds/')) return await feed(url.pathname.slice('/feeds/'.length), env, ctx);
