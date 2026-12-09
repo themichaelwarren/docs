@@ -24,6 +24,8 @@ export interface Doc {
   sub?: string;
   at?: number;
   action?: string;
+  /** Names that count as an exact hit besides the title (a tracklist row's song title) */
+  names?: string[];
 }
 
 /** Lowercase, strip accents, fold full-width → half-width so "Étoile" ≈ "etoile" and "ＡＢＣ" ≈ "abc". */
@@ -75,6 +77,7 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
         accession: m.accession,
         date: m.date,
         fields: [{ text: `${t.artist} ${t.title}`, weight: 6 }],
+        names: [t.title],
       });
   }
   for (const al of a.albums ?? []) {
@@ -100,6 +103,7 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
         accession: al.accession,
         date: al.date,
         fields: [{ text: `${t.artist} ${t.title}`, weight: 6 }],
+        names: [t.title],
       });
   }
   for (const h of a.heroes ?? [])
@@ -208,10 +212,22 @@ function snippet(text: string, q: string): string {
   return (start > 0 ? '…' : '') + flat.slice(start, i + q.length + 50) + (i + q.length + 50 < flat.length ? '…' : '');
 }
 
-/** Every term must match somewhere; score by field weight, title-prefix bonus. */
+/** Where `t` starts a word in `hay` (Japanese and other scripts without spaces: anywhere) */
+const atWordStart = (hay: string, t: string) => {
+  for (let i = hay.indexOf(t); i >= 0; i = hay.indexOf(t, i + 1)) if (i === 0 || !/[a-z0-9]/.test(hay[i - 1]) || !/[a-z0-9]/.test(t[0])) return true;
+  return false;
+};
+const squash = (s: string) => norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/**
+ * Every term must match somewhere. Score by field weight: a term that starts a word counts in full,
+ * one found only inside a word ("our" in "hour") counts half. The whole query as a phrase, a title
+ * that starts with it and, most of all, a title (or song title) that is exactly it, rank higher.
+ */
 export function search(docs: Doc[], query: string, limit = 40): Hit[] {
   const terms = norm(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
+  const phrase = squash(query);
   const hits: Hit[] = [];
   for (const d of docs) {
     let score = 0;
@@ -222,7 +238,7 @@ export function search(docs: Doc[], query: string, limit = 40): Hit[] {
       for (const f of d.fields) {
         const hay = norm(f.text);
         if (hay.includes(t)) {
-          best = Math.max(best, f.weight);
+          best = Math.max(best, atWordStart(hay, t) ? f.weight : f.weight / 2);
           if (!sub && f.weight <= 3) sub = snippet(f.text, t);
         }
       }
@@ -235,7 +251,8 @@ export function search(docs: Doc[], query: string, limit = 40): Hit[] {
     if (!ok) continue;
     if (norm(d.title).startsWith(terms[0])) score += 4;
     if (d.kind === 'track') score -= 1; // full entries outrank tracklist rows
-    if ((d.kind === 'tag' || d.kind === 'page') && norm(d.title) === terms.join(' ')) score += 6; // exact name wins
+    if (terms.length > 1 && d.fields.some((f) => f.weight >= 5 && atWordStart(squash(f.text), phrase))) score += 5; // the words together, in order
+    if ([d.title, ...(d.names ?? [])].some((x) => squash(x) === phrase)) score += 10; // exact name wins
     hits.push({ kind: d.kind, title: d.title, sub, href: d.href, accession: d.accession, date: d.date, score, at: d.at, action: d.action });
   }
   return hits.sort((a, b) => b.score - a.score || (b.date ?? '').localeCompare(a.date ?? '')).slice(0, limit);
