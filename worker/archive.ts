@@ -9,7 +9,7 @@ import type { Grid } from './google.ts';
 
 export const TABS = {
   songs: ['accession', 'slug', 'title', 'title_ja', 'date', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'lyrics', 'band', 'published', 'added', 'updated'],
-  mixes: ['accession', 'slug', 'title', 'title_ja', 'date', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'published', 'added', 'updated'],
+  mixes: ['accession', 'slug', 'title', 'title_ja', 'date', 'series', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'published', 'added', 'updated'],
   albums: ['accession', 'slug', 'title', 'title_ja', 'date', 'format', 'band', 'role', 'description', 'description_ja', 'tags', 'image', 'audio', 'link', 'notes', 'notes_ja', 'published', 'added', 'updated'], // records; optional
   tracks: ['mix', 'n', 'artist', 'title', 'time'], // a mix's or an album's tracklist (mix = its accession)
   news: ['accession', 'slug', 'title', 'title_ja', 'date', 'body', 'body_ja', 'tags', 'published', 'added', 'updated'],
@@ -95,6 +95,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     title: r.title,
     title_ja: r.title_ja,
     date: r.date,
+    series: (r.series ?? '').trim(),
     description: r.description,
     description_ja: r.description_ja,
     tags: tags(r.tags),

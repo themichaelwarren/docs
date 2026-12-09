@@ -5831,3 +5831,37 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
 .fr-tracks .acc {
   margin-right: 0.35rem;
 }
+
+/* Series: the picker on Mixes, and the line on a mix's page */
+.series-pick {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.3rem 0.4rem;
+  max-width: 14rem;
+}
+.series-pick.is-on {
+  background: var(--link-soft);
+  color: var(--link);
+  border-color: transparent;
+}
+.series-line {
+  margin: 0.5rem 0 0;
+}
+.series-line .series-name {
+  font-weight: 600;
+}
+.series-items {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  margin-left: 0.6rem;
+}
+.series-items .is-here {
+  background: var(--link);
+  color: var(--bg);
+  border-radius: 3px;
+  padding: 0 0.3rem;
+}

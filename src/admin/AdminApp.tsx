@@ -52,7 +52,7 @@ const PUBLIC_PATH: Record<Tab, string> = {
 interface Field {
   name: string;
   label: string;
-  type?: 'text' | 'date' | 'textarea' | 'markdown' | 'tags' | 'image' | 'audio' | 'checkbox' | 'number' | 'band' | 'url' | 'choice' | 'gallery';
+  type?: 'text' | 'date' | 'textarea' | 'markdown' | 'tags' | 'image' | 'audio' | 'checkbox' | 'number' | 'band' | 'url' | 'choice' | 'gallery' | 'series';
   options?: string[];
   hint?: string;
   ja?: boolean;
@@ -110,6 +110,7 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'title', label: 'Title' },
     { name: 'title_ja', label: 'タイトル', ja: true },
     { name: 'date', label: 'Date', type: 'date' },
+    { name: 'series', label: 'Series', type: 'series', hint: 'Mixes that belong together share a name, e.g. STAY HOME' },
     { name: 'audio', label: 'Audio', type: 'audio' },
     { name: 'image', label: 'Artwork', type: 'image' },
     { name: 'description', label: 'One-line description' },
@@ -1720,6 +1721,20 @@ function FieldInput({
           ))}
         </select>
       );
+    case 'series': {
+      // Suggest the series already in use, so the same name is typed the same way
+      const names = [...new Set(data.archive.mixes.map((m) => m.series ?? '').filter(Boolean))].sort();
+      return (
+        <>
+          <input id={id} value={value} list={`${id}-list`} onChange={(e) => onChange(e.target.value)} />
+          <datalist id={`${id}-list`}>
+            {names.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+        </>
+      );
+    }
     case 'band':
       return (
         <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>

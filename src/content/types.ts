@@ -37,6 +37,8 @@ export interface Mix extends Recorded {
   title: string;
   title_ja: string;
   date: string;
+  /** Mixes that belong together (STAY HOME, ALPHABET BOX…): the series' name, the same on each */
+  series?: string;
   description: string;
   description_ja: string;
   tags: string[];

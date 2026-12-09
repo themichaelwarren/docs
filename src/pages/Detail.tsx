@@ -51,6 +51,46 @@ function MixShuffle({ mix }: { mix: Mix | Album }) {
   );
 }
 
+/** "Series STAY HOME  I II III IV": the other mixes in a series, the current one marked, then a link to the series */
+function SeriesLine({ m }: { m: Mix }) {
+  const a = useArchive();
+  const lang = useLang();
+  const t = useT();
+  const href = useHref();
+  const name = m.series ?? '';
+  const list = a.mixes.filter((x) => x.series === name).sort((x, y) => x.date.localeCompare(y.date) || x.accession.localeCompare(y.accession, undefined, { numeric: true }));
+  if (!name || list.length < 2) return null;
+  // Show what tells them apart: "ALPHABET BOX 2009 · C" → C, "STAY HOME III" → III, else the whole title
+  const short = (x: Mix) => {
+    const title = titleOf(x, lang);
+    let rest = title.toUpperCase().startsWith(name.toUpperCase()) ? title.slice(name.length) : title;
+    if (rest.includes('·')) rest = rest.slice(rest.lastIndexOf('·') + 1);
+    rest = rest.replace(/^[\s\-–—:]+/, '').trim();
+    return rest || title;
+  };
+  return (
+    <p className="series-line small">
+      <span className="dim">{t.series}</span>{' '}
+      <Link to={href(`/mixes?series=${encodeURIComponent(name)}`)} className="series-name">
+        {name}
+      </Link>
+      <span className="series-items">
+        {list.map((x) =>
+          x.accession === m.accession ? (
+            <span key={x.accession} className="is-here" aria-current="page">
+              {short(x)}
+            </span>
+          ) : (
+            <Link key={x.accession} to={href(pathOf(x))} title={titleOf(x, lang)}>
+              {short(x)}
+            </Link>
+          ),
+        )}
+      </span>
+    </p>
+  );
+}
+
 function AudioHeader({ e, label, base, children }: { e: Playable; label: string; base: string; children?: React.ReactNode }) {
   const lang = useLang();
   const t = useT();
@@ -82,6 +122,7 @@ function AudioHeader({ e, label, base, children }: { e: Playable; label: string;
               </Link>
             )}
           </div>
+          {e.kind === 'mix' && <SeriesLine m={e} />}
           {children}
           <Tags tags={e.tags} />
           <RecordLine item={e} date={e.date} />

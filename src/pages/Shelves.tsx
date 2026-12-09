@@ -185,6 +185,14 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
   const letter = params.get('letter');
   const all: Playable[] = kind === 'songs' ? a.songs : kind === 'albums' ? (a.albums ?? []) : a.mixes;
   const audioOnly = params.get('audio') === '1';
+  const series = kind === 'mixes' ? (params.get('series') ?? '') : '';
+  // Series in use, biggest first: [name, how many]
+  const seriesList =
+    kind === 'mixes'
+      ? [...(all as Mix[]).reduce((m, e) => (e.series ? m.set(e.series, (m.get(e.series) ?? 0) + 1) : m), new Map<string, number>())].sort(
+          (x, y) => y[1] - x[1] || x[0].localeCompare(y[0]),
+        )
+      : [];
   const q = params.get('q') ?? '';
   const hasTracks = kind !== 'songs';
   const someSilent = all.some((e) => !e.audio);
@@ -205,9 +213,10 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
       (!year || e.date.startsWith(year)) &&
       (!letter || letterOf(e) === letter) &&
       (!audioOnly || e.audio) &&
+      (!series || (e as Mix).series === series) &&
       (!words.length || hits.has(e.accession)),
   );
-  const group = year || letter;
+  const group = [year || letter, series].filter(Boolean).join(' · ');
   const filtered = !!(group || audioOnly || words.length);
   const setParam = (k: string, v: string) => {
     const next = new URLSearchParams(params);
@@ -283,7 +292,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
               className="linkish small clear-filter"
               onClick={() => {
                 const next = new URLSearchParams(params);
-                for (const k of ['year', 'letter', 'audio', 'q']) next.delete(k);
+                for (const k of ['year', 'letter', 'audio', 'q', 'series']) next.delete(k);
                 setParams(next);
               }}
             >
@@ -295,9 +304,19 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
 
       <JumpBar all={all} mode={jumpMode} setMode={setJumpMode} year={year} letter={letter} />
 
-      {(hasTracks || someSilent) && (
+      {(hasTracks || someSilent || seriesList.length > 0) && (
         <div className="shelf-filters">
           {hasTracks && <FindBox value={q} onChange={(v) => setParam('q', v.trim() ? v : '')} label={t.findInTracklists} />}
+          {seriesList.length > 0 && (
+            <select className={`series-pick${series ? ' is-on' : ''}`} value={series} onChange={(e) => setParam('series', e.target.value)} aria-label={t.series}>
+              <option value="">{t.allSeries}</option>
+              {seriesList.map(([name, n]) => (
+                <option key={name} value={name}>
+                  {name} ({n})
+                </option>
+              ))}
+            </select>
+          )}
           {someSilent && (
             <button className={`toggle-chip${audioOnly ? ' is-on' : ''}`} aria-pressed={audioOnly} onClick={() => setParam('audio', audioOnly ? '' : '1')}>
               <span className="chip-box" aria-hidden="true">{audioOnly ? '✓' : ''}</span>
