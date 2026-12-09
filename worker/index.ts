@@ -132,13 +132,24 @@ async function feed(name: string, env: Env, ctx: ExecutionContext): Promise<Resp
   return res;
 }
 
-/** The SPA shell, with this page's title and link-preview tags. Any trouble: the plain shell. */
+/**
+ * The SPA shell, with this page's title and link-preview tags, and the archive itself inlined
+ * (<script id="archive-data">) so the first paint has live content: no flash of an old copy or "not found".
+ * Any trouble: the plain shell (the app then fetches /api/content itself).
+ */
 async function page(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
   const shell = await env.ASSETS.fetch(req);
   if (req.method !== 'GET' || !shell.ok || !(shell.headers.get('content-type') ?? '').includes('text/html')) return shell;
   try {
-    const meta = pageMeta(await archive(env, ctx), url.pathname, url.searchParams);
-    return meta ? withMeta(shell, meta) : shell;
+    const res = await content(env, ctx);
+    if (!res.ok) return shell;
+    const text = await res.text();
+    const meta = pageMeta(JSON.parse(text) as Archive, url.pathname, url.searchParams);
+    const out = meta ? withMeta(shell, meta) : shell;
+    if (url.pathname.startsWith('/admin')) return out;
+    // "<" escaped so nothing in the content can close the script tag
+    const inline = `<script id="archive-data" type="application/json">${text.replace(/</g, '\\u003c')}</script>`;
+    return new HTMLRewriter().on('head', { element: (e) => void e.append(inline, { html: true }) }).transform(out);
   } catch {
     return shell;
   }

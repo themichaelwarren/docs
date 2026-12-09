@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useArchive } from '../content/ArchiveContext';
+import { useArchive, useArchiveSettled } from '../content/ArchiveContext';
 import { buildIndex, search } from '../content/search';
 import { pathOf, stamp } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
@@ -11,6 +11,11 @@ import { kindLabel } from '../components/bits';
  * what was meant (search on the words in the URL), and offers a random pull.
  */
 export default function NotFound() {
+  // Until the live archive is in, a missing page may just not be loaded yet: show nothing rather than a flash of 404
+  return useArchiveSettled() ? <Missing /> : null;
+}
+
+function Missing() {
   const t = useT();
   const lang = useLang();
   const href = useHref();
