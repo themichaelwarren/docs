@@ -30,6 +30,15 @@ export default function SearchDialog({
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
+  // Hover picks a result only when the mouse really moves: results appearing under a still cursor
+  // fire mouseenter/mousemove too (Chromium, Dia), which would pull the highlight off the top result
+  const lastPointer = useRef<string | null>(null);
+  const hover = (e: React.MouseEvent, i: number) => {
+    const at = `${e.clientX},${e.clientY}`;
+    const moved = lastPointer.current !== null && lastPointer.current !== at;
+    lastPointer.current = at;
+    if (moved && i !== sel) setSel(i);
+  };
   const input = useRef<HTMLInputElement>(null);
   const index = useMemo(() => [...buildIndex(a, lang), ...pageDocs(lang), ...actionDocs(actions)], [a, lang, actions]);
   const hits = useMemo(() => search(index, q), [index, q]);
@@ -78,7 +87,7 @@ export default function SearchDialog({
           <ol className="search-hits">
             {hits.length === 0 && <li className="dim no-hits">{t.noResults}</li>}
             {hits.map((h, i) => (
-              <li key={h.kind + h.href + (h.action ?? '') + i} className={`${i === sel ? 'is-sel' : ''} hit-${h.kind}`} onMouseEnter={() => setSel(i)} onClick={() => go(i)}>
+              <li key={h.kind + h.href + (h.action ?? '') + i} className={`${i === sel ? 'is-sel' : ''} hit-${h.kind}`} onMouseMove={(e) => hover(e, i)} onClick={() => go(i)}>
                 <span className="hit-kind">{kindLabel(h.kind, t)}</span>
                 <span className="hit-main">
                   <span className="hit-title">
