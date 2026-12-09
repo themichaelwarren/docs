@@ -132,7 +132,7 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   const artists = m.tracks.some((tr) => tr.artist);
   // A mix's times are where each track starts; an album's are each song's length (start points are added up)
   const starts = new Map(timedTracks(m).map((x) => [x.n, x.time]));
-  // A mix is other people's songs: each line links to a YouTube search, and the list copies as text, so the mix can be found and rebuilt
+  // A mix is other people's songs: each one's menu searches YouTube, Apple Music and song.link, and the list copies as text, so the mix can be found and rebuilt
   const findable = m.kind === 'mix';
   const [copied, setCopied] = useState(false);
   const line = (tr: { artist: string; title: string }) => [tr.artist, tr.title].filter(Boolean).join(' – ');
@@ -174,23 +174,8 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                         tr.time
                       )}
                     </td>
-                    {findable && (
-                      <td className="track-find">
-                        {line(tr) && (
-                          <a
-                            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(line(tr).replace(' – ', ' '))}`}
-                            target="_blank"
-                            rel="noopener"
-                            title={t.findTrack}
-                            aria-label={`${t.findTrack}: ${line(tr)}`}
-                          >
-                            ↗
-                          </a>
-                        )}
-                      </td>
-                    )}
                     <td className="track-more">
-                      <TrackMenu item={single} link={href(`${pathOf(m)}?t=${tr.n}`)} />
+                      <TrackMenu item={single} link={href(`${pathOf(m)}?t=${tr.n}`)} find={findable ? line(tr).replace(' – ', ' ') || undefined : undefined} />
                     </td>
                   </tr>
                 );

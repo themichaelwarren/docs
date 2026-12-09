@@ -259,6 +259,31 @@ async function renumber(env: Env, tab: 'mixes' | 'songs') {
   return { changed: changed.size };
 }
 
+/** A mix track's "Find on song.link": song.link needs a streaming URL, not words, so look the song up
+ *  in the iTunes Search API (free, no key; the visitor's country) and send them to song.link for the top match.
+ *  No match: an Apple Music search instead. Each answer is cached for a week. */
+async function songlink(req: Request, url: URL, ctx: ExecutionContext) {
+  const q = (url.searchParams.get('q') ?? '').trim().slice(0, 200);
+  if (!q) return new Response('Missing q', { status: 400 });
+  const country = String((req as { cf?: { country?: string } }).cf?.country ?? 'US').toLowerCase();
+  const key = new Request(`https://songlink.cache/${country}?q=${encodeURIComponent(q.toLowerCase())}`);
+  const hit = await caches.default.match(key);
+  if (hit) return hit;
+  let to = `https://music.apple.com/search?term=${encodeURIComponent(q)}`;
+  try {
+    const res = await fetch(`https://itunes.apple.com/search?entity=song&limit=1&country=${country}&term=${encodeURIComponent(q)}`);
+    if (res.ok) {
+      const found = ((await res.json()) as { results?: { trackViewUrl?: string }[] }).results?.[0]?.trackViewUrl;
+      if (found) to = `https://song.link/${found.replace(/[?&]uo=\d+/, '')}`;
+    }
+  } catch {
+    // Apple didn't answer: the search page is still somewhere to start
+  }
+  const out = new Response(null, { status: 302, headers: { location: to, 'cache-control': 'public, max-age=604800' } });
+  ctx.waitUntil(caches.default.put(key, out.clone()));
+  return out;
+}
+
 export async function save(env: Env, body: SaveBody) {
   const { tab } = body;
   if (!EDITABLE.includes(tab)) throw new HttpError(400, `Can't edit tab ${tab}`);
@@ -585,6 +610,7 @@ export default {
       if (url.pathname === '/api/content' && req.method === 'GET') return await content(env, ctx);
       if (url.pathname.startsWith('/api/admin')) return await admin(req, env, url);
       if (url.pathname === '/api/contact' && req.method === 'POST') return json(await contact(req, env));
+      if (url.pathname === '/api/songlink') return await songlink(req, url, ctx);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       if (url.pathname === '/sitemap.xml') return await feed('sitemap.xml', env, ctx);
       if (url.pathname.startsWith('/feeds/')) return await feed(url.pathname.slice('/feeds/'.length), env, ctx);

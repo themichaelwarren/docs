@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { CheckIcon, LinkIcon, MoreIcon, PauseIcon, PlayIcon, PlayLaterIcon, PlayNextIcon, PodcastIcon, ShareIcon } from './icons';
+import { CheckIcon, LinkIcon, MoreIcon, PauseIcon, PlayIcon, PlayLaterIcon, PlayNextIcon, PodcastIcon, SearchIcon, ShareIcon } from './icons';
 import { tip } from './Shortcuts';
 import type { Lang, Playable, Recorded } from '../content/types';
 import { useArchive } from '../content/ArchiveContext';
@@ -228,7 +228,8 @@ export function QueueMenu({ entry }: { entry: Playable }) {
 }
 
 /** ⋯ on a tracklist row: queue just that track (a slice of the mix's audio), or copy a link to it. */
-export function TrackMenu({ item, link }: { item: PlayerItem | null; link: string }) {
+/** A track's menu. `find` (artist and title, on mixes: other people's songs) adds searches on YouTube, Apple Music and song.link. */
+export function TrackMenu({ item, link, find }: { item: PlayerItem | null; link: string; find?: string }) {
   const p = usePlayer();
   const t = useT();
   const items: MenuItem[] = [];
@@ -239,6 +240,15 @@ export function TrackMenu({ item, link }: { item: PlayerItem | null; link: strin
     );
   }
   items.push({ icon: <LinkIcon />, label: t.copyTrackLink, onSelect: async () => (await copyText(new URL(link, location.origin).href), t.linkCopied) });
+  if (find) {
+    const q = encodeURIComponent(find);
+    const go = (url: string) => () => void window.open(url, '_blank', 'noopener');
+    items.push(
+      { icon: <SearchIcon />, label: t.findYouTube, onSelect: go(`https://www.youtube.com/results?search_query=${q}`) },
+      { icon: <SearchIcon />, label: t.findApple, onSelect: go(`https://music.apple.com/search?term=${q}`) },
+      { icon: <SearchIcon />, label: t.findSongLink, hint: t.findSongLinkHint, onSelect: go(`/api/songlink?q=${q}`) },
+    );
+  }
   return (
     <PopMenu label={t.more} menuLabel={item?.title ?? t.more} items={items}>
       <MoreIcon />
