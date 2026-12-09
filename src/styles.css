@@ -3669,7 +3669,7 @@ body.is-col-resizing iframe {
   max-width: calc(100vw - 1rem);
   display: flex;
   flex-direction: column;
-  gap: 0.05rem;
+  gap: 0;
   padding: 0.25rem;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -3697,9 +3697,17 @@ body.is-col-resizing iframe {
   flex-shrink: 0;
   color: var(--link);
 }
-.queue-pop .pop-sep {
-  margin: 0.2rem 0.4rem;
-  border: 0;
+.queue-pop button.is-first-out {
+  position: relative;
+  margin-top: 0;
+  padding-top: calc(0.35rem + 0.3rem);
+}
+.queue-pop button.is-first-out::before {
+  content: '';
+  position: absolute;
+  top: 0.15rem;
+  left: 0.4rem;
+  right: 0.4rem;
   border-top: 1px solid var(--border);
 }
 .queue-pop .sp-text {

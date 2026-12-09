@@ -196,8 +196,12 @@ export function PopMenu({ label, menuLabel, className = 'more-btn', items, child
           <div ref={pop} className="queue-pop" role="menu" aria-label={menuLabel} style={{ [at.up ? 'bottom' : 'top']: at.y, [at.fromLeft ? 'left' : 'right']: at.x }}>
             {items.map((it, i) => (
               <Fragment key={it.label}>
-                {it.group === 'out' && items[i - 1] && items[i - 1].group !== 'out' && <hr className="pop-sep" role="separator" />}
-                <button role="menuitem" className={it.group === 'out' ? 'is-out' : undefined} onClick={() => choose(it)}>
+                {/* the line between the site's actions and the outside searches is drawn inside the first search, so there's no gap to miss */}
+                <button
+                  role="menuitem"
+                  className={it.group === 'out' ? (items[i - 1] && items[i - 1].group !== 'out' ? 'is-out is-first-out' : 'is-out') : undefined}
+                  onClick={() => choose(it)}
+                >
                   {it.icon}
                   <span className="sp-text">
                     <span className="sp-label">{it.label}</span>
@@ -253,6 +257,7 @@ export function TrackMenu({ item, link, find }: { item: PlayerItem | null; link:
     items.push(
       { icon: <SearchIcon />, group: 'out', label: t.findYouTube, onSelect: go(`https://www.youtube.com/results?search_query=${q}`) },
       { icon: <SearchIcon />, group: 'out', label: t.findApple, onSelect: go(`https://music.apple.com/search?term=${q}`) },
+      { icon: <SearchIcon />, group: 'out', label: t.findSpotify, onSelect: go(`https://open.spotify.com/search/${q}`) },
       { icon: <SearchIcon />, group: 'out', label: t.findSongLink, onSelect: () => openSongLink(find, lang) },
     );
   }
