@@ -5269,6 +5269,15 @@ body.is-col-resizing iframe {
 .front-links input:not([type]) { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.4rem; min-width: 0; }
 .front-links li.is-off input:not([type]) { opacity: 0.45; }
 .front-tools { display: flex; gap: 0.6rem; }
+/* Drag to reorder, as in the player's Up next */
+.front-handle { display: inline-flex; align-items: center; gap: 0.3rem; align-self: stretch; }
+.front-links li { position: relative; }
+.front-links li:hover .q-grip { opacity: 1; }
+.front-links li.is-drag { opacity: 0.4; }
+.front-links.is-dragging, .front-links.is-dragging * { cursor: grabbing !important; user-select: none; }
+.front-links li.drop-before::before, .front-links li.drop-after::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: var(--link); }
+.front-links li.drop-before::before { top: -1px; }
+.front-links li.drop-after::after { bottom: -1px; }
 .front-add { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.8rem; }
 @media (max-width: 700px) {
   .front-links li { grid-template-columns: auto 1fr auto; }
