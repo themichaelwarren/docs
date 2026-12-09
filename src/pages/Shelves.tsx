@@ -161,7 +161,8 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
   const sorted = [...items].sort((x, y) => {
     if (sort === 'title') return titleOf(x, lang).localeCompare(titleOf(y, lang), lang, { sensitivity: 'base', ignorePunctuation: true });
     if (!x.date !== !y.date) return x.date ? -1 : 1; // undated last either way
-    return sort === 'old' ? x.date.localeCompare(y.date) : y.date.localeCompare(x.date);
+    // Same day (a series made together): in catalogue order, I, II, III
+    return (sort === 'old' ? x.date.localeCompare(y.date) : y.date.localeCompare(x.date)) || x.accession.localeCompare(y.accession, undefined, { numeric: true });
   });
   const playable = (view === 'years' ? items : sorted).filter((e) => e.audio);
   const blurb = kind === 'albums' ? t.albumsBlurb : kind === 'songs' ? (lang === 'ja' ? 'デモ、スケッチ、カバーなど' : 'demos, sketches, covers, etc.') : lang === 'ja' ? '音と色の小さなタイムカプセル' : 'little time capsules of sound and color';
@@ -195,8 +196,21 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
             </button>
           )}
           <span className="dim small">
-            {items.length} {t.entries}
+            {group ? t.ofTotal.replace('{n}', String(items.length)).replace('{all}', String(all.length)) : items.length} {t.entries}
           </span>
+          {group && (
+            <button
+              className="linkish small clear-filter"
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                next.delete('year');
+                next.delete('letter');
+                setParams(next);
+              }}
+            >
+              × {t.clearFilter}
+            </button>
+          )}
         </div>
       </header>
 
