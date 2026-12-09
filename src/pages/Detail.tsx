@@ -3,10 +3,11 @@ import Art from '../components/Art';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Mix, Song } from '../content/types';
-import { pathOf, toSeconds, showTime } from '../content/util';
+import { pathOf, shuffled, toSeconds, showTime } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
 import { toItem, trackItems } from '../player/toItem';
+import { ShuffleMenu, useShuffle } from '../player/PlayerBar';
 import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf, TrackMenu } from '../components/bits';
 import NotFound from './NotFound';
 import ShowList from '../components/ShowList';
@@ -33,6 +34,26 @@ function Neighbours<T extends { slug: string; title: string; title_ja?: string; 
   );
 }
 
+/** Shuffle beside Play on a mix: its own tracks in random order, or every mix's. */
+function MixShuffle({ mix }: { mix: Mix }) {
+  const lang = useLang();
+  const t = useT();
+  const p = usePlayer();
+  const shuffle = useShuffle();
+  const items = trackItems(mix, lang);
+  if (items.length < 2) return null;
+  return (
+    <ShuffleMenu
+      label={t.shuffle}
+      options={[
+        { key: 'this', label: t.shuffleThisMix, hint: `${t.shuffleThisMixHint} · ${items.length}`, run: () => p.playList(shuffled(items)) },
+        { key: 'tracks', label: t.trackRadio, hint: t.tracksHint, run: () => shuffle('tracks') },
+        { key: 'mixes', label: t.mixes, hint: t.mixesHint, run: () => shuffle('mixes') },
+      ]}
+    />
+  );
+}
+
 function AudioHeader({ e, label, base }: { e: Song | Mix; label: string; base: string }) {
   const lang = useLang();
   const href = useHref();
@@ -54,6 +75,7 @@ function AudioHeader({ e, label, base }: { e: Song | Mix; label: string; base: s
           )}
           <div className="actions">
             <PlayButton entry={e} />
+            {e.kind === 'mix' && <MixShuffle mix={e as Mix} />}
             <ShareButton url={href(pathOf(e))} title={title} />
           </div>
           <Tags tags={e.tags} />

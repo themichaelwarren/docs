@@ -2264,6 +2264,9 @@ svg.ico {
   justify-content: center;
   padding: 0 0.7rem;
 }
+.entry-meta .actions .shuffle-btn {
+  gap: 0.4em;
+}
 .shuffle-btn svg {
   width: 1.1rem;
   height: 1.1rem;
