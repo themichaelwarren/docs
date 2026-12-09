@@ -104,6 +104,10 @@ export interface About {
   bio: string;
   bio_ja: string;
   image: string;
+  /** What I'm up to these days, shown at the top of About, and when it was last written (YYYY-MM-DD). Optional: older caches have none. */
+  now?: string;
+  now_ja?: string;
+  now_date?: string;
 }
 
 /** One show, from the sheet's shows tab. Not an Entry: shows have no page of their own (yet). */

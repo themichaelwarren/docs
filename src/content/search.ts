@@ -154,7 +154,7 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
 /** The site's own pages (sidebar sections), matched in both languages. */
 const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
   ['/start', 'startHere', 'begin new welcome intro tour guide radio はじめに'],
-  ['/now', 'now', 'home latest'],
+  ['/now', 'latest', 'home latest now new recent'],
   ['/', 'siteTitle', 'home top front'],
   ['/news', 'news', 'notes blog'],
   ['/songs', 'songs', 'music'],
@@ -167,7 +167,7 @@ const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
   ['/tags', 'tags', ''],
   ['/catalogue', 'catalogue', 'index all everything'],
   ['/years', 'years', 'archive'],
-  ['/about', 'about', 'bio profile'],
+  ['/about', 'about', 'bio profile now currently these days いま'],
   ['/contact', 'contact', 'email'],
 ];
 export function pageDocs(lang: Lang): Doc[] {

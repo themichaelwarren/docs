@@ -257,7 +257,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
       front_links: jsonList(site.front_links),
       front_bg: (['photos', 'mixes', 'both'] as const).find((x) => x === site.front_bg),
     },
-    about: { timeline, bio: site.about_bio ?? '', bio_ja: site.about_bio_ja ?? '', image: site.about_image ?? '' },
+    about: { timeline, bio: site.about_bio ?? '', bio_ja: site.about_bio_ja ?? '', image: site.about_image ?? '', now: site.about_now ?? '', now_ja: site.about_now_ja ?? '', now_date: site.about_now_date ?? '' },
     news: news.sort(byDateDesc),
     songs: songs.sort(byDateDesc),
     mixes: mixes.sort(byDateDesc),
@@ -307,6 +307,9 @@ export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' |
       { key: 'about_bio_ja', value: a.about.bio_ja },
       { key: 'about_image', value: a.about.image },
       { key: 'about_timeline', value: JSON.stringify(a.about.timeline) },
+      { key: 'about_now', value: a.about.now ?? '' },
+      { key: 'about_now_ja', value: a.about.now_ja ?? '' },
+      { key: 'about_now_date', value: a.about.now_date ?? '' },
     ]),
   };
 }

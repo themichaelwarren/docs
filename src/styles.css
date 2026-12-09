@@ -5478,3 +5478,7 @@ body.is-col-resizing iframe {
 .ledger-desc {
   white-space: pre-line;
 }
+
+/* About: what I'm up to now, above the photo */
+.about-now { margin: 0.5rem 0 1.75rem; max-width: 46rem; }
+.about-now h2 { margin: 0 0 0.4rem; }

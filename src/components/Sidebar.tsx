@@ -102,7 +102,7 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
       <nav className="tree" aria-label={t.archive}>
         <ul>
           <Branch id="start" label={t.startHere} to="/start" />
-          <Branch id="now" label={t.now} to="/now" />
+          <Branch id="about" label={t.about} to="/about" />
           <Branch id="news" label={t.news} to="/news" count={a.news.length}>
             {shelf('news', a.news)}
           </Branch>
@@ -155,7 +155,6 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
             <Branch id="catalogue" label={t.catalogue} to="/catalogue" />
             <Branch id="years" label={t.years} to="/years" />
           </Branch>
-          <Branch id="about" label={t.about} to="/about" />
           <Branch id="contact" label={t.contact} to="/contact" />
         </ul>
       </nav>

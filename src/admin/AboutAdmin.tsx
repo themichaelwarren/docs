@@ -5,6 +5,9 @@ import { api, upload, uploadThumbs } from './api';
 
 type Stop = { years: string; place: string; place_ja: string };
 interface State {
+  now: string;
+  now_ja: string;
+  now_date: string;
   bio: string;
   bio_ja: string;
   image: string;
@@ -15,6 +18,9 @@ interface State {
 }
 
 const fromArchive = (a: Archive): State => ({
+  now: a.about.now ?? '',
+  now_ja: a.about.now_ja ?? '',
+  now_date: a.about.now_date ?? '',
   bio: a.about.bio,
   bio_ja: a.about.bio_ja,
   image: a.about.image,
@@ -36,7 +42,7 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
   const was = JSON.parse(saved.current) as State;
   const changed = (Object.keys(s) as (keyof State)[]).filter((k) => JSON.stringify(s[k]) !== JSON.stringify(was[k]));
   const dirty = changed.length > 0;
-  const LABEL: Record<keyof State, string> = { bio: 'Bio (English)', bio_ja: 'Bio (日本語)', image: 'Photo', timeline: 'Timeline', epigraph: 'Epigraph', epigraph_by: 'Epigraph by', instagram: 'Instagram' };
+  const LABEL: Record<keyof State, string> = { now: 'Now (English)', now_ja: 'Now (日本語)', now_date: 'Now date', bio: 'Bio (English)', bio_ja: 'Bio (日本語)', image: 'Photo', timeline: 'Timeline', epigraph: 'Epigraph', epigraph_by: 'Epigraph by', instagram: 'Instagram' };
   const set = <K extends keyof State>(k: K, v: State[K]) => setS((x) => ({ ...x, [k]: v }));
   const setStop = (i: number, patch: Partial<Stop>) => set('timeline', s.timeline.map((t, k) => (k === i ? { ...t, ...patch } : t)));
   const moveStop = (i: number, d: number) => {
@@ -62,10 +68,16 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
       const timeline = s.timeline
         .filter((t) => t.years.trim() || t.place.trim())
         .map((t) => ({ years: t.years.trim(), place: t.place.trim(), ...(t.place_ja.trim() ? { place_ja: t.place_ja.trim() } : {}) }));
+      // A changed Now is dated today, unless the date was set by hand
+      const nowChanged = s.now !== was.now || s.now_ja !== was.now_ja;
+      const now_date = nowChanged && s.now_date === was.now_date ? new Date().toLocaleDateString('sv-SE') : s.now_date;
       await api('/site', {
         method: 'POST',
         body: JSON.stringify({
           values: {
+            about_now: s.now,
+            about_now_ja: s.now_ja,
+            about_now_date: now_date,
             about_bio: s.bio,
             about_bio_ja: s.bio_ja,
             about_image: s.image,
@@ -76,7 +88,9 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
           },
         }),
       });
-      saved.current = JSON.stringify(s);
+      const done = { ...s, now_date };
+      setS(done);
+      saved.current = JSON.stringify(done);
       await onSaved();
       setMsg({ ok: true, text: 'Saved. The site updates within about a minute.' });
     } catch (e) {
@@ -129,6 +143,27 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
         ); if one is empty, that page falls back to the other. Markdown; <code>---</code> draws a divider.
       </p>
 
+      <h2>Now</h2>
+      <p className="dim small">
+        What you’re up to these days, at the top of About. Markdown. Saving a change dates it today; set the date by hand to keep an older one. Leave both
+        empty to hide it.
+      </p>
+      <div className="about-bios">
+        <div className={dirtyCls('now')}>
+          <label htmlFor="f-now">Now · English</label>
+          <textarea id="f-now" rows={5} value={s.now} onChange={(e) => set('now', e.target.value)} />
+        </div>
+        <div className={dirtyCls('now_ja')}>
+          <label htmlFor="f-now-ja">いま · 日本語</label>
+          <textarea id="f-now-ja" rows={5} lang="ja" value={s.now_ja} onChange={(e) => set('now_ja', e.target.value)} />
+        </div>
+      </div>
+      <div className={dirtyCls('now_date')}>
+        <label htmlFor="f-now-date">As of</label>
+        <input id="f-now-date" type="date" value={s.now_date} onChange={(e) => set('now_date', e.target.value)} />
+      </div>
+
+      <h2>Bio</h2>
       <div className="about-bios">
         <div className={dirtyCls('bio')}>
           <label htmlFor="f-bio">Bio · English</label>

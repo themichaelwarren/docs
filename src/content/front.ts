@@ -16,7 +16,9 @@ export type FrontBg = 'photos' | 'mixes' | 'both';
 /** Built-in names for the site's own pages, [English, Japanese]. */
 export const BUILT_IN: Record<string, [string, string]> = {
   '/start': ['Start here', 'はじめに'],
-  '/now': ['Now', 'いま'],
+  '/about': ['About', 'プロフィール'],
+  // The old home page (what was filed lately): kept, but off the default list
+  '/now': ['Recently filed', '最近の登録'],
   '/news': ['News', 'ニュース'],
   '/songs': ['Songs', '曲'],
   '/albums': ['Albums', 'アルバム'],
@@ -30,12 +32,11 @@ export const BUILT_IN: Record<string, [string, string]> = {
   '/heroes': ['Hero Wall', 'ヒーローの壁'],
   '/tags': ['Tags', 'タグ'],
   '/catalogue': ['Index', '索引'],
-  '/about': ['About', 'プロフィール'],
   '/contact': ['Contact', 'お問い合わせ'],
 };
 
 /** What the front page shows until Admin → Front page saves a list of its own. */
-export const DEFAULT_FRONT: FrontLink[] = [...Object.keys(BUILT_IN).map((to) => ({ to })), { to: 'instagram', label: 'Instagram' }];
+export const DEFAULT_FRONT: FrontLink[] = [...Object.keys(BUILT_IN).filter((to) => to !== '/now').map((to) => ({ to })), { to: 'instagram', label: 'Instagram' }];
 
 export const isOutside = (to: string) => /^https?:\/\//.test(to);
 

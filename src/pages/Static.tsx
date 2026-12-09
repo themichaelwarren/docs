@@ -19,6 +19,7 @@ export function About() {
         <h1>{lang === 'ja' ? 'マイケル・ウォーレン' : 'Michael Warren'}</h1>
         <div className="dim">{lang === 'ja' ? 'Michael Warren' : 'マイケル・ウォーレン'}</div>
       </header>
+      <AboutNow />
       {about.image && <img className="profile" src={about.image} alt="Michael Warren" />}
       <dl className="timeline">
         {about.timeline.map((r) => (
@@ -32,6 +33,28 @@ export function About() {
       {lang === 'ja' && !own.trim() && <FallbackNote show />}
       <Md md={bio} />
     </article>
+  );
+}
+
+/** "Now" at the top of About: what I'm up to these days, dated. Each language falls back to the other. */
+function AboutNow() {
+  const { about } = useArchive();
+  const t = useT();
+  const lang = useLang();
+  const own = ((lang === 'ja' ? about.now_ja : about.now) ?? '').trim();
+  const text = own || ((lang === 'ja' ? about.now : about.now_ja) ?? '').trim();
+  if (!text) return null;
+  const d = about.now_date && /^\d{4}-\d{2}/.test(about.now_date) ? new Date(`${about.now_date.slice(0, 7)}-01T00:00:00`) : null;
+  const when = d ? d.toLocaleDateString(lang === 'ja' ? 'ja-JP' : 'en-US', { year: 'numeric', month: 'long' }) : '';
+  return (
+    <section className="about-now">
+      <h2>
+        {t.now}
+        {when && <span className="dim small"> · {when}</span>}
+      </h2>
+      {!own && <FallbackNote show />}
+      <Md md={text} />
+    </section>
   );
 }
 
