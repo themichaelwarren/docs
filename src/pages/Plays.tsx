@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
 import { Crumbs, PlayButton, titleOf } from '../components/bits';
 import { PlayIcon } from '../components/icons';
 import { useArchive } from '../content/ArchiveContext';
-import { entryKey, trackKey, usePlays, type PlayStats } from '../content/plays';
-import type { Lang, Mix, Album, Playable } from '../content/types';
+import { entryKey, trackKey, trackName, usePlays, type PlayStats } from '../content/plays';
+import type { Lang, Mix, Album, Playable, Track } from '../content/types';
 import { day, pathOf } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
@@ -68,13 +68,27 @@ export default function Plays() {
   const songs = top(a.songs);
   const mixes = top(a.mixes);
   const albums = top(a.albums ?? []);
-  // Tracks heard inside mixes and albums (on their own or as part of the whole)
+  // Tracks heard inside mixes and albums (on their own or as part of the whole). The same recording
+  // (artist and title, any capitalisation) in several mixes is one row, its plays added up;
+  // another artist's version of the song stays its own row.
   const holders = [...a.mixes, ...(a.albums ?? [])] as (Mix | Album)[];
-  const tracks = holders
-    .flatMap((m) => m.tracks.map((tr) => ({ m, tr, id: trackKey(m, tr), play: `${m.accession}#${tr.n}` })))
-    .filter((x) => n(x.id) > 0)
-    .sort((x, y) => n(y.id) - n(x.id))
-    .slice(0, 15);
+  const groups = new Map<string, { tr: Track; total: number; where: { m: Mix | Album; tr: Track; plays: number }[] }>();
+  for (const m of holders)
+    for (const tr of m.tracks) {
+      const plays = n(trackKey(m, tr));
+      if (!plays) continue;
+      const k = trackName(tr).toLowerCase().replace(/\s+/g, ' ');
+      const g = groups.get(k) ?? { tr, total: 0, where: [] };
+      g.total += plays;
+      g.where.push({ m, tr, plays });
+      groups.set(k, g);
+    }
+  const allTracks = [...groups.entries()]
+    .map(([id, g]) => ({ id, ...g, where: g.where.sort((x, y) => y.plays - x.plays) }))
+    .sort((x, y) => y.total - x.total || trackName(x.tr).localeCompare(trackName(y.tr)));
+  const [allShown, setAllShown] = useState(false);
+  const TRACKS_SHOWN = 25;
+  const tracks = allShown ? allTracks : allTracks.slice(0, TRACKS_SHOWN);
   const playTrack = (m: Mix | Album, id: string) => {
     const item = trackItems(m, lang).find((x) => x.id === id);
     if (item) player.playList([item]);
@@ -84,7 +98,7 @@ export default function Plays() {
     .filter((e) => e.audio)
     .sort((x, y) => (stats?.counts.get(entryKey(x))?.[0] ?? 0) - (stats?.counts.get(entryKey(y))?.[0] ?? 0) || dayRank(x.accession) - dayRank(y.accession))
     .slice(0, 8);
-  const any = songs.length + mixes.length + albums.length + tracks.length > 0;
+  const any = songs.length + mixes.length + albums.length + allTracks.length > 0;
   const setRange = (r: string) => {
     const next = new URLSearchParams(params);
     if (r === '30') next.set('range', '30');
@@ -127,29 +141,42 @@ export default function Plays() {
         <section>
           <h2>{t.playsTracks}</h2>
           <ol className="plays-list is-tracks">
-            {tracks.map(({ m, tr, id, play }, i) => (
-              <li key={id}>
-                <span className="pl-rank dim">{i + 1}</span>
-                <span className="pl-main">
-                  <span>
-                    {tr.title || tr.artist}
-                    {tr.title && tr.artist && <span className="dim"> · {tr.artist}</span>}
+            {tracks.map(({ id, tr, total, where }, i) => {
+              const from = where.find((w) => w.m.audio) ?? where[0];
+              return (
+                <li key={id}>
+                  <span className="pl-rank dim">{i + 1}</span>
+                  <span className="pl-main">
+                    <span>
+                      {tr.title || tr.artist}
+                      {tr.title && tr.artist && <span className="dim"> · {tr.artist}</span>}
+                    </span>
+                    <span className="small pl-where">
+                      {where.map((w, j) => (
+                        <span key={w.m.accession}>
+                          {j > 0 && ', '}
+                          <Link to={href(`${pathOf(w.m)}#t${w.tr.n}`)}>{titleOf(w.m, lang)}</Link>
+                        </span>
+                      ))}
+                    </span>
                   </span>
-                  <Link to={href(`${pathOf(m)}#t${tr.n}`)} className="small">
-                    {titleOf(m, lang)}
-                  </Link>
-                </span>
-                <span className="pl-count dim small">{playsLabel(t, n(id))}</span>
-                <span className="pl-play">
-                  {m.audio && (
-                    <button className="play-btn" onClick={() => playTrack(m, play)} aria-label={`${t.play} ${tr.title || tr.artist}`}>
-                      <PlayIcon />
-                    </button>
-                  )}
-                </span>
-              </li>
-            ))}
+                  <span className="pl-count dim small">{playsLabel(t, total)}</span>
+                  <span className="pl-play">
+                    {from.m.audio && (
+                      <button className="play-btn" onClick={() => playTrack(from.m, `${from.m.accession}#${from.tr.n}`)} aria-label={`${t.play} ${tr.title || tr.artist}`}>
+                        <PlayIcon />
+                      </button>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
           </ol>
+          {allTracks.length > TRACKS_SHOWN && (
+            <button className="linkish small plays-more" onClick={() => setAllShown(!allShown)}>
+              {allShown ? t.showFewer : t.showAllN.replace('{n}', String(allTracks.length))}
+            </button>
+          )}
         </section>
       )}
       {albums.length > 0 && (

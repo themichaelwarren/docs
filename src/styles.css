@@ -5865,3 +5865,8 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
   border-radius: 3px;
   padding: 0 0.3rem;
 }
+
+/* Most played: past the first 25 tracks, the rest on request */
+.plays-more {
+  margin-top: 0.6rem;
+}
