@@ -1,4 +1,5 @@
 import type { Archive } from './types';
+import { allEntries, pathOf } from './util';
 
 /** One link on the front page: a page in the site (/mixes) or an outside URL. Labels left empty use the built-in name. */
 export interface FrontLink {
@@ -38,16 +39,24 @@ export const DEFAULT_FRONT: FrontLink[] = [...Object.keys(BUILT_IN).map((to) => 
 
 export const isOutside = (to: string) => /^https?:\/\//.test(to);
 
+/** Every page a front-page link can point at, path → [English, Japanese] name: the built-in pages, then each song, album, mix, band and news post. */
+export function pageNames(a: Archive): Map<string, [string, string]> {
+  const out = new Map<string, [string, string]>(Object.entries(BUILT_IN));
+  for (const e of allEntries(a)) if (!out.has(pathOf(e))) out.set(pathOf(e), [e.title, e.title_ja || e.title]);
+  return out;
+}
+
 /** The links to show, in order, with their labels in this language ('instagram' means the Instagram setting). */
 export function frontLinks(a: Archive, ja: boolean) {
   const list = a.site.front_links?.length ? a.site.front_links : DEFAULT_FRONT;
+  const names = pageNames(a);
   return list
     .filter((l) => l.on !== false && l.to.trim())
     .filter((l) => !(l.to === '/shows' && !a.shows?.length) && !(l.to === '/went-to' && !a.went?.length) && !(l.to === '/albums' && !a.albums?.length) && !(l.to === '/heroes' && !a.heroes?.length))
     .map((l) => {
       const to = l.to === 'instagram' ? a.site.instagram || 'https://instagram.com/themichaelwarren' : l.to.trim();
       const own = (ja && l.label_ja?.trim()) || l.label?.trim();
-      const label = own || BUILT_IN[to]?.[ja ? 1 : 0] || to;
+      const label = own || names.get(to)?.[ja ? 1 : 0] || to;
       return { to, label, outside: isOutside(to) };
     });
 }

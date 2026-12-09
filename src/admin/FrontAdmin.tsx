@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Archive } from '../content/types';
-import { BUILT_IN, DEFAULT_FRONT, type FrontBg, type FrontLink, isOutside } from '../content/front';
+import { BUILT_IN, DEFAULT_FRONT, type FrontBg, type FrontLink, isOutside, pageNames } from '../content/front';
+import { allEntries, pathOf } from '../content/util';
 import { api } from './api';
 
 interface Data {
@@ -32,6 +33,23 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
       [out[i], out[j]] = [out[j], out[i]];
       return out;
     });
+  // Every page in the site, for the link box's suggestions: type part of a name or a path and pick one
+  const names = pageNames(data.archive);
+  const KIND: Record<string, string> = { song: 'Song', mix: 'Mix', album: 'Album', band: 'Band', news: 'News' };
+  const suggestions = [
+    ...Object.entries(BUILT_IN).map(([to, [en]]) => ({ to, label: `Page: ${en}` })),
+    ...allEntries(data.archive)
+      .filter((e) => data.published[e.accession] !== false)
+      .map((e) => ({ to: pathOf(e), label: `${KIND[e.kind] ?? e.kind}: ${e.title}${e.title_ja && e.title_ja !== e.title ? ` / ${e.title_ja}` : ''}` }))
+      .sort((x, y) => x.label.localeCompare(y.label)),
+  ];
+  // A name typed or pasted in place of a path ("Peace of Mind") becomes the page's path when it matches exactly one page
+  const resolve = (i: number, v: string) => {
+    const q = v.trim().toLowerCase();
+    if (!q || q.startsWith('/') || isOutside(q) || q === 'instagram') return;
+    const hits = [...names].filter(([, [en, ja]]) => en.toLowerCase() === q || ja.toLowerCase() === q);
+    if (hits.length === 1) set(i, { to: hits[0][0] });
+  };
   // Built-in pages not on the list yet, to add back with one click
   const missing = Object.keys(BUILT_IN).filter((to) => !links.some((l) => l.to === to));
 
@@ -67,8 +85,8 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
         </a>
       </h1>
       <p className="dim small">
-        The links on the front page, top to bottom. Leave a name empty to use the page’s own name. A link can be a page in the site (/mixes/500) or an outside
-        URL (opens in a new tab). The language switch always comes last. Photos are on <Link to="/admin/images">Images</Link>, the random lines on{' '}
+        The links on the front page, top to bottom. Start typing a page’s name in a link box and pick it from the list; leave the name empty to use the
+        page’s own name. A link can also be an outside URL (opens in a new tab). The language switch always comes last. Photos are on <Link to="/admin/images">Images</Link>, the random lines on{' '}
         <Link to="/admin/thoughts">Thoughts</Link>.
       </p>
 
@@ -92,11 +110,19 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
       <h2>Links</h2>
       <ol className="front-links">
         {links.map((l, i) => {
-          const own = l.to === 'instagram' ? ['Instagram', 'Instagram'] : BUILT_IN[l.to];
+          const own = l.to === 'instagram' ? ['Instagram', 'Instagram'] : names.get(l.to.trim());
           return (
             <li key={i} className={l.on === false ? 'is-off' : ''}>
               <input type="checkbox" checked={l.on !== false} onChange={(e) => set(i, { on: e.target.checked })} aria-label="Show" title="Show on the front page" />
-              <input className="front-to" value={l.to} placeholder="/page or https://…" aria-label="Link" onChange={(e) => set(i, { to: e.target.value })} />
+              <input
+                className="front-to"
+                list="front-pages"
+                value={l.to}
+                placeholder="Type a page name, /path or https://…"
+                aria-label="Link"
+                onChange={(e) => set(i, { to: e.target.value })}
+                onBlur={(e) => resolve(i, e.target.value)}
+              />
               <input value={l.label ?? ''} placeholder={own?.[0] ?? 'Name'} aria-label="Name" onChange={(e) => set(i, { label: e.target.value })} />
               <input lang="ja" value={l.label_ja ?? ''} placeholder={own?.[1] ?? '名前'} aria-label="Japanese name" onChange={(e) => set(i, { label_ja: e.target.value })} />
               <span className="front-tools">
@@ -110,11 +136,17 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
                   ×
                 </button>
               </span>
-              {l.to.trim() && !isOutside(l.to) && l.to !== 'instagram' && !l.to.startsWith('/') && <span className="admin-error small">Starts with / or https://</span>}
+              {l.to.trim() && !isOutside(l.to) && l.to !== 'instagram' && !l.to.startsWith('/') && <span className="admin-error small">Pick a page from the list, or start with / or https://</span>}
+              {/^\/(songs|mixes|albums|bands|news)\/[^/?#]+$/.test(l.to.trim()) && !names.has(l.to.trim()) && <span className="front-warn dim small">No page at this path: check it</span>}
             </li>
           );
         })}
       </ol>
+      <datalist id="front-pages">
+        {suggestions.map((s) => (
+          <option key={s.to} value={s.to} label={s.label} />
+        ))}
+      </datalist>
       <p className="front-add small">
         <button className="linkish" onClick={() => setLinks((ls) => [...ls, { to: '', on: true }])}>
           + Add a link
