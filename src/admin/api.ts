@@ -19,8 +19,6 @@ export function getToken(): string | null {
 }
 export const setToken = (t: string) => {
   sessionStorage.setItem(KEY, t);
-  // This browser is the site owner's: its listens aren't counted in the public play counts
-  localStorage.setItem('tmw.noplays', '1');
 };
 export const clearToken = () => sessionStorage.removeItem(KEY);
 

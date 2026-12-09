@@ -5,8 +5,11 @@ import type { PlayerItem } from './PlayerContext';
  * Counts listens for the public play counts (worker/plays.ts). A song, mix or album counts once
  * someone has actually listened for 30 seconds (or most of it, if it's shorter); a track inside
  * a mix or album counts the same way, from the stretch of the file it covers. Seeking doesn't add
- * listening time. Nothing is sent from a browser that has signed in to the admin.
+ * listening time. The owner's own listens count too.
  */
+
+// Browsers that signed in to the admin before owner listens counted carry an old opt-out mark
+if (typeof localStorage !== 'undefined') localStorage.removeItem('tmw.noplays');
 let key = '';
 let lastT = -1;
 let heard = 0;
@@ -15,7 +18,6 @@ const trackHeard = new Map<number, number>();
 const trackCounted = new Set<number>();
 
 const send = (id: string, track = 0) => {
-  if (typeof localStorage !== 'undefined' && localStorage.getItem('tmw.noplays')) return;
   fetch('/api/play', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, track }) }).catch(
     () => undefined,
   );
