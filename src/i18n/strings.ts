@@ -11,7 +11,7 @@ const en = {
   about: 'About',
   contact: 'Contact',
   index: 'Index',
-  catalogue: 'Catalogue',
+  catalogue: 'Catalog',
   tags: 'Tags',
   years: 'Years',
   archive: 'Archive',

@@ -181,7 +181,7 @@ const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
   ['/projects', 'projects', 'work case studies festival website made'],
   ['/plays', 'mostPlayed', 'popular plays charts top least played stats listens'],
   ['/tags', 'tags', ''],
-  ['/catalogue', 'catalogue', 'index all everything'],
+  ['/catalogue', 'catalogue', 'catalog index all everything'],
   ['/years', 'years', 'archive'],
   ['/about', 'about', 'bio profile now currently these days いま'],
   ['/contact', 'contact', 'email'],
