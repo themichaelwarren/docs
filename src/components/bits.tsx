@@ -75,7 +75,8 @@ export function FallbackNote({ show }: { show: boolean }) {
   return show ? <span className="fallback">[{t.englishOnly}]</span> : null;
 }
 
-export function PlayButton({ entry, compact }: { entry: Song | Mix; compact?: boolean }) {
+/** noQueue: leave out the ⋯ Play next / Play later menu (the entry's own page). */
+export function PlayButton({ entry, compact, noQueue }: { entry: Song | Mix; compact?: boolean; noQueue?: boolean }) {
   const p = usePlayer();
   const t = useT();
   const lang = useLang();
@@ -97,7 +98,7 @@ export function PlayButton({ entry, compact }: { entry: Song | Mix; compact?: bo
         {playing ? <PauseIcon /> : <PlayIcon />}
         {!compact && <span> {playing ? t.pause : t.play}</span>}
       </button>
-      {!isCur && <QueueMenu entry={entry} />}
+      {!isCur && !noQueue && <QueueMenu entry={entry} />}
     </span>
   );
 }
