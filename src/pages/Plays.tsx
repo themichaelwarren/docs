@@ -4,7 +4,7 @@ import Art from '../components/Art';
 import { Crumbs, PlayButton, titleOf } from '../components/bits';
 import { PlayIcon } from '../components/icons';
 import { useArchive } from '../content/ArchiveContext';
-import { usePlays, type PlayStats } from '../content/plays';
+import { entryKey, trackKey, usePlays, type PlayStats } from '../content/plays';
 import type { Lang, Mix, Album, Playable } from '../content/types';
 import { day, pathOf } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
@@ -35,7 +35,7 @@ function EntryRows({ list, stats, col, t, lang }: { list: Playable[]; stats: Pla
             <Link to={href(pathOf(e))}>{titleOf(e, lang)}</Link>
             <span className="dim small">{e.date.slice(0, 4)}</span>
           </span>
-          <span className="pl-count dim small">{playsLabel(t, stats.counts.get(e.accession)?.[col] ?? 0)}</span>
+          <span className="pl-count dim small">{playsLabel(t, stats.counts.get(entryKey(e))?.[col] ?? 0)}</span>
           <span className="pl-play">
             <PlayButton entry={e} compact />
           </span>
@@ -59,11 +59,11 @@ export default function Plays() {
     document.title = `${t.mostPlayed} — ${t.siteTitle}`;
   }, [t.mostPlayed, t.siteTitle]);
 
-  const n = (id: string) => stats?.counts.get(id)?.[col] ?? 0;
+  const n = (key: string) => stats?.counts.get(key)?.[col] ?? 0;
   const top = <T extends Playable>(list: T[], k = 10) =>
     list
-      .filter((e) => e.audio && n(e.accession) > 0)
-      .sort((x, y) => n(y.accession) - n(x.accession))
+      .filter((e) => e.audio && n(entryKey(e)) > 0)
+      .sort((x, y) => n(entryKey(y)) - n(entryKey(x)))
       .slice(0, k);
   const songs = top(a.songs);
   const mixes = top(a.mixes);
@@ -71,7 +71,7 @@ export default function Plays() {
   // Tracks heard inside mixes and albums (on their own or as part of the whole)
   const holders = [...a.mixes, ...(a.albums ?? [])] as (Mix | Album)[];
   const tracks = holders
-    .flatMap((m) => m.tracks.map((tr) => ({ m, tr, id: `${m.accession}#${tr.n}` })))
+    .flatMap((m) => m.tracks.map((tr) => ({ m, tr, id: trackKey(m, tr), play: `${m.accession}#${tr.n}` })))
     .filter((x) => n(x.id) > 0)
     .sort((x, y) => n(y.id) - n(x.id))
     .slice(0, 15);
@@ -82,7 +82,7 @@ export default function Plays() {
   // Least played: every playable thing, fewest plays (all time) first
   const least = [...a.songs, ...a.mixes, ...(a.albums ?? [])]
     .filter((e) => e.audio)
-    .sort((x, y) => (stats?.counts.get(x.accession)?.[0] ?? 0) - (stats?.counts.get(y.accession)?.[0] ?? 0) || dayRank(x.accession) - dayRank(y.accession))
+    .sort((x, y) => (stats?.counts.get(entryKey(x))?.[0] ?? 0) - (stats?.counts.get(entryKey(y))?.[0] ?? 0) || dayRank(x.accession) - dayRank(y.accession))
     .slice(0, 8);
   const any = songs.length + mixes.length + albums.length + tracks.length > 0;
   const setRange = (r: string) => {
@@ -127,7 +127,7 @@ export default function Plays() {
         <section>
           <h2>{t.playsTracks}</h2>
           <ol className="plays-list is-tracks">
-            {tracks.map(({ m, tr, id }, i) => (
+            {tracks.map(({ m, tr, id, play }, i) => (
               <li key={id}>
                 <span className="pl-rank dim">{i + 1}</span>
                 <span className="pl-main">
@@ -142,7 +142,7 @@ export default function Plays() {
                 <span className="pl-count dim small">{playsLabel(t, n(id))}</span>
                 <span className="pl-play">
                   {m.audio && (
-                    <button className="play-btn" onClick={() => playTrack(m, id)} aria-label={`${t.play} ${tr.title || tr.artist}`}>
+                    <button className="play-btn" onClick={() => playTrack(m, play)} aria-label={`${t.play} ${tr.title || tr.artist}`}>
                       <PlayIcon />
                     </button>
                   )}

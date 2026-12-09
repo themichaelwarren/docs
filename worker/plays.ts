@@ -1,10 +1,11 @@
-import type { Archive } from '../src/content/types';
+import type { Archive, Track } from '../src/content/types';
 
 /**
- * Play counts, kept in D1 (binding PLAYS): one row per entry, track and day. Track 0 is the whole
- * song, mix or album; 1… are the tracks inside a mix or album. Nothing about the listener is
- * stored: the address is only used, hashed, in the edge cache to stop one person's repeats and
- * floods from counting.
+ * Play counts, kept in D1 (binding PLAYS, table listens): one row per entry, track and day.
+ * Rows are keyed by what doesn't get renumbered: the entry's kind and slug, and a track's name
+ * ("Artist – Title") rather than its catalogue or track number; the entry's title is kept with it.
+ * Nothing about the listener is stored: the address is only used, hashed, in the edge cache to
+ * stop one person's repeats and floods from counting.
  */
 export interface PlaysEnv {
   PLAYS?: D1Database;
@@ -12,7 +13,10 @@ export interface PlaysEnv {
 
 const REPEAT_S = 30 * 60; // the same entry/track from the same address counts once per 30 minutes
 const HOURLY_MAX = 120; // and an address counts at most this many plays an hour
-const STATS_KEY = 'https://cache.internal/plays/stats';
+const STATS_KEY = 'https://cache.internal/plays/stats-v2';
+
+/** How a track is named in the counts (the same in src/content/plays.ts) */
+export const trackName = (tr: Pick<Track, 'artist' | 'title'>) => [tr.artist, tr.title].map((s) => s.trim()).filter(Boolean).join(' – ');
 
 const sha = async (s: string) =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
@@ -23,25 +27,33 @@ export async function recordPlay(req: Request, env: PlaysEnv, archive: () => Pro
   if (!env.PLAYS) return done;
   const b = (await req.json().catch(() => ({}))) as { id?: unknown; track?: unknown };
   const id = String(b.id ?? '');
-  const track = Number(b.track ?? 0);
-  if (!/^(SONG|MIX|ALBUM)-\d+$/.test(id) || !Number.isInteger(track) || track < 0 || track > 999) return done;
+  const n = Number(b.track ?? 0);
+  if (!/^(SONG|MIX|ALBUM)-\d+$/.test(id) || !Number.isInteger(n) || n < 0 || n > 999) return done;
 
-  // Only entries (and tracks) that exist and can be played
+  // Only entries (and tracks) that exist and can be played; stored by slug and track name
   const a = await archive();
   const e = [...a.songs, ...a.mixes, ...(a.albums ?? [])].find((x) => x.accession === id);
-  if (!e?.audio || (track > 0 && (e.kind === 'song' || !e.tracks.some((t) => t.n === track)))) return done;
+  if (!e?.audio) return done;
+  let track = '';
+  if (n > 0) {
+    const tr = e.kind === 'song' ? undefined : e.tracks.find((x) => x.n === n);
+    track = tr ? trackName(tr) : '';
+    if (!track) return done;
+  }
 
   const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
   const who = await sha(`${ip}|${new Date().toISOString().slice(0, 10)}`);
-  const repeat = `https://cache.internal/plays/seen/${who}/${id}/${track}`;
+  const repeat = `https://cache.internal/plays/seen/${who}/${await sha(`${e.kind}/${e.slug}#${track}`)}`;
   if (await caches.default.match(repeat)) return done;
   const hourKey = `https://cache.internal/plays/rate/${who}/${new Date().toISOString().slice(0, 13)}`;
   const seen = Number((await (await caches.default.match(hourKey))?.text()) ?? 0);
   if (seen >= HOURLY_MAX) return done;
 
   const day = new Date().toISOString().slice(0, 10);
-  await env.PLAYS.prepare('INSERT INTO plays (id, track, day, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (id, track, day) DO UPDATE SET n = n + 1')
-    .bind(id, track, day)
+  await env.PLAYS.prepare(
+    'INSERT INTO listens (kind, slug, track, day, n, title) VALUES (?1, ?2, ?3, ?4, 1, ?5) ON CONFLICT (kind, slug, track, day) DO UPDATE SET n = n + 1, title = ?5',
+  )
+    .bind(e.kind, e.slug, track, day, e.title)
     .run();
   await Promise.all([
     caches.default.put(repeat, new Response('1', { headers: { 'cache-control': `max-age=${REPEAT_S}` } })),
@@ -51,17 +63,30 @@ export async function recordPlay(req: Request, env: PlaysEnv, archive: () => Pro
   return done;
 }
 
+/** After an entry's slug changes in the admin: its counts move with it */
+export async function moveListens(env: PlaysEnv, kind: string, from: string, to: string) {
+  if (!env.PLAYS || !from || !to || from === to) return;
+  // A day already counted under the new slug (unlikely) is added in, then the old rows go
+  await env.PLAYS.batch([
+    env.PLAYS.prepare(
+      'INSERT INTO listens (kind, slug, track, day, n, title) SELECT kind, ?3, track, day, n, title FROM listens WHERE kind = ?1 AND slug = ?2 ON CONFLICT (kind, slug, track, day) DO UPDATE SET n = listens.n + excluded.n',
+    ).bind(kind, from, to),
+    env.PLAYS.prepare('DELETE FROM listens WHERE kind = ?1 AND slug = ?2').bind(kind, from),
+  ]);
+  await caches.default.delete(STATS_KEY);
+}
+
 /** GET /api/plays: totals per entry and track, all time and the last 30 days. Cached for 5 minutes. */
 export async function playStats(env: PlaysEnv, ctx: ExecutionContext): Promise<Response> {
   const hit = await caches.default.match(STATS_KEY);
   if (hit) return hit;
-  let rows: [string, number, number, number][] = [];
+  let rows: [string, string, string, number, number][] = [];
   let since = '';
   if (env.PLAYS) {
     const r = await env.PLAYS.prepare(
-      "SELECT id, track, SUM(n) AS total, SUM(CASE WHEN day >= date('now', '-30 days') THEN n ELSE 0 END) AS recent, MIN(day) AS first FROM plays GROUP BY id, track",
-    ).all<{ id: string; track: number; total: number; recent: number; first: string }>();
-    rows = r.results.map((x) => [x.id, x.track, x.total, x.recent]);
+      "SELECT kind, slug, track, SUM(n) AS total, SUM(CASE WHEN day >= date('now', '-30 days') THEN n ELSE 0 END) AS recent, MIN(day) AS first FROM listens GROUP BY kind, slug, track",
+    ).all<{ kind: string; slug: string; track: string; total: number; recent: number; first: string }>();
+    rows = r.results.map((x) => [x.kind, x.slug, x.track, x.total, x.recent]);
     since = r.results.reduce((m, x) => (!m || x.first < m ? x.first : m), '');
   }
   const res = new Response(JSON.stringify({ since, rows }), {

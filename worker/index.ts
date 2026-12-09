@@ -27,7 +27,7 @@
  *
  * Everything else is the static site (assets, SPA fallback).
  */
-import { playStats, recordPlay } from './plays.ts';
+import { moveListens, playStats, recordPlay } from './plays.ts';
 import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, renumberByDate, rowsToGrid, type TabName } from './archive.ts';
 import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { newsFeed } from './feeds.ts';
@@ -264,6 +264,8 @@ async function renumber(env: Env, tab: 'mixes' | 'songs') {
   return { changed: changed.size };
 }
 
+const PLAY_KIND: Partial<Record<string, string>> = { songs: 'song', mixes: 'mix', albums: 'album' };
+
 export async function save(env: Env, body: SaveBody) {
   const { tab } = body;
   if (!EDITABLE.includes(tab)) throw new HttpError(400, `Can't edit tab ${tab}`);
@@ -304,6 +306,7 @@ export async function save(env: Env, body: SaveBody) {
   if ('slug' in row && !row.slug) delete row.slug;
 
   let i = row.accession ? rows.findIndex((r) => r.accession === row.accession) : -1;
+  let slugMove: [string, string, string] | null = null;
   if (i < 0 && row.accession) throw new HttpError(404, `${row.accession} not found`);
   if (DATED.includes(tab)) numberShows(rows, PREFIX[tab]);
 
@@ -321,6 +324,8 @@ export async function save(env: Env, body: SaveBody) {
     i = rows.length - 1;
   } else {
     if (row.slug && rows.some((r, j) => j !== i && r.slug === row.slug)) throw new HttpError(409, `Slug "${row.slug}" is already used`);
+    // Play counts are kept by slug: a new slug takes its counts along (after the write below)
+    if (row.slug && rows[i].slug && row.slug !== rows[i].slug && PLAY_KIND[tab]) slugMove = [PLAY_KIND[tab]!, rows[i].slug, row.slug];
     rows[i] = { ...rows[i], ...row, added: rows[i].added || now };
   }
   if (tab !== 'reads') rows[i].updated = now;
@@ -336,6 +341,7 @@ export async function save(env: Env, body: SaveBody) {
   }
   await writeTabs(creds(env), env.SHEET_ID, out);
   await clearCaches();
+  if (slugMove) await moveListens(env, ...slugMove).catch(() => undefined);
   return rows[i];
 }
 

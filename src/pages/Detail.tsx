@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { playsOf, usePlays } from '../content/plays';
+import { entryKey, playsOf, trackKey, usePlays } from '../content/plays';
 import { playsLabel } from './Plays';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
-import type { Album, Mix, Playable } from '../content/types';
+import type { Album, Mix, Playable, Track } from '../content/types';
 import { fmtMark, isTime, pathOf, shuffled, showTime, timedTracks, toSeconds } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
@@ -54,7 +54,7 @@ function MixShuffle({ mix }: { mix: Mix | Album }) {
 function AudioHeader({ e, label, base, children }: { e: Playable; label: string; base: string; children?: React.ReactNode }) {
   const lang = useLang();
   const t = useT();
-  const plays = playsOf(usePlays(), e.accession);
+  const plays = playsOf(usePlays(), entryKey(e));
   const href = useHref();
   const desc = pick(e, 'description', lang);
   const title = titleOf(e, lang);
@@ -145,8 +145,8 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   const findable = m.kind === 'mix';
   // Plays of each track (a faint column, only once any track here has been played)
   const stats = usePlays();
-  const trackPlays = (n: number) => playsOf(stats, `${m.accession}#${n}`);
-  const showPlays = m.tracks.some((tr) => trackPlays(tr.n) > 0);
+  const trackPlays = (tr: Track) => playsOf(stats, trackKey(m, tr));
+  const showPlays = m.tracks.some((tr) => trackPlays(tr) > 0);
   const [copied, setCopied] = useState(false);
   const line = (tr: { artist: string; title: string }) => [tr.artist, tr.title].filter(Boolean).join(' – ');
   const copy = () => {
@@ -195,8 +195,8 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                     {artists && <td className="tr-artist">{tr.artist}</td>}
                     <td>{tr.title}</td>
                     {showPlays && (
-                      <td className="tr-plays" title={trackPlays(tr.n) ? playsLabel(t, trackPlays(tr.n)) : undefined}>
-                        {trackPlays(tr.n) > 0 && trackPlays(tr.n).toLocaleString()}
+                      <td className="tr-plays" title={trackPlays(tr) ? playsLabel(t, trackPlays(tr)) : undefined}>
+                        {trackPlays(tr) > 0 && trackPlays(tr).toLocaleString()}
                       </td>
                     )}
                     <td className="time">
