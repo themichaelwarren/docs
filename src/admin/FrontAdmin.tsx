@@ -1,0 +1,145 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { Archive } from '../content/types';
+import { BUILT_IN, DEFAULT_FRONT, type FrontBg, type FrontLink, isOutside } from '../content/front';
+import { api } from './api';
+
+interface Data {
+  archive: Archive;
+  published: Record<string, boolean>;
+}
+
+/**
+ * The front page (/en, /ja): which links it shows and in what order, their names, and where the background
+ * comes from. Photos and the random lines have their own pages (Images, Thoughts). Saved to the site tab.
+ */
+export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () => Promise<void> }) {
+  const site = data.archive.site;
+  const start = () => (site.front_links?.length ? site.front_links : DEFAULT_FRONT).map((l) => ({ ...l, on: l.on !== false }));
+  const [links, setLinks] = useState<FrontLink[]>(start);
+  const [bg, setBg] = useState<FrontBg | ''>(site.front_bg ?? '');
+  const [saved, setSaved] = useState(() => JSON.stringify([start(), site.front_bg ?? '']));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const dirty = JSON.stringify([links, bg]) !== saved;
+
+  const set = (i: number, patch: Partial<FrontLink>) => setLinks((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  const move = (i: number, d: -1 | 1) =>
+    setLinks((ls) => {
+      const j = i + d;
+      if (j < 0 || j >= ls.length) return ls;
+      const out = [...ls];
+      [out[i], out[j]] = [out[j], out[i]];
+      return out;
+    });
+  // Built-in pages not on the list yet, to add back with one click
+  const missing = Object.keys(BUILT_IN).filter((to) => !links.some((l) => l.to === to));
+
+  const save = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const clean = links
+        .filter((l) => l.to.trim())
+        .map((l) => ({
+          to: l.to.trim(),
+          ...(l.label?.trim() ? { label: l.label.trim() } : {}),
+          ...(l.label_ja?.trim() ? { label_ja: l.label_ja.trim() } : {}),
+          ...(l.on === false ? { on: false } : {}),
+        }));
+      await api('/site', { method: 'POST', body: JSON.stringify({ values: { front_links: JSON.stringify(clean), front_bg: bg } }) });
+      setSaved(JSON.stringify([links, bg]));
+      await onSaved();
+      setMsg({ ok: true, text: 'Saved. The front page updates within about a minute.' });
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="front-admin">
+      <h1>
+        Front page{' '}
+        <a className="small" href="/en" target="_blank" rel="noopener">
+          /en ↗
+        </a>
+      </h1>
+      <p className="dim small">
+        The links on the front page, top to bottom. Leave a name empty to use the page’s own name. A link can be a page in the site (/mixes/500) or an outside
+        URL (opens in a new tab). The language switch always comes last. Photos are on <Link to="/admin/images">Images</Link>, the random lines on{' '}
+        <Link to="/admin/thoughts">Thoughts</Link>.
+      </p>
+
+      <h2>Background</h2>
+      <div className="front-bg">
+        {(
+          [
+            ['', 'Photos (mix covers until there are any)'],
+            ['photos', 'Photos only'],
+            ['mixes', 'Mix covers only'],
+            ['both', 'Photos and mix covers'],
+          ] as const
+        ).map(([v, label]) => (
+          <label key={v} className="small">
+            <input type="radio" name="front-bg" checked={bg === v} onChange={() => setBg(v)} /> {label}
+          </label>
+        ))}
+      </div>
+      <p className="dim small">A mix cover’s caption links to its mix.</p>
+
+      <h2>Links</h2>
+      <ol className="front-links">
+        {links.map((l, i) => {
+          const own = l.to === 'instagram' ? ['Instagram', 'Instagram'] : BUILT_IN[l.to];
+          return (
+            <li key={i} className={l.on === false ? 'is-off' : ''}>
+              <input type="checkbox" checked={l.on !== false} onChange={(e) => set(i, { on: e.target.checked })} aria-label="Show" title="Show on the front page" />
+              <input className="front-to" value={l.to} placeholder="/page or https://…" aria-label="Link" onChange={(e) => set(i, { to: e.target.value })} />
+              <input value={l.label ?? ''} placeholder={own?.[0] ?? 'Name'} aria-label="Name" onChange={(e) => set(i, { label: e.target.value })} />
+              <input lang="ja" value={l.label_ja ?? ''} placeholder={own?.[1] ?? '名前'} aria-label="Japanese name" onChange={(e) => set(i, { label_ja: e.target.value })} />
+              <span className="front-tools">
+                <button className="linkish" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Up">
+                  ↑
+                </button>
+                <button className="linkish" onClick={() => move(i, 1)} disabled={i === links.length - 1} aria-label="Down">
+                  ↓
+                </button>
+                <button className="linkish dim" onClick={() => setLinks((ls) => ls.filter((_, j) => j !== i))} aria-label="Remove">
+                  ×
+                </button>
+              </span>
+              {l.to.trim() && !isOutside(l.to) && l.to !== 'instagram' && !l.to.startsWith('/') && <span className="admin-error small">Starts with / or https://</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="front-add small">
+        <button className="linkish" onClick={() => setLinks((ls) => [...ls, { to: '', on: true }])}>
+          + Add a link
+        </button>
+        {missing.map((to) => (
+          <button key={to} className="linkish dim" onClick={() => setLinks((ls) => [...ls, { to, on: true }])}>
+            + {BUILT_IN[to][0]}
+          </button>
+        ))}
+        {!links.some((l) => l.to === 'instagram') && (
+          <button className="linkish dim" onClick={() => setLinks((ls) => [...ls, { to: 'instagram', label: 'Instagram', on: true }])}>
+            + Instagram
+          </button>
+        )}
+        <button className="linkish dim" onClick={() => setLinks(DEFAULT_FRONT.map((l) => ({ ...l, on: true })))}>
+          Reset to the built-in list
+        </button>
+      </p>
+
+      <p>
+        <button className="play-btn" onClick={save} disabled={!dirty || busy}>
+          {busy ? 'Saving…' : 'Save'}
+        </button>{' '}
+        {msg && <span className={msg.ok ? 'admin-ok' : 'admin-error'}>{msg.text}</span>}
+      </p>
+    </div>
+  );
+}

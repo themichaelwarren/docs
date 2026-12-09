@@ -10,6 +10,8 @@ import StartHere from './pages/StartHere';
 import { Bands, Mixes, News, Reads, Songs } from './pages/Shelves';
 import Shows from './pages/Shows';
 import WentTo from './pages/WentTo';
+import Splash from './pages/Splash';
+import LifeExperiments from './pages/LifeExperiments';
 import { BandDetail, MixDetail, NewsDetail, SongDetail } from './pages/Detail';
 import { Catalogue, TagPage, TagsIndex, YearPage, YearsIndex } from './pages/Index';
 import { About, Contact } from './pages/Static';
@@ -54,8 +56,10 @@ w.__tmwRoot.render(
               }
             />
             {(["en", "ja"] as const).map((l) => (
-              <Route key={l} path={`/${l}`} element={<Layout />}>
-                <Route index element={<Home />} />
+              <Route key={l} path={`/${l}`}>
+                <Route index element={<Splash />} />
+                <Route element={<Layout />}>
+                <Route path="now" element={<Home />} />
                 <Route path="start" element={<StartHere />} />
                 <Route path="news" element={<News />} />
                 <Route path="news/:slug" element={<NewsDetail />} />
@@ -67,6 +71,7 @@ w.__tmwRoot.render(
                 <Route path="bands/:slug" element={<BandDetail />} />
                 <Route path="shows" element={<Shows />} />
                 <Route path="went-to" element={<WentTo />} />
+                <Route path="life-experiments" element={<LifeExperiments />} />
                 <Route path="reads" element={<Reads />} />
                 <Route path="catalogue" element={<Catalogue />} />
                 <Route path="tags" element={<TagsIndex />} />
@@ -77,6 +82,7 @@ w.__tmwRoot.render(
                 <Route path="contact" element={<Contact />} />
                 <Route path="admin/*" element={<ToAdmin />} />
                 <Route path="*" element={<NotFound />} />
+                </Route>
               </Route>
             ))}
             <Route path="*" element={<Legacy />} />

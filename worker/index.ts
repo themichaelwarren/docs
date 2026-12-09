@@ -49,12 +49,14 @@ interface Env {
 const MEDIA_BASE = 'https://media.themichaelwarren.com';
 const CONTENT_KEY = 'https://cache.internal/api/content';
 const LAST_GOOD_KEY = 'https://cache.internal/api/content/last-good';
-const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ', shows: 'SHOW', went: 'WENT' };
-const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads', 'shows', 'went'];
+const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ', shows: 'SHOW', went: 'WENT', images: 'IMG', thoughts: 'TH' };
+const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads', 'shows', 'went', 'images', 'thoughts'];
 /** Tabs whose rows have no title or slug of their own. */
-const UNTITLED: TabName[] = ['reads', 'shows', 'went'];
+const UNTITLED: TabName[] = ['reads', 'shows', 'went', 'images', 'thoughts'];
 /** Dated lists (shows played, concerts gone to): rows can be deleted, and the date is checked. */
 const DATED: TabName[] = ['shows', 'went'];
+/** Tabs whose rows the admin can delete ({remove: true}). */
+const REMOVABLE: TabName[] = ['shows', 'went', 'images', 'thoughts'];
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
@@ -243,6 +245,11 @@ export async function save(env: Env, body: SaveBody) {
   const { tab } = body;
   if (!EDITABLE.includes(tab)) throw new HttpError(400, `Can't edit tab ${tab}`);
   const tabs: TabName[] = tab === 'mixes' && body.tracks ? ['mixes', 'tracks'] : [tab];
+  // An optional tab (images…) may not exist yet: add it, with its header, on first save
+  if (OPTIONAL_TABS.includes(tab) && !(await listTabs(creds(env), env.SHEET_ID)).some((t) => t.title === tab)) {
+    await batchUpdate(creds(env), env.SHEET_ID, [{ addSheet: { properties: { title: tab } } }]);
+    await writeTabs(creds(env), env.SHEET_ID, { [tab]: rowsToGrid(tab, []) });
+  }
   const grids = await readTabs(creds(env), env.SHEET_ID, tabs);
   const rows = gridToRows(grids[tab]);
   const now = new Date().toISOString();
@@ -250,15 +257,16 @@ export async function save(env: Env, body: SaveBody) {
 
   for (const k of Object.keys(row)) row[k] = String(row[k] ?? '').trim();
   const titled = !UNTITLED.includes(tab);
+  if (body.remove) {
+    if (!REMOVABLE.includes(tab)) throw new HttpError(400, `Can't delete from ${tab}`);
+    const at = rows.findIndex((r) => r.accession === row.accession);
+    if (!row.accession || at < 0) throw new HttpError(404, `${row.accession || 'That row'} not found`);
+    rows.splice(at, 1);
+    await writeTabs(creds(env), env.SHEET_ID, { [tab]: rowsToGrid(tab, rows) });
+    await clearCaches();
+    return { accession: row.accession, removed: 'TRUE' };
+  }
   if (DATED.includes(tab)) {
-    if (body.remove) {
-      const at = rows.findIndex((r) => r.accession === row.accession);
-      if (!row.accession || at < 0) throw new HttpError(404, `${row.accession || 'That show'} not found`);
-      rows.splice(at, 1);
-      await writeTabs(creds(env), env.SHEET_ID, { [tab]: rowsToGrid(tab, rows) });
-      await clearCaches();
-      return { accession: row.accession, removed: 'TRUE' };
-    }
     if ('date' in row || !row.accession) {
       if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(row.date ?? '')) throw new HttpError(400, 'Date must look like 2018-07-28 (or 2018-07, or 2018)');
     }
@@ -361,13 +369,20 @@ async function importMixes(env: Env, body: ImportBody) {
 
 // ---------- About + site settings ----------
 
-const SITE_KEYS = ['about_bio', 'about_bio_ja', 'about_image', 'about_timeline', 'epigraph', 'epigraph_by', 'instagram'] as const;
+const SITE_KEYS = ['about_bio', 'about_bio_ja', 'about_image', 'about_timeline', 'epigraph', 'epigraph_by', 'instagram', 'front_links', 'front_bg'] as const;
 
 /** Upsert known keys in the site tab; other rows (and unknown keys) are kept as they are. */
 async function saveSite(env: Env, body: { values: Record<string, string> }) {
   const values = body?.values ?? {};
   const keys = Object.keys(values).filter((k) => (SITE_KEYS as readonly string[]).includes(k));
   if (!keys.length) throw new HttpError(400, 'Nothing to save');
+  if ('front_links' in values) {
+    try {
+      if (!Array.isArray(JSON.parse(values.front_links))) throw new Error();
+    } catch {
+      throw new HttpError(400, 'Front-page links must be a JSON list');
+    }
+  }
   if ('about_timeline' in values) {
     try {
       if (!Array.isArray(JSON.parse(values.about_timeline))) throw new Error();
@@ -497,7 +512,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
     const grids = await readAll(env);
     const a = gridsToArchive(grids, true);
     const published = Object.fromEntries(
-      (['songs', 'mixes', 'news', 'bands', 'shows', 'went'] as const).flatMap((t) => gridToRows(grids[t] ?? []).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
+      (['songs', 'mixes', 'news', 'bands', 'shows', 'went', 'images', 'thoughts'] as const).flatMap((t) => gridToRows(grids[t] ?? []).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
     );
     return json({ archive: a, published });
   }

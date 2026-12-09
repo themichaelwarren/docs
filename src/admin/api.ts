@@ -202,9 +202,9 @@ export function parseTracklist(text: string): { n: number; artist: string; title
   return out.filter((t) => t.artist || t.title);
 }
 
-/** Resize an image in the browser to fit `max` px and encode it as JPEG. */
-async function resizeToJpeg(file: File, max: number): Promise<Blob> {
-  const bmp = await createImageBitmap(file);
+/** Resize an image in the browser to fit `max` px and encode it as JPEG (which also drops camera and GPS metadata). */
+export async function resizeToJpeg(file: File, max: number, quality = 0.82): Promise<Blob> {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bmp.width * scale);
@@ -214,7 +214,7 @@ async function resizeToJpeg(file: File, max: number): Promise<Blob> {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
   bmp.close();
-  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('Could not encode thumbnail'))), 'image/jpeg', 0.82));
+  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('Could not encode the image'))), 'image/jpeg', quality));
 }
 
 /** Make and upload the site's thumbnails for an image just uploaded under `key`. */

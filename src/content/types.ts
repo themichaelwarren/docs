@@ -113,6 +113,26 @@ export interface SiteSettings {
   epigraph_by: string;
   contact_form: string;
   instagram: string;
+  /** The front page's links, in order (Admin → Front page); empty means the built-in list. */
+  front_links?: import('./front').FrontLink[];
+  /** Where the front page's background comes from; empty means photos, or mix covers until there are photos. */
+  front_bg?: import('./front').FrontBg;
+}
+
+/** A photo for the front page's background (the sheet's images tab). */
+export interface Picture {
+  accession: string;
+  image: string;
+  caption: string;
+  caption_ja: string;
+}
+
+/** A line for the front page (the sheet's thoughts tab): a quote, an ideal, a thought; one is picked at random. */
+export interface Thought {
+  accession: string;
+  text: string;
+  text_ja: string;
+  by: string;
 }
 
 export interface Archive {
@@ -131,6 +151,10 @@ export interface Archive {
   shows?: Show[];
   /** Concerts Michael went to, newest first. Optional like shows. */
   went?: Went[];
+  /** Photos for the front page's background, one picked at random. Optional. */
+  images?: Picture[];
+  /** Lines for the front page, one picked at random. Optional. */
+  thoughts?: Thought[];
 }
 
 export type Entry = Song | Mix | Band | NewsPost;

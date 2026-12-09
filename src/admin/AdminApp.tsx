@@ -10,6 +10,9 @@ import AboutAdmin from './AboutAdmin';
 import InboxAdmin, { loadMessages } from './InboxAdmin';
 import ShowsAdmin from './ShowsAdmin';
 import WentAdmin from './WentAdmin';
+import ImagesAdmin from './ImagesAdmin';
+import ThoughtsAdmin from './ThoughtsAdmin';
+import FrontAdmin from './FrontAdmin';
 import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/Shortcuts';
 import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
@@ -295,6 +298,17 @@ export default function AdminApp() {
             <span>Went to</span>
             {data && <span className="count">{data.archive.went?.length ?? 0}</span>}
           </NavLink>
+          <NavLink to="/admin/front" {...keyTip('Front page: links and background')}>
+            <span>Front page</span>
+          </NavLink>
+          <NavLink to="/admin/images" {...keyTip('Front-page backgrounds')}>
+            <span>Images</span>
+            {data && <span className="count">{data.archive.images?.length ?? 0}</span>}
+          </NavLink>
+          <NavLink to="/admin/thoughts" {...keyTip('Front-page lines: quotes, ideals, thoughts')}>
+            <span>Thoughts</span>
+            {data && <span className="count">{data.archive.thoughts?.length ?? 0}</span>}
+          </NavLink>
           <NavLink to="/admin/about" {...keyTip('About page and site settings', 'G A')}>
             <span>About</span>
           </NavLink>
@@ -376,6 +390,9 @@ export default function AdminApp() {
             <Route path="shows/:acc" element={<ShowsAdmin data={data} onSaved={reload} />} />
             <Route path="went" element={<WentAdmin data={data} onSaved={reload} />} />
             <Route path="went/:acc" element={<WentAdmin data={data} onSaved={reload} />} />
+            <Route path="front" element={<FrontAdmin data={data} onSaved={reload} />} />
+            <Route path="images" element={<ImagesAdmin data={data} onSaved={reload} />} />
+            <Route path="thoughts" element={<ThoughtsAdmin data={data} onSaved={reload} />} />
             <Route path=":tab" element={<List data={data} onSaved={reload} />} />
             <Route path=":tab/new" element={<KeyedEditor data={data} onSaved={reload} />} />
             <Route path=":tab/:acc" element={<KeyedEditor data={data} onSaved={reload} />} />
