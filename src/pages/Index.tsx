@@ -124,7 +124,7 @@ export function TagsIndex() {
     }
   return (
     <article>
-      <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.tags }]} />
+      <Crumbs trail={[{ label: t.index, to: '/catalog' }, { label: t.tags }]} />
       <header className="page-head">
         <h1>{t.tags}</h1>
         <div className="actions small">
@@ -253,7 +253,7 @@ export function YearsIndex() {
   const max = Math.max(...counts.values());
   return (
     <article>
-      <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.years }]} />
+      <Crumbs trail={[{ label: t.index, to: '/catalog' }, { label: t.years }]} />
       <header className="page-head">
         <h1>{t.years}</h1>
       </header>
@@ -279,7 +279,7 @@ export function YearPage() {
     .sort((x, y) => dateOf(y).localeCompare(dateOf(x)));
   return (
     <article>
-      <Crumbs trail={[{ label: t.index, to: '/catalogue' }, { label: t.years, to: '/years' }, { label: year }]} />
+      <Crumbs trail={[{ label: t.index, to: '/catalog' }, { label: t.years, to: '/years' }, { label: year }]} />
       <header className="page-head">
         <h1>{year}</h1>
       </header>

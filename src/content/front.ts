@@ -33,7 +33,7 @@ export const BUILT_IN: Record<string, [string, string]> = {
   '/projects': ['Projects', 'プロジェクト'],
   '/plays': ['Most played', 'よく聴かれている'],
   '/tags': ['Tags', 'タグ'],
-  '/catalogue': ['Index', '索引'],
+  '/catalog': ['Index', '索引'],
   '/contact': ['Contact', 'お問い合わせ'],
 };
 

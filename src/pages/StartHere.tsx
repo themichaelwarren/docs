@@ -103,7 +103,7 @@ export default function StartHere() {
         </ul>
         <p className="start-links">
           <Link to={href('/mixes')}>{t.mixes}</Link> · <Link to={href('/songs')}>{t.songs}</Link> · <Link to={href('/bands')}>{t.bands}</Link> ·{' '}
-          <Link to={href('/years')}>{t.years}</Link> · <Link to={href('/catalogue')}>{t.catalogue}</Link> · <Link to={href('/about')}>{t.about}</Link>
+          <Link to={href('/years')}>{t.years}</Link> · <Link to={href('/catalog')}>{t.catalogue}</Link> · <Link to={href('/about')}>{t.about}</Link>
         </p>
       </section>
 

@@ -82,7 +82,8 @@ w.__tmwRoot.render(
                 <Route path="plays" element={<Plays />} />
                 <Route path="projects/:slug" element={<ProjectDetail />} />
                 <Route path="reads" element={<Reads />} />
-                <Route path="catalogue" element={<Catalogue />} />
+                <Route path="catalog" element={<Catalogue />} />
+                <Route path="catalogue" element={<Navigate to="../catalog" replace />} />
                 <Route path="tags" element={<TagsIndex />} />
                 <Route path="tags/:tag" element={<TagPage />} />
                 <Route path="years" element={<YearsIndex />} />

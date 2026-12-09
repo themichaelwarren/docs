@@ -67,7 +67,7 @@ export default function Home() {
           ))}
         </ul>
         <p className="small">
-          <Link to={href('/catalogue')}>→ {t.catalogue}</Link>
+          <Link to={href('/catalog')}>→ {t.catalogue}</Link>
         </p>
       </section>
 

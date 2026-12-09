@@ -163,6 +163,9 @@ async function feed(name: string, env: Env, ctx: ExecutionContext): Promise<Resp
  * Any trouble: the plain shell (the app then fetches /api/content itself).
  */
 async function page(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
+  // Catalogue became Catalog (US spelling): old links move for good
+  const old = /^(\/(?:en|ja))?\/catalogue\/?$/.exec(url.pathname);
+  if (old) return Response.redirect(`${url.origin}${old[1] ?? ''}/catalog${url.search}`, 301);
   const shell = await env.ASSETS.fetch(req);
   if (req.method !== 'GET' || !shell.ok || !(shell.headers.get('content-type') ?? '').includes('text/html')) return shell;
   try {

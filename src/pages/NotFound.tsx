@@ -103,7 +103,7 @@ function Missing() {
         <button className="play-btn" onClick={pullRandom}>
           ⇄ {lang === 'ja' ? 'ランダムに一枚' : 'Pull a random record'}
         </button>
-        <Link to={href('/catalogue')}>{t.catalogue} →</Link>
+        <Link to={href('/catalog')}>{t.catalogue} →</Link>
         <Link to={href('/')}>{t.back} →</Link>
       </div>
       <p className="dim small">{lang === 'ja' ? '「/」キーで検索できます。' : 'Or press / to search everything.'}</p>

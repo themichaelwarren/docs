@@ -165,8 +165,8 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
               </NavLink>
             </li>
           </Branch>
-          <Branch id="index" label={t.index} to="/catalogue">
-            <Branch id="catalogue" label={t.catalogue} to="/catalogue" />
+          <Branch id="index" label={t.index} to="/catalog">
+            <Branch id="catalogue" label={t.catalogue} to="/catalog" />
             <Branch id="years" label={t.years} to="/years" />
           </Branch>
           <Branch id="contact" label={t.contact} to="/contact" />

@@ -59,7 +59,7 @@ const SECTIONS: Record<string, keyof (typeof STRINGS)['en']> = {
   'went-to': 'wentTo',
   reads: 'reads',
   tags: 'tags',
-  catalogue: 'catalogue',
+  catalog: 'catalogue',
   years: 'years',
   about: 'about',
   contact: 'contact',
