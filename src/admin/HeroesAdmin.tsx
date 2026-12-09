@@ -113,11 +113,15 @@ export default function HeroesAdmin({ data, onSaved }: { data: Data; onSaved: ()
         </a>
       </h1>
       <p className="dim small">
-        The Hero Wall, in this order; {on} of {list.length} are on the site. Teachers are heroes ticked as teachers. Click a photo to replace it. A credit is good
+        The Hero Wall, in this order; {on} of {list.length} show on the wall. Teachers are heroes ticked as teachers. Click a photo to replace it. A credit is good
         manners, but it isn’t permission: use your own photos, ones you’ve been allowed to use, or openly licensed ones (Wikimedia Commons usually asks for the
         credit and license).
       </p>
-      {busy && <p className="admin-ok">{busy}…</p>}
+      {busy && (
+        <p className="admin-toast" role="status">
+          {busy}…
+        </p>
+      )}
       {err && <p className="admin-error">{err}</p>}
       <form className="heroes-add" onSubmit={add}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" aria-label="New hero’s name" />
@@ -151,7 +155,7 @@ export default function HeroesAdmin({ data, onSaved }: { data: Data; onSaved: ()
                 <div className="heroes-meta">
                   <span className="acc">{h.accession}</span>
                   <label className="small">
-                    <input type="checkbox" checked={live} onChange={(e) => save(h, { published: e.target.checked ? 'TRUE' : 'FALSE' })} /> On the site
+                    <input type="checkbox" checked={live} onChange={(e) => save(h, { published: e.target.checked ? 'TRUE' : 'FALSE' })} /> Show on the wall
                   </label>
                   <label className="small">
                     <input type="checkbox" checked={h.group === 'teachers'} onChange={(e) => save(h, { group: e.target.checked ? 'teachers' : '' })} /> Teacher

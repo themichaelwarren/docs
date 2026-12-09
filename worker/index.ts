@@ -65,13 +65,26 @@ const creds = (env: Env): GoogleCreds => ({ email: env.GOOGLE_SERVICE_ACCOUNT_EM
 
 // ---------- public content ----------
 
-/** Every tab. The optional ones (tags, shows) are read one by one, so a sheet without them still works. */
+/**
+ * Which tabs the sheet has, remembered for this isolate's life: lets every tab be read in a single request
+ * (Sheets allows 60 reads a minute, and the batch fails as a whole if it names a missing tab).
+ */
+let knownTabs: Set<string> | null = null;
+const tabsOf = async (env: Env) => (knownTabs ??= new Set((await listTabs(creds(env), env.SHEET_ID)).map((t) => t.title)));
+
+/** Every tab in one request; optional tabs the sheet doesn't have yet are skipped. */
 async function readAll(env: Env) {
-  const [grids, ...extra] = await Promise.all([
-    readTabs(creds(env), env.SHEET_ID, CORE_TABS),
-    ...OPTIONAL_TABS.map((t) => readTabs(creds(env), env.SHEET_ID, [t]).catch(() => ({}) as Record<string, string[][]>)),
-  ]);
-  return Object.assign({}, grids, ...extra) as Record<string, string[][]>;
+  const all = [...CORE_TABS, ...OPTIONAL_TABS];
+  try {
+    const want = knownTabs ? all.filter((t) => CORE_TABS.includes(t) || knownTabs!.has(t)) : all;
+    return await readTabs(creds(env), env.SHEET_ID, want);
+  } catch (e) {
+    // A missing tab (400): learn which exist, then read those
+    if (!/^Sheets 400/.test((e as Error).message)) throw e;
+    knownTabs = null;
+    const have = await tabsOf(env);
+    return await readTabs(creds(env), env.SHEET_ID, all.filter((t) => CORE_TABS.includes(t) || have.has(t)));
+  }
 }
 
 const noStore = (r: Response) => {
@@ -246,9 +259,10 @@ export async function save(env: Env, body: SaveBody) {
   if (!EDITABLE.includes(tab)) throw new HttpError(400, `Can't edit tab ${tab}`);
   const tabs: TabName[] = (tab === 'mixes' || tab === 'albums') && body.tracks ? [tab, 'tracks'] : [tab];
   // An optional tab (images…) may not exist yet: add it, with its header, on first save
-  if (OPTIONAL_TABS.includes(tab) && !(await listTabs(creds(env), env.SHEET_ID)).some((t) => t.title === tab)) {
+  if (OPTIONAL_TABS.includes(tab) && !(await tabsOf(env)).has(tab)) {
     await batchUpdate(creds(env), env.SHEET_ID, [{ addSheet: { properties: { title: tab } } }]);
     await writeTabs(creds(env), env.SHEET_ID, { [tab]: rowsToGrid(tab, []) });
+    knownTabs?.add(tab);
   }
   const grids = await readTabs(creds(env), env.SHEET_ID, tabs);
   const rows = gridToRows(grids[tab]);

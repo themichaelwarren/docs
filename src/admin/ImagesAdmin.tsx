@@ -97,7 +97,11 @@ export default function ImagesAdmin({ data, onSaved }: { data: Data; onSaved: ()
         ). Drop photos anywhere here, or use + Add photos. They’re shrunk to {MAX_SIDE}px JPEGs first, which also drops camera and location data.
       </p>
       <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => (add([...(e.target.files ?? [])]), (e.target.value = ''))} />
-      {busy && <p className="admin-ok">{busy}…</p>}
+      {busy && (
+        <p className="admin-toast" role="status">
+          {busy}…
+        </p>
+      )}
       {err && <p className="admin-error">{err}</p>}
       {list.length === 0 && !busy ? (
         <button className="images-drop" onClick={() => input.current?.click()}>
