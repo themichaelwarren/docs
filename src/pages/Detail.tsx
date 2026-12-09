@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Album, Mix, Playable } from '../content/types';
@@ -132,11 +132,27 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   const artists = m.tracks.some((tr) => tr.artist);
   // A mix's times are where each track starts; an album's are each song's length (start points are added up)
   const starts = new Map(timedTracks(m).map((x) => [x.n, x.time]));
+  // A mix is other people's songs: each line links to a YouTube search, and the list copies as text, so the mix can be found and rebuilt
+  const findable = m.kind === 'mix';
+  const [copied, setCopied] = useState(false);
+  const line = (tr: { artist: string; title: string }) => [tr.artist, tr.title].filter(Boolean).join(' – ');
+  const copy = () => {
+    const text = [titleOf(m, lang), ...m.tracks.map((tr) => `${String(tr.n).padStart(2, '0')}. ${line(tr)}`)].join('\n');
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
+  };
   const total = m.kind === 'album' && m.tracks.length && m.tracks.every((x) => isTime(x.time)) ? fmtMark(m.tracks.reduce((n, x) => n + toSeconds(x.time), 0)) : '';
   return (
         <section>
           <h2>
             {t.tracklist} <span className="dim small">· {m.tracks.length}{total && ` · ${showTime(total)}`}</span>
+            {findable && (
+              <button className="linkish small copy-tracklist" onClick={copy} aria-live="polite">
+                {copied ? `✓ ${t.tracklistCopied}` : t.copyTracklist}
+              </button>
+            )}
           </h2>
           <table className="tracks">
             <tbody>
@@ -158,6 +174,21 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                         tr.time
                       )}
                     </td>
+                    {findable && (
+                      <td className="track-find">
+                        {line(tr) && (
+                          <a
+                            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(line(tr).replace(' – ', ' '))}`}
+                            target="_blank"
+                            rel="noopener"
+                            title={t.findTrack}
+                            aria-label={`${t.findTrack}: ${line(tr)}`}
+                          >
+                            ↗
+                          </a>
+                        )}
+                      </td>
+                    )}
                     <td className="track-more">
                       <TrackMenu item={single} link={href(`${pathOf(m)}?t=${tr.n}`)} />
                     </td>

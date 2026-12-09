@@ -547,6 +547,28 @@ td {
     opacity: 1;
   }
 }
+.tracks td.track-find {
+  width: 1.5rem;
+  padding-right: 0.2rem;
+  text-align: right;
+}
+.tracks td.track-find a {
+  text-decoration: none;
+}
+.copy-tracklist {
+  margin-left: 0.8rem;
+  font-weight: normal;
+}
+/* quiet until you're on the row (always shown on touch screens) */
+@media (hover: hover) {
+  .tracks td.track-find a {
+    opacity: 0.3;
+  }
+  .tracks tr:hover td.track-find a,
+  .tracks td.track-find a:focus-visible {
+    opacity: 1;
+  }
+}
 .tracks .time {
   text-align: right;
   font-variant-numeric: tabular-nums;
