@@ -124,7 +124,10 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
               <Link to={href(pathOf(e))} className="wall-title">
                 {titleOf(e, lang)}
               </Link>
-              <span className="wall-meta dim">{e.date ? e.date.slice(0, 4) : t.undated}</span>
+              <span className="wall-meta dim">
+                {e.date ? e.date.slice(0, 4) : t.undated}
+                {e.kind === 'album' && e.format && ` · ${e.format}`}
+              </span>
             </li>
           ))}
         </ul>
@@ -139,7 +142,9 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
               <Link to={href(pathOf(e))} className="tl-title">
                 {titleOf(e, lang)}
               </Link>
-              <span className="tl-count dim">{e.kind !== 'song' && e.tracks.length ? `${e.tracks.length} ${t.tracks}` : ''}</span>
+              <span className="tl-count dim">
+                {[e.kind === 'album' && e.format, e.kind !== 'song' && e.tracks.length && `${e.tracks.length} ${t.tracks}`].filter(Boolean).join(' · ')}
+              </span>
               <span className="tl-date dim">{e.date || t.undated}</span>
             </li>
           ))}
@@ -162,7 +167,10 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
                   <div className="ledger-main">
                     <div className="ledger-top">
                       <span className="acc">{e.accession}</span>
-                      <span className="dim small">{e.date}</span>
+                      <span className="dim small">
+                        {e.kind === 'album' && e.format && `${e.format} · `}
+                        {e.date}
+                      </span>
                     </div>
                     <Link to={href(pathOf(e))} className="ledger-title">
                       {titleOf(e, lang)}

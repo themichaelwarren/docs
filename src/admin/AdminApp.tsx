@@ -49,7 +49,8 @@ const PUBLIC_PATH: Record<Tab, string> = {
 interface Field {
   name: string;
   label: string;
-  type?: 'text' | 'date' | 'textarea' | 'markdown' | 'tags' | 'image' | 'audio' | 'checkbox' | 'number' | 'band' | 'url';
+  type?: 'text' | 'date' | 'textarea' | 'markdown' | 'tags' | 'image' | 'audio' | 'checkbox' | 'number' | 'band' | 'url' | 'choice';
+  options?: string[];
   hint?: string;
   ja?: boolean;
 }
@@ -90,6 +91,7 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'title', label: 'Title' },
     { name: 'title_ja', label: 'タイトル', ja: true },
     { name: 'date', label: 'Release date', type: 'date', hint: 'A year (2007) is fine.' },
+    { name: 'format', label: 'Type', type: 'choice', options: ['LP', 'EP'] },
     { name: 'band', label: 'Band', type: 'band' },
     { name: 'role', label: 'My part', hint: 'e.g. guitar, vocals, producer' },
     { name: 'audio', label: 'Audio', type: 'audio', hint: 'One file for the whole record; the tracklist times jump into it.' },
@@ -1679,6 +1681,17 @@ function FieldInput({
     case 'textarea':
     case 'markdown':
       return <textarea id={id} rows={f.type === 'textarea' ? 14 : 8} value={value} onChange={(e) => onChange(e.target.value)} lang={f.ja ? 'ja' : undefined} />;
+    case 'choice':
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">—</option>
+          {f.options?.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      );
     case 'band':
       return (
         <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>

@@ -54,6 +54,7 @@ export interface Album extends Recorded {
   title: string;
   title_ja: string;
   date: string; // release (or recording) date: YYYY, YYYY-MM or YYYY-MM-DD
+  format: string; // LP or EP ('' if not set)
   band: string; // band slug, or a plain name
   role: string; // what Michael did on it: guitar, producer…
   description: string;

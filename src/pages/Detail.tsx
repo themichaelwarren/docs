@@ -219,10 +219,12 @@ export function AlbumDetail() {
   return (
     <article>
       <AudioHeader e={al} label={t.albums} base="/albums">
-        {(al.band || al.role) && (
+        {(al.format || al.band || al.role) && (
           <p className="album-credit">
+            {al.format && <span className="album-format">{al.format}</span>}
+            {al.format && al.band && ' · '}
             {band ? <Link to={href(pathOf(band))}>{titleOf(band, lang)}</Link> : al.band}
-            {al.band && al.role && ' · '}
+            {(al.format || al.band) && al.role && ' · '}
             {al.role && (
               <span className="dim">
                 {t.role}: {al.role}
