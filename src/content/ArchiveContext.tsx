@@ -1,11 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import seed from '../data/seed.json';
 import type { Archive } from './types';
 
 /**
- * The archive loads instantly from the bundled seed (migrated from the old
- * Jekyll site), then swaps in the live copy from /api/content once the
- * Google Sheet backend exists. If the API is missing or fails, the seed stays.
+ * The archive comes inlined in the page by the Worker (live from the Google Sheet), so the first paint
+ * is current. Without it the app fetches /api/content, and only if that fails too does it load the
+ * bundled seed (src/data/seed.json, its own chunk; refresh it with scripts/refresh-seed.mjs).
  */
 interface State {
   archive: Archive;
@@ -13,7 +12,8 @@ interface State {
   /** The live copy has arrived, or failed to: until then "not found" may just mean "not loaded yet". */
   settled: boolean;
 }
-const ArchiveCtx = createContext<State>({ archive: seed as Archive, live: false, settled: false });
+const EMPTY: Archive = { generated: '', source: '', site: { epigraph: '', epigraph_by: '', contact_form: '', instagram: '' }, about: { timeline: [], bio: '', bio_ja: '', image: '' }, news: [], songs: [], mixes: [], bands: [], reads: [] };
+const ArchiveCtx = createContext<State>({ archive: EMPTY, live: false, settled: false });
 
 /** The copy the Worker inlined into the page, if any. */
 function inlined(): Archive | null {
@@ -29,7 +29,7 @@ function inlined(): Archive | null {
 export function ArchiveProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(() => {
     const data = inlined();
-    return data ? { archive: data, live: true, settled: true } : { archive: seed as Archive, live: false, settled: false };
+    return data ? { archive: data, live: true, settled: true } : { archive: EMPTY, live: false, settled: false };
   });
 
   useEffect(() => {
@@ -38,9 +38,13 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
     fetch('/api/content', { headers: { accept: 'application/json' }, cache: 'no-store' })
       .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null))
       .then((data: Archive | null) => {
-        if (!cancelled) setState((s) => (data?.songs ? { archive: data, live: true, settled: true } : { ...s, settled: true }));
+        if (!data?.songs) throw new Error('no archive');
+        if (!cancelled) setState({ archive: data, live: true, settled: true });
       })
-      .catch(() => !cancelled && setState((s) => ({ ...s, settled: true })));
+      .catch(async () => {
+        const seed = (await import('../data/seed.json')).default as unknown as Archive;
+        if (!cancelled) setState({ archive: seed, live: false, settled: true });
+      });
     return () => {
       cancelled = true;
     };
