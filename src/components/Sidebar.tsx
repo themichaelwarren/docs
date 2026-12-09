@@ -124,6 +124,7 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
           {(a.shows?.length ?? 0) > 0 && <Branch id="shows" label={t.shows} to="/shows" count={a.shows!.length} />}
           {(a.went?.length ?? 0) > 0 && <Branch id="went" label={t.wentTo} to="/went-to" count={a.went!.length} />}
           <Branch id="reads" label={t.reads} to="/reads" count={a.reads.length} />
+          <Branch id="life" label={t.lifeExperiments} to="/life-experiments" />
           <Branch id="tags" label={t.tags} to="/tags" count={tags.length}>
             {tags
               .filter(([, n]) => n > 1)

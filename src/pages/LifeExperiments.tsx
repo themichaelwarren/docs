@@ -38,7 +38,7 @@ const CONSIDERING: [string, string][] = [
 export default function LifeExperiments() {
   const t = useT();
   const ja = useLang() === 'ja';
-  const title = ja ? '生活実験' : 'Life Experiments';
+  const title = t.lifeExperiments;
   useEffect(() => {
     document.title = `${title} — ${t.siteTitle}`;
   }, [title, t.siteTitle]);
