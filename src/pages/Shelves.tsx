@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
 import { useArchive } from '../content/ArchiveContext';
-import type { Mix, Playable } from '../content/types';
+import type { Album, Mix, Playable, Track } from '../content/types';
 import { day, groupByYear, pathOf, shuffled } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
@@ -21,6 +21,57 @@ const letterOf = (e: Playable) => {
   const c = (e.title || '').normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase();
   return c >= 'A' && c <= 'Z' ? c : '#';
 };
+
+/** For finding in tracklists: lower case, no accents (é → e), punctuation as spaces */
+const fold = (s: string) =>
+  s
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/** The search box for tracklists: typing updates ?q= (replacing history, so Back leaves the page) */
+function FindBox({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  useEffect(() => {
+    if (text === value) return;
+    const id = window.setTimeout(() => onChange(text), 200);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  return (
+    <span className="find-box">
+      <input
+        type="search"
+        value={text}
+        placeholder={label}
+        aria-label={label}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && text) {
+            e.stopPropagation();
+            setText('');
+            onChange('');
+          }
+        }}
+      />
+      {text && (
+        <button
+          className="find-clear"
+          aria-label="×"
+          onClick={() => {
+            setText('');
+            onChange('');
+          }}
+        >
+          ×
+        </button>
+      )}
+    </span>
+  );
+}
 
 type JumpMode = '123' | 'abc';
 /** Which the jump bar shows, years (123) or letters (ABC): a chosen group decides, else ?jump=, else the last choice */
@@ -133,8 +184,37 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
   const year = params.get('year');
   const letter = params.get('letter');
   const all: Playable[] = kind === 'songs' ? a.songs : kind === 'albums' ? (a.albums ?? []) : a.mixes;
-  const items = year ? all.filter((e) => e.date.startsWith(year)) : letter ? all.filter((e) => letterOf(e) === letter) : all;
+  const audioOnly = params.get('audio') === '1';
+  const q = params.get('q') ?? '';
+  const hasTracks = kind !== 'songs';
+  const someSilent = all.some((e) => !e.audio);
+  // Find in tracklists: every word must appear in the track's artist or title (or the mix's own title)
+  const words = hasTracks ? fold(q).split(' ').filter(Boolean) : [];
+  const hits = new Map<string, Track[]>();
+  if (words.length)
+    for (const e of all as (Mix | Album)[]) {
+      const found = e.tracks.filter((tr) => {
+        const hay = fold(`${tr.artist} ${tr.title}`);
+        return words.every((w) => hay.includes(w));
+      });
+      const own = words.every((w) => fold(`${e.title} ${e.title_ja ?? ''}`).includes(w));
+      if (found.length || own) hits.set(e.accession, found);
+    }
+  const items = all.filter(
+    (e) =>
+      (!year || e.date.startsWith(year)) &&
+      (!letter || letterOf(e) === letter) &&
+      (!audioOnly || e.audio) &&
+      (!words.length || hits.has(e.accession)),
+  );
   const group = year || letter;
+  const filtered = !!(group || audioOnly || words.length);
+  const setParam = (k: string, v: string) => {
+    const next = new URLSearchParams(params);
+    if (v) next.set(k, v);
+    else next.delete(k);
+    setParams(next, { replace: true });
+  };
   const [jumpMode, setJumpMode] = useJumpMode(kind, year, letter);
   const label = kind === 'songs' ? t.songs : kind === 'albums' ? t.albums : t.mixes;
   const tracks = kind === 'mixes' ? (items as Mix[]).flatMap((m) => trackItems(m, lang)) : [];
@@ -196,15 +276,14 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
             </button>
           )}
           <span className="dim small">
-            {group ? t.ofTotal.replace('{n}', String(items.length)).replace('{all}', String(all.length)) : items.length} {t.entries}
+            {filtered ? t.ofTotal.replace('{n}', String(items.length)).replace('{all}', String(all.length)) : items.length} {t.entries}
           </span>
-          {group && (
+          {filtered && (
             <button
               className="linkish small clear-filter"
               onClick={() => {
                 const next = new URLSearchParams(params);
-                next.delete('year');
-                next.delete('letter');
+                for (const k of ['year', 'letter', 'audio', 'q']) next.delete(k);
                 setParams(next);
               }}
             >
@@ -216,15 +295,29 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
 
       <JumpBar all={all} mode={jumpMode} setMode={setJumpMode} year={year} letter={letter} />
 
-      <div className="shelf-controls" role="toolbar" aria-label={t.viewAs}>
-        <span className="seg" role="group" aria-label={t.viewAs}>
-          {VIEWS.map((v) => (
-            <button key={v} className={view === v ? 'is-on' : ''} aria-pressed={view === v} onClick={() => setOpt('view', v)}>
-              {v === 'years' ? t.viewYears : v === 'wall' ? t.viewWall : t.viewList}
+      {(hasTracks || someSilent) && (
+        <div className="shelf-filters">
+          {hasTracks && <FindBox value={q} onChange={(v) => setParam('q', v.trim() ? v : '')} label={t.findInTracklists} />}
+          {someSilent && (
+            <button className={`toggle-chip${audioOnly ? ' is-on' : ''}`} aria-pressed={audioOnly} onClick={() => setParam('audio', audioOnly ? '' : '1')}>
+              <span className="chip-box" aria-hidden="true">{audioOnly ? '✓' : ''}</span>
+              {t.hasAudio}
             </button>
-          ))}
-        </span>
-        {view !== 'years' && (
+          )}
+        </div>
+      )}
+
+      <div className="shelf-controls" role="toolbar" aria-label={t.viewAs}>
+        {!words.length && (
+          <span className="seg" role="group" aria-label={t.viewAs}>
+            {VIEWS.map((v) => (
+              <button key={v} className={view === v ? 'is-on' : ''} aria-pressed={view === v} onClick={() => setOpt('view', v)}>
+                {v === 'years' ? t.viewYears : v === 'wall' ? t.viewWall : t.viewList}
+              </button>
+            ))}
+          </span>
+        )}
+        {(view !== 'years' || words.length > 0) && (
           <span className="seg" role="group" aria-label={t.sortBy}>
             {SORTS.map((o) => (
               <button key={o} className={sort === o ? 'is-on' : ''} aria-pressed={sort === o} onClick={() => setOpt('sort', o)}>
@@ -235,7 +328,43 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
         )}
       </div>
 
-      {view === 'wall' && (
+      {words.length > 0 && (
+        <ul className="find-results">
+          {items.length === 0 && <li className="dim">{t.findNothing}</li>}
+          {sorted.map((e) => {
+            const found = hits.get(e.accession) ?? [];
+            return (
+              <li key={e.slug} className={player.isCurrent(e.accession) ? 'is-current' : ''}>
+                <Link to={href(pathOf(e))} className="fr-art" tabIndex={-1} aria-hidden="true">
+                  {e.image ? <Art src={e.image} alt="" loading="lazy" /> : <span className="noart" />}
+                </Link>
+                <div className="fr-main">
+                  <div className="fr-head">
+                    <Link to={href(pathOf(e))} className="fr-title">
+                      {titleOf(e, lang)}
+                    </Link>
+                    <span className="dim small">{e.date ? e.date.slice(0, 4) : t.undated}</span>
+                    {e.audio && <PlayButton entry={e} compact />}
+                  </div>
+                  {found.length > 0 && (
+                    <ol className="fr-tracks">
+                      {found.map((tr) => (
+                        <li key={tr.n}>
+                          <Link to={href(`${pathOf(e)}?t=${tr.n}`)}>
+                            <span className="acc">{String(tr.n).padStart(2, '0')}</span> {[tr.artist, tr.title].filter(Boolean).join(' – ')}
+                          </Link>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {!words.length && view === 'wall' && (
         <ul className="wall">
           {sorted.map((e) => (
             <li key={e.slug} className={player.isCurrent(e.accession) ? 'is-current' : ''}>
@@ -259,7 +388,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
         </ul>
       )}
 
-      {view === 'list' && (
+      {!words.length && view === 'list' && (
         <ul className="tight-list">
           {sorted.map((e) => (
             <li key={e.slug} className={player.isCurrent(e.accession) ? 'is-current' : ''}>
@@ -277,7 +406,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
         </ul>
       )}
 
-      {view === 'years' && groupByYear(items).map(([y, list]) => (
+      {!words.length && view === 'years' && groupByYear(items).map(([y, list]) => (
         <section key={y} className="year-group">
           <h2 className="year">
             <Link to={href(`/${kind}?year=${y}`)}>{y}</Link>

@@ -2128,6 +2128,7 @@ button.twisty:hover {
   .catalogue .play-btn,
   .index-list .play-btn,
   .plays-list .play-btn,
+  .find-results .play-btn,
   .ledger-play .play-btn {
     min-width: 2.75rem;
     min-height: 2.5rem;
@@ -5705,4 +5706,128 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
   .plays-list.is-tracks li {
     grid-template-columns: 1.25rem minmax(0, 1fr) auto 2rem;
   }
+}
+
+/* List filters: find in tracklists + Has audio */
+.shelf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+}
+.find-box {
+  position: relative;
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+.find-box input {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--side);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.35rem 1.9rem 0.35rem 0.6rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.find-box input::-webkit-search-cancel-button {
+  display: none;
+}
+.find-box input:focus {
+  outline: 2px solid var(--link-soft);
+  border-color: var(--link);
+}
+.find-clear {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font-size: 1rem;
+  padding: 0.1rem 0.4rem;
+}
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.3rem 0.6rem;
+  color: var(--text);
+}
+.toggle-chip .chip-box {
+  display: inline-grid;
+  place-items: center;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid var(--dim);
+  border-radius: 2px;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+.toggle-chip.is-on {
+  background: var(--link-soft);
+  color: var(--link);
+  border-color: transparent;
+}
+.toggle-chip.is-on .chip-box {
+  background: var(--link);
+  border-color: var(--link);
+  color: var(--bg);
+}
+.find-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.find-results > li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.find-results .fr-art img,
+.find-results .fr-art .noart {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.find-results .fr-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.find-results .fr-title {
+  color: var(--head);
+}
+.find-results .play-btn {
+  padding: 0.15rem 0.45rem;
+  font-size: 0.7rem;
+  background: var(--link-soft);
+  color: var(--link);
+}
+.find-results .play-group > :not(.play-btn) {
+  display: none;
+}
+.fr-tracks {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+}
+.fr-tracks li {
+  padding: 0.1rem 0;
+}
+.fr-tracks .acc {
+  margin-right: 0.35rem;
 }
