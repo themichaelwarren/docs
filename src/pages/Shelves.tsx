@@ -460,6 +460,9 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
               <span className="tl-count dim">
                 {[e.kind === 'album' && e.format, e.kind !== 'song' && e.tracks.length && `${e.tracks.length} ${t.tracks}`].filter(Boolean).join(' · ')}
               </span>
+              <span className="tl-plays dim" title={t.playsAllTime}>
+                {e.audio && stats ? (n => (n ? (n === 1 ? t.playsOne : t.playsCount.replace('{n}', n.toLocaleString())) : '–'))(playsOf(e)) : ''}
+              </span>
               <span className="tl-date dim">{e.date || t.undated}</span>
             </li>
           ))}
