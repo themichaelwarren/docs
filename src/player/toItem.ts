@@ -1,5 +1,5 @@
 import type { Album, Lang, Mix, Playable } from '../content/types';
-import { isTime, pathOf, toSeconds } from '../content/util';
+import { isTime, pathOf, timedTracks, toSeconds } from '../content/util';
 import type { PlayerItem } from './PlayerContext';
 
 export function toItem(e: Playable, lang: Lang): PlayerItem {
@@ -11,14 +11,14 @@ export function toItem(e: Playable, lang: Lang): PlayerItem {
     image: e.image,
     src: e.audio,
     path: pathOf(e),
-    tracks: e.kind === 'song' ? undefined : e.tracks,
+    tracks: e.kind === 'song' ? undefined : timedTracks(e),
   };
 }
 
 /** Every timed track of a mix as its own player item (plays just that stretch of the file). */
 export function trackItems(m: Mix | Album, lang: Lang): PlayerItem[] {
   if (!m.audio) return [];
-  const timed = m.tracks.filter((t) => isTime(t.time) && (t.artist || t.title)).sort((a, b) => toSeconds(a.time) - toSeconds(b.time));
+  const timed = timedTracks(m).filter((t) => isTime(t.time) && (t.artist || t.title)).sort((a, b) => toSeconds(a.time) - toSeconds(b.time));
   const mixTitle = (lang === 'ja' && m.title_ja) || m.title;
   // Skip tracks with no length (two rows sharing a time)
   return timed.flatMap((t, i) => {

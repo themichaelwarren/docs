@@ -1,8 +1,8 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import type { Archive, Entry, Lang } from './types';
+import type { Archive, Entry, Lang, Track } from './types';
 
-marked.setOptions({ gfm: true, breaks: false });
+marked.setOptions({ gfm: true, breaks: true }); // a single return is a line break, as typed in the admin
 
 /** Markdown → sanitised HTML. Internal links get the current language prefix. */
 export function renderMd(md: string, lang: Lang): string {
@@ -161,3 +161,20 @@ export const shuffled = <T,>(xs: T[]) => {
   }
   return a;
 };
+
+/**
+ * A tracklist with times as start points in the audio, as the player wants them. A mix's times already are;
+ * an album's are each song's length, so its start points add up the lengths before it (and stop at the first
+ * song without one).
+ */
+export function timedTracks(e: { kind: string; tracks: Track[] }): Track[] {
+  if (e.kind !== 'album') return e.tracks;
+  let at = 0;
+  let known = true;
+  return e.tracks.map((t) => {
+    const start = known ? fmtMark(at) : '';
+    if (isTime(t.time)) at += toSeconds(t.time);
+    else known = false;
+    return { ...t, time: start };
+  });
+}

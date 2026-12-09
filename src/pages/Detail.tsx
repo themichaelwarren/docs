@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
-import Art from '../components/Art';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Album, Mix, Playable } from '../content/types';
-import { pathOf, shuffled, toSeconds, showTime } from '../content/util';
+import { fmtMark, isTime, pathOf, shuffled, showTime, timedTracks, toSeconds } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
 import { toItem, trackItems } from '../player/toItem';
@@ -12,6 +11,7 @@ import { tip } from '../components/Shortcuts';
 import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf, TrackMenu } from '../components/bits';
 import NotFound from './NotFound';
 import ShowList from '../components/ShowList';
+import { ArtLightbox } from '../components/Lightbox';
 
 function useTitle(title?: string) {
   const t = useT();
@@ -59,7 +59,7 @@ function AudioHeader({ e, label, base, children }: { e: Playable; label: string;
     <>
       <Crumbs trail={[{ label, to: base }, { label: e.date.slice(0, 4), to: `${base}?year=${e.date.slice(0, 4)}` }, { label: title }]} />
       <header className="entry-head">
-        {e.image && <Art className="entry-art" src={e.image} size={1200} alt={`${title} artwork`} />}
+        {e.image && <ArtLightbox className="entry-art" src={e.image} alt={`${title} artwork`} />}
         <div className="entry-meta">
           <h1>{title}</h1>
           {lang === 'en' && e.title_ja && <div className="dim" lang="ja">{e.title_ja}</div>}
@@ -130,10 +130,13 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   // each timed track as its own queue item (start/end within the audio)
   const singles = new Map(trackItems(m, lang).map((it) => [it.id, it]));
   const artists = m.tracks.some((tr) => tr.artist);
+  // A mix's times are where each track starts; an album's are each song's length (start points are added up)
+  const starts = new Map(timedTracks(m).map((x) => [x.n, x.time]));
+  const total = m.kind === 'album' && m.tracks.length && m.tracks.every((x) => isTime(x.time)) ? fmtMark(m.tracks.reduce((n, x) => n + toSeconds(x.time), 0)) : '';
   return (
         <section>
           <h2>
-            {t.tracklist} <span className="dim small">· {m.tracks.length}</span>
+            {t.tracklist} <span className="dim small">· {m.tracks.length}{total && ` · ${showTime(total)}`}</span>
           </h2>
           <table className="tracks">
             <tbody>
@@ -146,8 +149,8 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                     {artists && <td>{tr.artist}</td>}
                     <td>{tr.title}</td>
                     <td className="time">
-                      {m.audio && tr.time ? (
-                        <button className="linkish" title={t.jumpTo} onClick={() => player.play(toItem(m, lang), toSeconds(tr.time))}>
+                      {m.audio && starts.get(tr.n) ? (
+                        <button className="linkish" title={t.jumpTo} onClick={() => player.play(toItem(m, lang), toSeconds(starts.get(tr.n)!))}>
                           {playing ? '♪ ' : ''}
                           {showTime(tr.time)}
                         </button>

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Track } from '../content/types';
-import { audioParts, isTime, partAt, pathOf, thumb, toSeconds } from '../content/util';
+import { audioParts, isTime, partAt, pathOf, thumb, timedTracks, toSeconds } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
 
 /**
@@ -178,7 +178,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           changed = true;
           return { ...q, id, image: e.image, src: e.audio };
         }
-        const tracks = e.kind === 'song' ? undefined : e.tracks;
+        const tracks = e.kind === 'song' ? undefined : timedTracks(e);
         if (q.image === e.image && q.src === e.audio && q.id === id && JSON.stringify(q.tracks) === JSON.stringify(tracks)) return q;
         changed = true;
         return { ...q, id, image: e.image, src: e.audio, tracks };

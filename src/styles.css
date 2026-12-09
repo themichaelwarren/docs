@@ -477,6 +477,7 @@ td .play-btn,
 }
 .entry-desc {
   margin: 0.5rem 0;
+  white-space: pre-line; /* returns typed in the admin show as line breaks */
 }
 .lyrics {
   font-family: var(--font);
@@ -5392,4 +5393,35 @@ body.is-col-resizing iframe {
   font-size: 0.85rem;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
   pointer-events: none;
+}
+
+/* Artwork lightbox (mix, album and song pages) */
+.art-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.lightbox {
+  border: 0;
+  padding: 0;
+  background: none;
+  max-width: 100vw;
+  max-height: 100dvh;
+  cursor: zoom-out;
+}
+.lightbox::backdrop {
+  background: rgb(0 0 0 / 0.88);
+}
+.lightbox img {
+  display: block;
+  max-width: 94vw;
+  max-height: 92dvh;
+  object-fit: contain;
+}
+
+.ledger-desc {
+  white-space: pre-line;
 }

@@ -1325,7 +1325,16 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
   const [tracks, setTracks] = useState<Track[]>(() => (TRACKED.includes(tab) && existing ? ((existing as unknown as { tracks: Track[] }).tracks ?? []) : []));
   const [paste, setPaste] = useState('');
   // An album's lines are just titles (a mix's are Artist - Title): a lone name is the title
-  const parsePasted = (txt: string) => (tab === 'albums' ? parseTracklist(txt).map((x) => (x.title ? x : { ...x, title: x.artist, artist: '' })) : parseTracklist(txt));
+  // An album's lines are titles with their length, e.g. "Oh Wow 3:45" (a mix's are "0:00 Artist - Title")
+  const parsePasted = (txt: string) =>
+    tab === 'albums'
+      ? parseTracklist(txt).map((x) => {
+          const t = x.title ? x : { ...x, title: x.artist, artist: '' };
+          const m = /^(.*?)[\s(\[]+(\d{1,2}:\d{2}(?::\d{2})?)[)\]]?\s*$/.exec(t.title);
+          return m && !t.time ? { ...t, title: m[1].trim(), time: m[2] } : t;
+        })
+      : parseTracklist(txt);
+  const isAlbum = tab === 'albums';
   const [marking, setMarking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -1536,7 +1545,11 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
             rows={4}
             value={paste}
             onChange={(e) => setPaste(e.target.value)}
-            placeholder={'Paste a tracklist — one track per line, e.g.\n0:00 Stars - Set Yourself On Fire\nor rows copied from a spreadsheet / markdown table'}
+            placeholder={
+              isAlbum
+                ? 'Paste a tracklist — one song per line with its length, e.g.\nOh Wow 3:45\nor rows copied from a spreadsheet'
+                : 'Paste a tracklist — one track per line, e.g.\n0:00 Stars - Set Yourself On Fire\nor rows copied from a spreadsheet / markdown table'
+            }
           />
           <div className="actions">
             <button className="linkish" disabled={!paste.trim()} onClick={() => (setTracks(parsePasted(paste)), setPaste(''))}>
@@ -1560,6 +1573,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
             <button className="linkish" onClick={() => setTracks((t) => [...t, { n: t.length + 1, artist: '', title: '', time: '' }])}>
               + Add row
             </button>
+            {!isAlbum && (
             <button
               className="linkish"
               disabled={!tracks.some((t, i) => i > 0 && t.time)}
@@ -1569,7 +1583,11 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
             >
               Clear times
             </button>
+            )}
           </div>
+          {isAlbum ? (
+            <p className="dim small">Times here are each song’s length (3:45). With one audio file for the whole album, the site adds them up to jump to each song.</p>
+          ) : (
           <div className="mark-toggle">
             {row.audio ? (
               <button className={marking ? 'tool-btn is-on' : 'play-btn'} onClick={() => setMarking((m) => !m)}>
@@ -1579,7 +1597,8 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
               <span className="dim small">Upload the audio to mark start times while listening.</span>
             )}
           </div>
-          {marking && row.audio && <MarkTool src={row.audio} tracks={tracks} setTracks={setTracks} />}
+          )}
+          {!isAlbum && marking && row.audio && <MarkTool src={row.audio} tracks={tracks} setTracks={setTracks} />}
           <table className="tracks admin-track-table">
             <tbody>
               {tracks.map((t, i) => (
@@ -1589,7 +1608,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
                     <td key={k}>
                       <input
                         value={t[k]}
-                        placeholder={k}
+                        placeholder={isAlbum ? (k === 'time' ? 'length (3:45)' : k === 'artist' ? 'artist (if not the band)' : k) : k}
                         onChange={(e) => setTracks((ts) => ts.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))}
                       />
                     </td>
