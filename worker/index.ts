@@ -49,8 +49,8 @@ interface Env {
 const MEDIA_BASE = 'https://media.themichaelwarren.com';
 const CONTENT_KEY = 'https://cache.internal/api/content';
 const LAST_GOOD_KEY = 'https://cache.internal/api/content/last-good';
-const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ', shows: 'SHOW', went: 'WENT', images: 'IMG', thoughts: 'TH' };
-const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads', 'shows', 'went', 'images', 'thoughts'];
+const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ', shows: 'SHOW', went: 'WENT', images: 'IMG', thoughts: 'TH', albums: 'ALBUM' };
+const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads', 'shows', 'went', 'images', 'thoughts', 'albums'];
 /** Tabs whose rows have no title or slug of their own. */
 const UNTITLED: TabName[] = ['reads', 'shows', 'went', 'images', 'thoughts'];
 /** Dated lists (shows played, concerts gone to): rows can be deleted, and the date is checked. */
@@ -244,7 +244,7 @@ async function renumber(env: Env, tab: 'mixes' | 'songs') {
 export async function save(env: Env, body: SaveBody) {
   const { tab } = body;
   if (!EDITABLE.includes(tab)) throw new HttpError(400, `Can't edit tab ${tab}`);
-  const tabs: TabName[] = tab === 'mixes' && body.tracks ? ['mixes', 'tracks'] : [tab];
+  const tabs: TabName[] = (tab === 'mixes' || tab === 'albums') && body.tracks ? [tab, 'tracks'] : [tab];
   // An optional tab (images…) may not exist yet: add it, with its header, on first save
   if (OPTIONAL_TABS.includes(tab) && !(await listTabs(creds(env), env.SHEET_ID)).some((t) => t.title === tab)) {
     await batchUpdate(creds(env), env.SHEET_ID, [{ addSheet: { properties: { title: tab } } }]);
@@ -302,7 +302,7 @@ export async function save(env: Env, body: SaveBody) {
   if (tab !== 'reads') rows[i].updated = now;
 
   const out: Record<string, string[][]> = { [tab]: rowsToGrid(tab, rows) };
-  if (tab === 'mixes' && body.tracks) {
+  if ((tab === 'mixes' || tab === 'albums') && body.tracks) {
     const acc = rows[i].accession;
     const others = gridToRows(grids.tracks).filter((r) => r.mix !== acc);
     const mine = body.tracks
@@ -498,7 +498,7 @@ async function saveTags(env: Env, body: { tags: Record<string, string> }) {
 
 function mediaKey(url: URL): string {
   const key = url.searchParams.get('key') ?? '';
-  if (!/^(songs|mixes|images|news|bands|thumbs)\/[^\0]+$/.test(key) || key.includes('..')) throw new HttpError(400, 'Bad key');
+  if (!/^(songs|mixes|albums|images|news|bands|thumbs)\/[^\0]+$/.test(key) || key.includes('..')) throw new HttpError(400, 'Bad key');
   return key;
 }
 
@@ -512,7 +512,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
     const grids = await readAll(env);
     const a = gridsToArchive(grids, true);
     const published = Object.fromEntries(
-      (['songs', 'mixes', 'news', 'bands', 'shows', 'went', 'images', 'thoughts'] as const).flatMap((t) => gridToRows(grids[t] ?? []).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
+      (['songs', 'mixes', 'news', 'bands', 'shows', 'went', 'images', 'thoughts', 'albums'] as const).flatMap((t) => gridToRows(grids[t] ?? []).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
     );
     return json({ archive: a, published });
   }

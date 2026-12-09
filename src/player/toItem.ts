@@ -1,8 +1,8 @@
-import type { Lang, Mix, Song } from '../content/types';
+import type { Album, Lang, Mix, Playable } from '../content/types';
 import { isTime, pathOf, toSeconds } from '../content/util';
 import type { PlayerItem } from './PlayerContext';
 
-export function toItem(e: Song | Mix, lang: Lang): PlayerItem {
+export function toItem(e: Playable, lang: Lang): PlayerItem {
   return {
     id: e.accession,
     kind: e.kind,
@@ -11,12 +11,12 @@ export function toItem(e: Song | Mix, lang: Lang): PlayerItem {
     image: e.image,
     src: e.audio,
     path: pathOf(e),
-    tracks: e.kind === 'mix' ? e.tracks : undefined,
+    tracks: e.kind === 'song' ? undefined : e.tracks,
   };
 }
 
 /** Every timed track of a mix as its own player item (plays just that stretch of the file). */
-export function trackItems(m: Mix, lang: Lang): PlayerItem[] {
+export function trackItems(m: Mix | Album, lang: Lang): PlayerItem[] {
   if (!m.audio) return [];
   const timed = m.tracks.filter((t) => isTime(t.time) && (t.artist || t.title)).sort((a, b) => toSeconds(a.time) - toSeconds(b.time));
   const mixTitle = (lang === 'ja' && m.title_ja) || m.title;
@@ -26,7 +26,7 @@ export function trackItems(m: Mix, lang: Lang): PlayerItem[] {
     const end = timed[i + 1] ? toSeconds(timed[i + 1].time) : undefined;
     return end != null && end - start < 5 ? [] : [{
     id: `${m.accession}#${t.n}`,
-    kind: 'mix',
+    kind: m.kind,
     title: t.title || t.artist,
     subtitle: `${t.title ? t.artist : ''} · ${mixTitle}`.replace(/^ · /, ''),
     image: m.image,

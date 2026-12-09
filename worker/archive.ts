@@ -4,13 +4,14 @@
  * matched by header name, so they can be reordered (or extra columns added)
  * in the sheet without breaking anything.
  */
-import type { Archive, Band, Mix, NewsPost, Read, Show, Song, Track, Picture, Thought, Went } from '../src/content/types';
+import type { Album, Archive, Band, Mix, NewsPost, Read, Show, Song, Track, Picture, Thought, Went } from '../src/content/types';
 import type { Grid } from './google.ts';
 
 export const TABS = {
   songs: ['accession', 'slug', 'title', 'title_ja', 'date', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'lyrics', 'band', 'published', 'added', 'updated'],
   mixes: ['accession', 'slug', 'title', 'title_ja', 'date', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'published', 'added', 'updated'],
-  tracks: ['mix', 'n', 'artist', 'title', 'time'],
+  albums: ['accession', 'slug', 'title', 'title_ja', 'date', 'band', 'role', 'description', 'description_ja', 'tags', 'image', 'audio', 'link', 'notes', 'notes_ja', 'published', 'added', 'updated'], // records; optional
+  tracks: ['mix', 'n', 'artist', 'title', 'time'], // a mix's or an album's tracklist (mix = its accession)
   news: ['accession', 'slug', 'title', 'title_ja', 'date', 'body', 'body_ja', 'tags', 'published', 'added', 'updated'],
   bands: ['accession', 'slug', 'title', 'title_ja', 'order', 'description', 'description_ja', 'url', 'years', 'published', 'added', 'updated'],
   reads: ['accession', 'title', 'url', 'note'],
@@ -26,7 +27,7 @@ export const TABS = {
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
 /** Tabs a sheet may not have yet: read one by one, so a missing one doesn't break the rest. */
-export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts'];
+export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums'];
 /** Tabs every sheet has. Messages are private and never go into the public archive. */
 export const CORE_TABS = TAB_NAMES.filter((t) => !OPTIONAL_TABS.includes(t) && t !== 'messages');
 
@@ -103,6 +104,31 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     added: nullable(r.added),
     updated: nullable(r.updated),
   }));
+
+  const albums: Album[] = pick('albums')
+    .filter((r) => r.title)
+    .map((r) => ({
+      kind: 'album' as const,
+      accession: r.accession,
+      slug: r.slug,
+      title: r.title,
+      title_ja: r.title_ja ?? '',
+      date: r.date ?? '',
+      band: r.band ?? '',
+      role: r.role ?? '',
+      description: r.description ?? '',
+      description_ja: r.description_ja ?? '',
+      tags: tags(r.tags ?? ''),
+      image: r.image ?? '',
+      audio: r.audio ?? '',
+      link: r.link ?? '',
+      notes: r.notes ?? '',
+      notes_ja: r.notes_ja ?? '',
+      tracks: tracksByMix.get(r.accession) ?? [],
+      added: nullable(r.added ?? ''),
+      updated: nullable(r.updated ?? ''),
+    }))
+    .sort(byDateDesc);
 
   const news: NewsPost[] = pick('news').map((r) => ({
     kind: 'news',
@@ -216,6 +242,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     news: news.sort(byDateDesc),
     songs: songs.sort(byDateDesc),
     mixes: mixes.sort(byDateDesc),
+    albums,
     bands,
     reads,
     shows,
@@ -226,7 +253,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
 }
 
 /** Archive → sheet tabs (used once, to seed the sheet from seed.json). */
-export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts'>, Grid> {
+export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums'>, Grid> {
   const j = (t: string[]) => t.join(', ');
   return {
     songs: rowsToGrid(

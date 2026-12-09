@@ -38,7 +38,7 @@ function EntryTable({ entries }: { entries: Entry[] }) {
             </td>
             <td className="dim nowrap hide-mobile">{dateOf(e) || '—'}</td>
             <td className="dim nowrap hide-xs">{day(e.added)}</td>
-            <td>{(e.kind === 'song' || e.kind === 'mix') && <PlayButton entry={e} compact />}</td>
+            <td>{(e.kind === 'song' || e.kind === 'mix' || e.kind === 'album') && e.audio && <PlayButton entry={e} compact />}</td>
           </tr>
         ))}
       </tbody>
@@ -63,7 +63,7 @@ export function Catalogue() {
         <h1>{t.catalogue}</h1>
         <div className="actions small">
           <span className="seg">
-            {(['all', 'song', 'mix', 'news', 'band'] as const).map((k) => (
+            {(['all', 'song', 'mix', 'album', 'news', 'band'] as const).map((k) => (
               <button key={k} className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>
                 {k === 'all' ? t.everything : kindLabel(k, t)}
               </button>

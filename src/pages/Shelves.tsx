@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
 import { useArchive } from '../content/ArchiveContext';
-import type { Mix, Song } from '../content/types';
+import type { Mix, Playable } from '../content/types';
 import { day, groupByYear, pathOf, shuffled } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
@@ -17,7 +17,7 @@ type View = (typeof VIEWS)[number];
 type Sort = (typeof SORTS)[number];
 
 /** Playable entries: by year (ledger), a wall of artwork, or a tight list; filterable with ?year= */
-function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
+function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
   const a = useArchive();
   const t = useT();
   const lang = useLang();
@@ -25,9 +25,9 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
   const player = usePlayer();
   const [params, setParams] = useSearchParams();
   const year = params.get('year');
-  const all: (Song | Mix)[] = kind === 'songs' ? a.songs : a.mixes;
+  const all: Playable[] = kind === 'songs' ? a.songs : kind === 'albums' ? (a.albums ?? []) : a.mixes;
   const items = year ? all.filter((e) => e.date.startsWith(year)) : all;
-  const label = kind === 'songs' ? t.songs : t.mixes;
+  const label = kind === 'songs' ? t.songs : kind === 'albums' ? t.albums : t.mixes;
   const tracks = kind === 'mixes' ? (items as Mix[]).flatMap((m) => trackItems(m, lang)) : [];
   // View (by year / wall / list) and sort live in the URL, so a link opens the same view;
   // the last choice is remembered for next time
@@ -55,7 +55,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
     return sort === 'old' ? x.date.localeCompare(y.date) : y.date.localeCompare(x.date);
   });
   const playable = (view === 'years' ? items : sorted).filter((e) => e.audio);
-  const blurb = kind === 'songs' ? (lang === 'ja' ? 'デモ、スケッチ、カバーなど' : 'demos, sketches, covers, etc.') : lang === 'ja' ? '音と色の小さなタイムカプセル' : 'little time capsules of sound and color';
+  const blurb = kind === 'albums' ? t.albumsBlurb : kind === 'songs' ? (lang === 'ja' ? 'デモ、スケッチ、カバーなど' : 'demos, sketches, covers, etc.') : lang === 'ja' ? '音と色の小さなタイムカプセル' : 'little time capsules of sound and color';
 
   return (
     <article>
@@ -140,7 +140,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
               <Link to={href(pathOf(e))} className="tl-title">
                 {titleOf(e, lang)}
               </Link>
-              <span className="tl-count dim">{e.kind === 'mix' && e.tracks.length ? `${e.tracks.length} ${t.tracks}` : ''}</span>
+              <span className="tl-count dim">{e.kind !== 'song' && e.tracks.length ? `${e.tracks.length} ${t.tracks}` : ''}</span>
               <span className="tl-date dim">{e.date || t.undated}</span>
             </li>
           ))}
@@ -176,7 +176,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
                     <Tags tags={e.tags} />
                     <div className="ledger-foot dim small">
                       {t.added} {day(e.added)} · {t.updated} {day(e.updated)}
-                      {e.kind === 'mix' && ` · ${e.tracks.length} ${t.tracks}`}
+                      {e.kind !== 'song' && e.tracks.length > 0 && ` · ${e.tracks.length} ${t.tracks}`}
                     </div>
                   </div>
                   <div className="ledger-play">
@@ -194,6 +194,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' }) {
 
 export const Songs = () => <AudioShelf kind="songs" />;
 export const Mixes = () => <AudioShelf kind="mixes" />;
+export const Albums = () => <AudioShelf kind="albums" />;
 
 export function News() {
   const a = useArchive();

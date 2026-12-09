@@ -152,7 +152,7 @@ function NowLine() {
 function queueSub(q: PlayerItem, t: ReturnType<typeof useT>) {
   if (q.start != null) return q.subtitle;
   const date = q.subtitle.split(' · ')[1] ?? '';
-  return [q.kind === 'mix' ? t.kindMix : t.kindSong, date].filter(Boolean).join(' · ');
+  return [q.kind === 'mix' ? t.kindMix : q.kind === 'album' ? t.kindAlbum : t.kindSong, date].filter(Boolean).join(' · ');
 }
 
 /** Up next: tap to jump, × to remove, drag the grip (or ↑/↓ on it) to reorder. head: show the count and Clear.

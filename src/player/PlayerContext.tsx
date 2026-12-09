@@ -10,7 +10,7 @@ import { useArchive } from '../content/ArchiveContext';
  */
 export interface PlayerItem {
   id: string; // accession, e.g. MIX-027
-  kind: 'song' | 'mix';
+  kind: 'song' | 'mix' | 'album';
   title: string;
   subtitle: string;
   image: string;
@@ -165,7 +165,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Matched on the page path (/mixes/slug), not the accession: accessions are renumbered by date
     // as the archive is backfilled, so a saved MIX-041 may be a different mix now.
-    const byPath = new Map([...archive.songs, ...archive.mixes].map((e) => [pathOf(e), e]));
+    const byPath = new Map([...archive.songs, ...archive.mixes, ...(archive.albums ?? [])].map((e) => [pathOf(e), e]));
     setState((s) => {
       let changed = false;
       const queue = s.queue.map((q) => {
@@ -178,7 +178,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           changed = true;
           return { ...q, id, image: e.image, src: e.audio };
         }
-        const tracks = e.kind === 'mix' ? e.tracks : undefined;
+        const tracks = e.kind === 'song' ? undefined : e.tracks;
         if (q.image === e.image && q.src === e.audio && q.id === id && JSON.stringify(q.tracks) === JSON.stringify(tracks)) return q;
         changed = true;
         return { ...q, id, image: e.image, src: e.audio, tracks };

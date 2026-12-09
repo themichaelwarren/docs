@@ -5237,3 +5237,5 @@ body.is-col-resizing iframe {
 .front-links li { padding: 0.15rem 0; }
 .front-links input:not([type]) { padding: 0.3rem 0.5rem; }
 .front-links li { justify-content: start; }
+.shows-intro { max-width: 46rem; font-size: 0.9rem; line-height: 1.6; color: var(--dim); }
+.album-credit { margin: 0.4rem 0; }

@@ -47,6 +47,26 @@ export interface Mix extends Recorded {
   tracks: Track[];
 }
 
+/** A record Michael released or worked on (the sheet's albums tab); its tracklist lives in the tracks tab like a mix's. */
+export interface Album extends Recorded {
+  kind: 'album';
+  slug: string;
+  title: string;
+  title_ja: string;
+  date: string; // release (or recording) date: YYYY, YYYY-MM or YYYY-MM-DD
+  band: string; // band slug, or a plain name
+  role: string; // what Michael did on it: guitar, producer…
+  description: string;
+  description_ja: string;
+  tags: string[];
+  image: string;
+  audio: string;
+  link: string; // where to buy or stream it
+  notes: string;
+  notes_ja: string;
+  tracks: Track[];
+}
+
 export interface Band extends Recorded {
   kind: 'band';
   slug: string;
@@ -145,6 +165,8 @@ export interface Archive {
   news: NewsPost[];
   songs: Song[];
   mixes: Mix[];
+  /** Records released or worked on. Optional: older caches and the seed have none. */
+  albums?: Album[];
   bands: Band[];
   reads: Read[];
   /** Every show played, newest first. Optional: older caches and the seed have none. */
@@ -157,4 +179,6 @@ export interface Archive {
   thoughts?: Thought[];
 }
 
-export type Entry = Song | Mix | Band | NewsPost;
+export type Entry = Song | Mix | Album | Band | NewsPost;
+/** Entries with audio and artwork: songs, mixes and albums. */
+export type Playable = Song | Mix | Album;

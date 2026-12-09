@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { CheckIcon, LinkIcon, MoreIcon, PauseIcon, PlayIcon, PlayLaterIcon, PlayNextIcon, PodcastIcon, ShareIcon } from './icons';
 import { tip } from './Shortcuts';
-import type { Lang, Mix, Recorded, Song } from '../content/types';
+import type { Lang, Playable, Recorded } from '../content/types';
 import { useArchive } from '../content/ArchiveContext';
 import { renderMd, shownTags, stamp, tagName, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
@@ -76,7 +76,7 @@ export function FallbackNote({ show }: { show: boolean }) {
 }
 
 /** noQueue: leave out the ⋯ Play next / Play later menu (the entry's own page). */
-export function PlayButton({ entry, compact, noQueue }: { entry: Song | Mix; compact?: boolean; noQueue?: boolean }) {
+export function PlayButton({ entry, compact, noQueue }: { entry: Playable; compact?: boolean; noQueue?: boolean }) {
   const p = usePlayer();
   const t = useT();
   const lang = useLang();
@@ -209,7 +209,7 @@ export function PopMenu({ label, menuLabel, className = 'more-btn', items, child
 }
 
 /** ⋯ beside a Play button: Play next / Play later. */
-export function QueueMenu({ entry }: { entry: Song | Mix }) {
+export function QueueMenu({ entry }: { entry: Playable }) {
   const p = usePlayer();
   const t = useT();
   const lang = useLang();
@@ -344,7 +344,7 @@ export function Crumbs({ trail }: { trail: { label: string; to?: string }[] }) {
 }
 
 export function kindLabel(kind: string, t: ReturnType<typeof useT>) {
-  return ({ song: t.kindSong, mix: t.kindMix, band: t.kindBand, news: t.kindNews, read: t.kindRead, track: t.tracklist, tag: t.kindTag, page: t.kindPage, action: t.kindAction } as Record<string, string>)[kind] ?? kind;
+  return ({ song: t.kindSong, mix: t.kindMix, album: t.kindAlbum, band: t.kindBand, news: t.kindNews, read: t.kindRead, track: t.tracklist, tag: t.kindTag, page: t.kindPage, action: t.kindAction } as Record<string, string>)[kind] ?? kind;
 }
 
 export const titleOf = (e: { title: string; title_ja?: string }, lang: Lang) => (lang === 'ja' && e.title_ja) || e.title;

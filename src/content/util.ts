@@ -99,11 +99,11 @@ export function groupByYear<T extends { date: string }>(items: T[]): [string, T[
 }
 
 export const pathOf = (e: Entry): string =>
-  e.kind === 'song' ? `/songs/${e.slug}` : e.kind === 'mix' ? `/mixes/${e.slug}` : e.kind === 'band' ? `/bands/${e.slug}` : `/news/${e.slug}`;
+  e.kind === 'song' ? `/songs/${e.slug}` : e.kind === 'mix' ? `/mixes/${e.slug}` : e.kind === 'album' ? `/albums/${e.slug}` : e.kind === 'band' ? `/bands/${e.slug}` : `/news/${e.slug}`;
 
 /** Everything with a record line, newest-filed first. */
 export function allEntries(a: Archive): Entry[] {
-  return [...a.news, ...a.songs, ...a.mixes, ...a.bands].sort((x, y) => (y.added ?? '').localeCompare(x.added ?? ''));
+  return [...a.news, ...a.songs, ...a.mixes, ...(a.albums ?? []), ...a.bands].sort((x, y) => (y.added ?? '').localeCompare(x.added ?? ''));
 }
 
 /** Tag that marks the Start here picks. It's a flag, not a topic, so it stays out of tag lists. */
@@ -112,7 +112,7 @@ export const shownTags = (tags: string[]) => tags.filter((t) => t !== START_TAG)
 
 export function allTags(a: Archive): [string, number][] {
   const counts = new Map<string, number>();
-  for (const e of [...a.songs, ...a.mixes, ...a.news]) for (const t of shownTags(e.tags)) counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const e of [...a.songs, ...a.mixes, ...(a.albums ?? []), ...a.news]) for (const t of shownTags(e.tags)) counts.set(t, (counts.get(t) ?? 0) + 1);
   return [...counts.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
 }
 

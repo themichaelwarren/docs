@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import Art from '../components/Art';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
-import type { Mix, Song } from '../content/types';
+import type { Album, Mix, Playable } from '../content/types';
 import { pathOf, shuffled, toSeconds, showTime } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import { usePlayer } from '../player/PlayerContext';
@@ -36,7 +36,7 @@ function Neighbours<T extends { slug: string; title: string; title_ja?: string; 
 }
 
 /** Shuffle beside Play on a mix: its tracks in random order. (Other shuffles are in the top bar.) */
-function MixShuffle({ mix }: { mix: Mix }) {
+function MixShuffle({ mix }: { mix: Mix | Album }) {
   const lang = useLang();
   const t = useT();
   const p = usePlayer();
@@ -49,7 +49,7 @@ function MixShuffle({ mix }: { mix: Mix }) {
   );
 }
 
-function AudioHeader({ e, label, base }: { e: Song | Mix; label: string; base: string }) {
+function AudioHeader({ e, label, base, children }: { e: Playable; label: string; base: string; children?: React.ReactNode }) {
   const lang = useLang();
   const href = useHref();
   const desc = pick(e, 'description', lang);
@@ -70,9 +70,10 @@ function AudioHeader({ e, label, base }: { e: Song | Mix; label: string; base: s
           )}
           <div className="actions">
             <PlayButton entry={e} noQueue />
-            {e.kind === 'mix' && <MixShuffle mix={e as Mix} />}
+            {e.kind !== 'song' && <MixShuffle mix={e} />}
             <ShareButton url={href(pathOf(e))} title={title} />
           </div>
+          {children}
           <Tags tags={e.tags} />
           <RecordLine item={e} date={e.date} />
         </div>
@@ -118,36 +119,18 @@ export function SongDetail() {
   );
 }
 
-export function MixDetail() {
-  const { slug = '' } = useParams();
-  const a = useArchive();
+/** A mix's or an album's tracklist: times jump into the audio, ⋯ queues or shares a single track. */
+function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   const t = useT();
   const lang = useLang();
-  const loc = useLocation();
   const player = usePlayer();
   const href = useHref();
-  const m = a.mixes.find((x) => x.slug === slug);
-
-  // Search hits link to #t7, shared links to ?t=7 — scroll that row into view
-  const target = loc.hash.startsWith('#t') ? loc.hash.slice(2) : new URLSearchParams(loc.search).get('t');
-  useEffect(() => {
-    if (target) document.getElementById(`t${target}`)?.scrollIntoView({ block: 'center' });
-  }, [target, m]);
-
-  if (!m) return <NotFound />;
-  const notes = pick(m, 'notes', lang);
+  if (!m.tracks.length) return null;
   const isCur = player.isCurrent(m.accession);
-  // each timed track as its own queue item (start/end within the mix's audio)
+  // each timed track as its own queue item (start/end within the audio)
   const singles = new Map(trackItems(m, lang).map((it) => [it.id, it]));
+  const artists = m.tracks.some((tr) => tr.artist);
   return (
-    <article>
-      <AudioHeader e={m} label={t.mixes} base="/mixes" />
-      {notes.text && (
-        <section>
-          <Md md={notes.text} />
-        </section>
-      )}
-      {m.tracks.length > 0 && (
         <section>
           <h2>
             {t.tracklist} <span className="dim small">· {m.tracks.length}</span>
@@ -160,7 +143,7 @@ export function MixDetail() {
                 return (
                   <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}`}>
                     <td className="acc">{String(tr.n).padStart(2, '0')}</td>
-                    <td>{tr.artist}</td>
+                    {artists && <td>{tr.artist}</td>}
                     <td>{tr.title}</td>
                     <td className="time">
                       {m.audio && tr.time ? (
@@ -181,8 +164,85 @@ export function MixDetail() {
             </tbody>
           </table>
         </section>
+        );
+}
+
+export function MixDetail() {
+  const { slug = '' } = useParams();
+  const a = useArchive();
+  const t = useT();
+  const lang = useLang();
+  const loc = useLocation();
+  const m = a.mixes.find((x) => x.slug === slug);
+
+  // Search hits link to #t7, shared links to ?t=7 — scroll that row into view
+  const target = loc.hash.startsWith('#t') ? loc.hash.slice(2) : new URLSearchParams(loc.search).get('t');
+  useEffect(() => {
+    if (target) document.getElementById(`t${target}`)?.scrollIntoView({ block: 'center' });
+  }, [target, m]);
+
+  if (!m) return <NotFound />;
+  const notes = pick(m, 'notes', lang);
+  return (
+    <article>
+      <AudioHeader e={m} label={t.mixes} base="/mixes" />
+      {notes.text && (
+        <section>
+          <Md md={notes.text} />
+        </section>
       )}
+      <Tracklist m={m} target={target} />
       <Neighbours list={a.mixes} slug={m.slug} base="/mixes" />
+    </article>
+  );
+}
+
+export function AlbumDetail() {
+  const { slug = '' } = useParams();
+  const a = useArchive();
+  const t = useT();
+  const lang = useLang();
+  const loc = useLocation();
+  const href = useHref();
+  const list = a.albums ?? [];
+  const al = list.find((x) => x.slug === slug);
+  const target = loc.hash.startsWith('#t') ? loc.hash.slice(2) : new URLSearchParams(loc.search).get('t');
+  useEffect(() => {
+    if (target) document.getElementById(`t${target}`)?.scrollIntoView({ block: 'center' });
+  }, [target, al]);
+  if (!al) return <NotFound />;
+  const notes = pick(al, 'notes', lang);
+  const band = al.band ? a.bands.find((b) => b.slug === al.band) : undefined;
+  return (
+    <article>
+      <AudioHeader e={al} label={t.albums} base="/albums">
+        {(al.band || al.role) && (
+          <p className="album-credit">
+            {band ? <Link to={href(pathOf(band))}>{titleOf(band, lang)}</Link> : al.band}
+            {al.band && al.role && ' · '}
+            {al.role && (
+              <span className="dim">
+                {t.role}: {al.role}
+              </span>
+            )}
+          </p>
+        )}
+        {al.link && (
+          <p className="small">
+            <a href={al.link} target="_blank" rel="noopener">
+              {t.listen} ↗
+            </a>
+          </p>
+        )}
+      </AudioHeader>
+      {notes.text && (
+        <section>
+          <FallbackNote show={notes.fallback} />
+          <Md md={notes.text} />
+        </section>
+      )}
+      <Tracklist m={al} target={target} />
+      <Neighbours list={list} slug={al.slug} base="/albums" />
     </article>
   );
 }
@@ -225,6 +285,7 @@ export function BandDetail() {
   if (!b) return <NotFound />;
   const d = pick(b, 'description', lang);
   const songs = a.songs.filter((s) => s.band === b.slug);
+  const albums = (a.albums ?? []).filter((x) => x.band === b.slug);
   const shows = (a.shows ?? []).filter((s) => s.bands.includes(b.slug));
   return (
     <article>
@@ -242,6 +303,20 @@ export function BandDetail() {
             {t.visit}: {b.url.replace(/^https?:\/\//, '')} ↗
           </a>
         </p>
+      )}
+      {albums.length > 0 && (
+        <section>
+          <h2>{t.albums}</h2>
+          <ul className="index-list">
+            {albums.map((x) => (
+              <li key={x.slug}>
+                <span className="acc">{x.date.slice(0, 4)}</span>
+                <Link to={href(pathOf(x))}>{titleOf(x, lang)}</Link>
+                {x.audio && <PlayButton entry={x} compact />}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {songs.length > 0 && (
         <section>

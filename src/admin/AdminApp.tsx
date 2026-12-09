@@ -19,7 +19,9 @@ import { Logo } from '../components/bits';
 import { useTheme, type Theme } from '../components/theme';
 import { api, clearToken, getToken, GOOGLE_CLIENT_ID, onAuthExpired, parseTracklist, setToken, tokenExpiry, upload, uploadThumbs } from './api';
 
-type Tab = 'news' | 'songs' | 'mixes' | 'bands' | 'reads';
+type Tab = 'news' | 'songs' | 'albums' | 'mixes' | 'bands' | 'reads';
+/** Tabs whose entries carry a tracklist (in the sheet's tracks tab). */
+const TRACKED: Tab[] = ['mixes', 'albums'];
 type Row = Record<string, string>;
 interface AdminData {
   archive: Archive;
@@ -29,6 +31,7 @@ interface AdminData {
 const TAB_LABEL: Record<Tab, string> = {
   news: 'News',
   songs: 'Songs',
+  albums: 'Albums',
   mixes: 'Mixes',
   bands: 'Bands',
   reads: 'Reads',
@@ -36,6 +39,7 @@ const TAB_LABEL: Record<Tab, string> = {
 const PUBLIC_PATH: Record<Tab, string> = {
   news: 'news',
   songs: 'songs',
+  albums: 'albums',
   mixes: 'mixes',
   bands: 'bands',
   reads: 'reads',
@@ -80,6 +84,21 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'notes', label: 'Notes', type: 'markdown' },
     { name: 'notes_ja', label: 'メモ', type: 'markdown', ja: true },
     { name: 'lyrics', label: 'Lyrics', type: 'textarea' },
+  ],
+  albums: [
+    { name: 'title', label: 'Title' },
+    { name: 'title_ja', label: 'タイトル', ja: true },
+    { name: 'date', label: 'Release date', type: 'date', hint: 'A year (2007) is fine.' },
+    { name: 'band', label: 'Band', type: 'band' },
+    { name: 'role', label: 'My part', hint: 'e.g. guitar, vocals, producer' },
+    { name: 'audio', label: 'Audio', type: 'audio', hint: 'One file for the whole record; the tracklist times jump into it.' },
+    { name: 'image', label: 'Cover', type: 'image' },
+    { name: 'link', label: 'Listen / buy link', type: 'url' },
+    { name: 'description', label: 'One-line description' },
+    { name: 'description_ja', label: '一言', ja: true },
+    { name: 'tags', label: 'Tags', type: 'tags' },
+    { name: 'notes', label: 'Notes', type: 'markdown' },
+    { name: 'notes_ja', label: 'メモ', type: 'markdown', ja: true },
   ],
   mixes: [
     { name: 'title', label: 'Title' },
@@ -285,7 +304,7 @@ export default function AdminApp() {
             {!!unread && <span className="count is-unread">{unread}</span>}
           </NavLink>
           {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
-            <NavLink key={t} to={`/admin/${t}`} {...keyTip(TAB_LABEL[t], `G ${t[0].toUpperCase()}`)}>
+            <NavLink key={t} to={`/admin/${t}`} {...keyTip(TAB_LABEL[t], GO[t[0]] === `/admin/${t}` ? `G ${t[0].toUpperCase()}` : undefined)}>
               <span>{TAB_LABEL[t]}</span>
               {data && <span className="count">{entries(data, t).length}</span>}
             </NavLink>
@@ -326,6 +345,7 @@ export default function AdminApp() {
                 ['news', 'News post'],
                 ['mixes', 'Mix'],
                 ['songs', 'Song'],
+                ['albums', 'Album'],
               ] as const
             ).map(([t, label]) => (
               <Link key={t} to={`/admin/${t}/new`} {...newTip(t, label)}>
@@ -663,7 +683,7 @@ function needs(data: AdminData, tab: Tab, e: Ent): Need[] {
   const out: Need[] = [];
   if (data.published[e.accession] === false) out.push('draft');
   if (tab !== 'reads' && !e.title_ja) out.push('ja');
-  if ((tab === 'songs' || tab === 'mixes') && !e.image) out.push('art');
+  if ((tab === 'songs' || tab === 'mixes' || tab === 'albums') && !e.image) out.push('art');
   if ((tab === 'songs' || tab === 'mixes') && !e.audio) out.push('audio');
   if (tab === 'mixes' && (e.tracks ?? []).some((t: Track) => !isTime(t.time))) out.push('times');
   if (tab === 'mixes' && !(e.tracks ?? []).length) out.push('tracks');
@@ -674,7 +694,7 @@ function needs(data: AdminData, tab: Tab, e: Ent): Need[] {
 type SortKey = 'accession' | 'title' | 'date' | 'updated';
 const SORT_LABEL: Record<SortKey, string> = { date: 'Date', title: 'Title', accession: 'No.', updated: 'Updated' };
 /** Sections with artwork can be shown as a wall of covers as well as the table. */
-const HAS_ART: Tab[] = ['mixes', 'songs'];
+const HAS_ART: Tab[] = ['mixes', 'songs', 'albums'];
 type ListView = 'table' | 'wall';
 
 /** Sortable, filterable list of one section's entries. */
@@ -1008,10 +1028,10 @@ function List({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void>
 
 /** Header search across every section (and mix tracklists); Enter opens the editor. */
 /** Places and actions the admin search offers before any entries: jump to a section, or start a new entry. */
-const NEW_LABEL: Record<Tab, string> = { news: 'News post', songs: 'Song', mixes: 'Mix', bands: 'Band', reads: 'Read' };
+const NEW_LABEL: Record<Tab, string> = { news: 'News post', songs: 'Song', albums: 'Album', mixes: 'Mix', bands: 'Band', reads: 'Read' };
 const COMMANDS: { tag: string; title: string; sub: string; href: string; words: string }[] = [
   { tag: 'Go', title: 'Dashboard', sub: 'G H', href: '/admin', words: 'home needs attention todo' },
-  ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'Go', title: TAB_LABEL[t], sub: `G ${t[0].toUpperCase()}`, href: `/admin/${t}`, words: 'list section' })),
+  ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'Go', title: TAB_LABEL[t], sub: GO[t[0]] === `/admin/${t}` ? `G ${t[0].toUpperCase()}` : '', href: `/admin/${t}`, words: 'list section' })),
   { tag: 'Go', title: 'Tags', sub: 'G T · Japanese names', href: '/admin/tags', words: 'translate japanese' },
   { tag: 'Go', title: 'Inbox', sub: 'G I · Contact form messages', href: '/admin/inbox', words: 'messages contact mail' },
   { tag: 'Go', title: 'About', sub: 'G A · bio, photo, timeline, site settings', href: '/admin/about', words: 'profile bio settings epigraph instagram プロフィール' },
@@ -1296,8 +1316,10 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
     r.published = data.published[existing.accession] === false ? 'FALSE' : 'TRUE';
     return r;
   });
-  const [tracks, setTracks] = useState<Track[]>(() => (tab === 'mixes' && existing ? ((existing as unknown as { tracks: Track[] }).tracks ?? []) : []));
+  const [tracks, setTracks] = useState<Track[]>(() => (TRACKED.includes(tab) && existing ? ((existing as unknown as { tracks: Track[] }).tracks ?? []) : []));
   const [paste, setPaste] = useState('');
+  // An album's lines are just titles (a mix's are Artist - Title): a lone name is the title
+  const parsePasted = (txt: string) => (tab === 'albums' ? parseTracklist(txt).map((x) => (x.title ? x : { ...x, title: x.artist, artist: '' })) : parseTracklist(txt));
   const [marking, setMarking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -1387,7 +1409,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
         tab,
         row: { ...row, accession: existing?.accession ?? '' },
       };
-      if (tab === 'mixes') body.tracks = tracks;
+      if (TRACKED.includes(tab)) body.tracks = tracks;
       const { saved } = await api<{ saved: Row }>('/save', {
         method: 'POST',
         body: JSON.stringify(body),
@@ -1499,7 +1521,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
         )}
       </div>
 
-      {tab === 'mixes' && (
+      {TRACKED.includes(tab) && (
         <section className={`admin-tracks${tracksChanged ? ' is-dirty' : ''}`}>
           <h2>
             Tracklist <span className="dim small">{tracks.length}</span>
@@ -1511,7 +1533,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
             placeholder={'Paste a tracklist — one track per line, e.g.\n0:00 Stars - Set Yourself On Fire\nor rows copied from a spreadsheet / markdown table'}
           />
           <div className="actions">
-            <button className="linkish" disabled={!paste.trim()} onClick={() => (setTracks(parseTracklist(paste)), setPaste(''))}>
+            <button className="linkish" disabled={!paste.trim()} onClick={() => (setTracks(parsePasted(paste)), setPaste(''))}>
               Replace tracklist with pasted
             </button>
             <button
@@ -1519,7 +1541,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
               disabled={!paste.trim()}
               onClick={() => (
                 setTracks((t) =>
-                  [...t, ...parseTracklist(paste)].map((x, i) => ({
+                  [...t, ...parsePasted(paste)].map((x, i) => ({
                     ...x,
                     n: i + 1,
                   })),

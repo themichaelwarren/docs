@@ -3,7 +3,7 @@ import { STRINGS } from '../i18n/strings';
 import { allTags, pathOf, showTime, tagName, tagPath } from './util';
 
 export interface Hit {
-  kind: 'song' | 'mix' | 'band' | 'news' | 'read' | 'track' | 'tag' | 'page' | 'action';
+  kind: 'song' | 'mix' | 'album' | 'band' | 'news' | 'read' | 'track' | 'tag' | 'page' | 'action';
   title: string;
   sub: string; // context line (matched snippet, artist, etc.)
   href: string; // language-less path, or absolute URL for reads
@@ -77,6 +77,31 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
         fields: [{ text: `${t.artist} ${t.title}`, weight: 6 }],
       });
   }
+  for (const al of a.albums ?? []) {
+    docs.push({
+      kind: 'album',
+      title: (lang === 'ja' && al.title_ja) || al.title,
+      href: pathOf(al),
+      accession: al.accession,
+      date: al.date,
+      fields: [
+        { text: both(al.title, al.title_ja), weight: 10 },
+        { text: tagText(al.tags) + ' ' + al.accession + ' ' + al.band, weight: 5 },
+        { text: both(al.description, al.description_ja) + ' ' + al.role, weight: 3 },
+        { text: both(al.notes, al.notes_ja), weight: 1 },
+      ],
+    });
+    for (const t of al.tracks)
+      docs.push({
+        kind: 'track',
+        title: t.artist ? `${t.artist} — ${t.title}` : t.title,
+        sub: `${al.title}${t.time ? ` · ${showTime(t.time)}` : ''}`,
+        href: pathOf(al) + `#t${t.n}`,
+        accession: al.accession,
+        date: al.date,
+        fields: [{ text: `${t.artist} ${t.title}`, weight: 6 }],
+      });
+  }
   for (const b of a.bands)
     docs.push({
       kind: 'band',
@@ -117,12 +142,15 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
 /** The site's own pages (sidebar sections), matched in both languages. */
 const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
   ['/start', 'startHere', 'begin new welcome intro tour guide radio はじめに'],
-  ['/', 'now', 'home top'],
+  ['/now', 'now', 'home latest'],
+  ['/', 'siteTitle', 'home top front'],
   ['/news', 'news', 'notes blog'],
   ['/songs', 'songs', 'music'],
+  ['/albums', 'albums', 'records releases discography lp ep cd'],
   ['/mixes', 'mixes', 'dj radio'],
   ['/bands', 'bands', ''],
   ['/reads', 'reads', 'links reading'],
+  ['/life-experiments', 'lifeExperiments', 'experiments no haircuts'],
   ['/tags', 'tags', ''],
   ['/catalogue', 'catalogue', 'index all everything'],
   ['/years', 'years', 'archive'],

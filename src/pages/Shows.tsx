@@ -1,15 +1,16 @@
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { Crumbs, titleOf } from '../components/bits';
 import ShowList from '../components/ShowList';
-import { useLang, useT } from '../i18n/lang';
+import { useHref, useLang, useT } from '../i18n/lang';
 
 /** Every show, newest first: filter by band (?band=slug, or a plain name such as Solo) and by text. */
 export default function Shows() {
   const a = useArchive();
   const t = useT();
   const lang = useLang();
+  const href = useHref();
   const [params, setParams] = useSearchParams();
   const band = params.get('band') ?? '';
   const q = params.get('q') ?? '';
@@ -59,6 +60,18 @@ export default function Shows() {
               : `${years[0]}–${years.at(-1)} · ${all.length} shows · ${venues.size} venues · ${cities.size} cities`}
           </p>
         )}
+        <p className="shows-intro">
+          {lang === 'ja' ? (
+            <>
+              自分が出演したライブだけの記録です。どのバンドも、僕抜きでやったライブはここに載っていません。記録が残っているものだけなので、抜けているライブも確実にあります。僕のライブを観た記憶があれば、ぜひ<Link to={href('/contact')}>教えてください</Link>！
+            </>
+          ) : (
+            <>
+              This list reflects my personal performance history only: all the groups listed have played other shows without me, which aren’t listed. These are
+              only the shows I have a record of, and some are definitely missing. If you remember seeing me play, please <Link to={href('/contact')}>let me know</Link>!
+            </>
+          )}
+        </p>
       </header>
 
       <div className="shows-controls">

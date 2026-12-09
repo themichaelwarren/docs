@@ -109,6 +109,11 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
           <Branch id="songs" label={t.songs} to="/songs" count={a.songs.length}>
             {shelf('songs', a.songs)}
           </Branch>
+          {(a.albums?.length ?? 0) > 0 && (
+            <Branch id="albums" label={t.albums} to="/albums" count={a.albums!.length}>
+              {shelf('albums', a.albums!)}
+            </Branch>
+          )}
           <Branch id="mixes" label={t.mixes} to="/mixes" count={a.mixes.length}>
             {shelf('mixes', a.mixes)}
           </Branch>

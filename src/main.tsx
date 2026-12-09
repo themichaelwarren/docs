@@ -7,12 +7,12 @@ import { preferredLang } from './i18n/lang';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import StartHere from './pages/StartHere';
-import { Bands, Mixes, News, Reads, Songs } from './pages/Shelves';
+import { Albums, Bands, Mixes, News, Reads, Songs } from './pages/Shelves';
 import Shows from './pages/Shows';
 import WentTo from './pages/WentTo';
 import Splash from './pages/Splash';
 import LifeExperiments from './pages/LifeExperiments';
-import { BandDetail, MixDetail, NewsDetail, SongDetail } from './pages/Detail';
+import { AlbumDetail, BandDetail, MixDetail, NewsDetail, SongDetail } from './pages/Detail';
 import { Catalogue, TagPage, TagsIndex, YearPage, YearsIndex } from './pages/Index';
 import { About, Contact } from './pages/Static';
 import NotFound from './pages/NotFound';
@@ -65,6 +65,8 @@ w.__tmwRoot.render(
                 <Route path="news/:slug" element={<NewsDetail />} />
                 <Route path="songs" element={<Songs />} />
                 <Route path="songs/:slug" element={<SongDetail />} />
+                <Route path="albums" element={<Albums />} />
+                <Route path="albums/:slug" element={<AlbumDetail />} />
                 <Route path="mixes" element={<Mixes />} />
                 <Route path="mixes/:slug" element={<MixDetail />} />
                 <Route path="bands" element={<Bands />} />

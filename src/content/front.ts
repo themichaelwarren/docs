@@ -18,6 +18,7 @@ export const BUILT_IN: Record<string, [string, string]> = {
   '/now': ['Now', 'いま'],
   '/news': ['News', 'ニュース'],
   '/songs': ['Songs', '曲'],
+  '/albums': ['Albums', 'アルバム'],
   '/mixes': ['Mixes', 'ミックス'],
   '/bands': ['Bands', 'バンド'],
   '/shows': ['Shows', 'ライブ'],
@@ -41,7 +42,7 @@ export function frontLinks(a: Archive, ja: boolean) {
   const list = a.site.front_links?.length ? a.site.front_links : DEFAULT_FRONT;
   return list
     .filter((l) => l.on !== false && l.to.trim())
-    .filter((l) => !(l.to === '/shows' && !a.shows?.length) && !(l.to === '/went-to' && !a.went?.length))
+    .filter((l) => !(l.to === '/shows' && !a.shows?.length) && !(l.to === '/went-to' && !a.went?.length) && !(l.to === '/albums' && !a.albums?.length))
     .map((l) => {
       const to = l.to === 'instagram' ? a.site.instagram || 'https://instagram.com/themichaelwarren' : l.to.trim();
       const own = (ja && l.label_ja?.trim()) || l.label?.trim();
