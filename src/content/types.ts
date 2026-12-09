@@ -155,6 +155,21 @@ export interface Thought {
   by: string;
 }
 
+/** Someone on the Hero Wall (the sheet's heroes tab): heroes, and the teachers among them. */
+export interface Hero {
+  accession: string; // HERO-001
+  name: string;
+  name_ja: string;
+  group: string; // 'teachers' or empty (heroes)
+  years: string; // e.g. 1956–2011
+  image: string;
+  note: string; // markdown
+  note_ja: string;
+  credit: string; // photo credit
+  credit_url: string; // where the photo came from
+  order: number;
+}
+
 export interface Archive {
   generated: string;
   source: string;
@@ -177,6 +192,8 @@ export interface Archive {
   images?: Picture[];
   /** Lines for the front page, one picked at random. Optional. */
   thoughts?: Thought[];
+  /** The Hero Wall, in its own order. Optional. */
+  heroes?: Hero[];
 }
 
 export type Entry = Song | Mix | Album | Band | NewsPost;

@@ -4,7 +4,7 @@
  * matched by header name, so they can be reordered (or extra columns added)
  * in the sheet without breaking anything.
  */
-import type { Album, Archive, Band, Mix, NewsPost, Read, Show, Song, Track, Picture, Thought, Went } from '../src/content/types';
+import type { Album, Archive, Hero, Band, Mix, NewsPost, Read, Show, Song, Track, Picture, Thought, Went } from '../src/content/types';
 import type { Grid } from './google.ts';
 
 export const TABS = {
@@ -20,6 +20,7 @@ export const TABS = {
   went: ['accession', 'date', 'artists', 'venue', 'city', 'link', 'notes', 'published', 'added', 'updated'], // concerts gone to; optional
   images: ['accession', 'image', 'caption', 'caption_ja', 'published', 'added', 'updated'], // front-page backgrounds; optional
   thoughts: ['accession', 'text', 'text_ja', 'by', 'published', 'added', 'updated'], // lines for the front page, one at random; optional
+  heroes: ['accession', 'name', 'name_ja', 'group', 'years', 'image', 'note', 'note_ja', 'credit', 'credit_url', 'order', 'published', 'added', 'updated'], // the Hero Wall; optional
   tags: ['tag', 'ja'], // Japanese names for tags; optional, added by the admin on first save
   messages: ['id', 'received', 'name', 'email', 'topic', 'message', 'lang', 'page', 'status'], // the Contact form; private, created on the first message
 } as const;
@@ -27,7 +28,7 @@ export const TABS = {
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
 /** Tabs a sheet may not have yet: read one by one, so a missing one doesn't break the rest. */
-export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums'];
+export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes'];
 /** Tabs every sheet has. Messages are private and never go into the public archive. */
 export const CORE_TABS = TAB_NAMES.filter((t) => !OPTIONAL_TABS.includes(t) && t !== 'messages');
 
@@ -220,6 +221,23 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     .filter((r) => (r.text ?? '').trim() || (r.text_ja ?? '').trim())
     .map((r) => ({ accession: r.accession, text: (r.text ?? '').trim(), text_ja: (r.text_ja ?? '').trim(), by: (r.by ?? '').trim() }));
 
+  const heroes: Hero[] = pick('heroes')
+    .filter((r) => (r.name ?? '').trim())
+    .map((r, i) => ({
+      accession: r.accession,
+      name: r.name.trim(),
+      name_ja: (r.name_ja ?? '').trim(),
+      group: (r.group ?? '').trim().toLowerCase(),
+      years: (r.years ?? '').trim(),
+      image: (r.image ?? '').trim(),
+      note: r.note ?? '',
+      note_ja: r.note_ja ?? '',
+      credit: (r.credit ?? '').trim(),
+      credit_url: (r.credit_url ?? '').trim(),
+      order: Number(r.order) || 1000 + i,
+    }))
+    .sort((a, b) => a.order - b.order);
+
   const tags_ja = Object.fromEntries(
     gridToRows(grids.tags ?? [])
       .filter((r) => r.tag && r.ja)
@@ -249,11 +267,12 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     went,
     images,
     thoughts,
+    heroes,
   };
 }
 
 /** Archive → sheet tabs (used once, to seed the sheet from seed.json). */
-export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums'>, Grid> {
+export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums' | 'heroes'>, Grid> {
   const j = (t: string[]) => t.join(', ');
   return {
     songs: rowsToGrid(

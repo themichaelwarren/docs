@@ -130,6 +130,7 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
           {(a.went?.length ?? 0) > 0 && <Branch id="went" label={t.wentTo} to="/went-to" count={a.went!.length} />}
           <Branch id="reads" label={t.reads} to="/reads" count={a.reads.length} />
           <Branch id="life" label={t.lifeExperiments} to="/life-experiments" />
+          {(a.heroes?.length ?? 0) > 0 && <Branch id="heroes" label={t.heroWall} to="/heroes" count={a.heroes!.length} />}
           <Branch id="tags" label={t.tags} to="/tags" count={tags.length}>
             {tags
               .filter(([, n]) => n > 1)

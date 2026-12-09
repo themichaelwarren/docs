@@ -13,6 +13,7 @@ import WentAdmin from './WentAdmin';
 import ImagesAdmin from './ImagesAdmin';
 import ThoughtsAdmin from './ThoughtsAdmin';
 import FrontAdmin from './FrontAdmin';
+import HeroesAdmin from './HeroesAdmin';
 import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/Shortcuts';
 import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
@@ -317,6 +318,10 @@ export default function AdminApp() {
             <span>Went to</span>
             {data && <span className="count">{data.archive.went?.length ?? 0}</span>}
           </NavLink>
+          <NavLink to="/admin/heroes" {...keyTip('The Hero Wall, teachers included')}>
+            <span>Heroes</span>
+            {data && <span className="count">{data.archive.heroes?.length ?? 0}</span>}
+          </NavLink>
           <NavLink to="/admin/front" {...keyTip('Front page: links and background')}>
             <span>Front page</span>
           </NavLink>
@@ -410,6 +415,7 @@ export default function AdminApp() {
             <Route path="shows/:acc" element={<ShowsAdmin data={data} onSaved={reload} />} />
             <Route path="went" element={<WentAdmin data={data} onSaved={reload} />} />
             <Route path="went/:acc" element={<WentAdmin data={data} onSaved={reload} />} />
+            <Route path="heroes" element={<HeroesAdmin data={data} onSaved={reload} />} />
             <Route path="front" element={<FrontAdmin data={data} onSaved={reload} />} />
             <Route path="images" element={<ImagesAdmin data={data} onSaved={reload} />} />
             <Route path="thoughts" element={<ThoughtsAdmin data={data} onSaved={reload} />} />

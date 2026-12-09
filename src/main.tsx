@@ -12,6 +12,7 @@ import Shows from './pages/Shows';
 import WentTo from './pages/WentTo';
 import Splash from './pages/Splash';
 import LifeExperiments from './pages/LifeExperiments';
+import Heroes from './pages/Heroes';
 import { AlbumDetail, BandDetail, MixDetail, NewsDetail, SongDetail } from './pages/Detail';
 import { Catalogue, TagPage, TagsIndex, YearPage, YearsIndex } from './pages/Index';
 import { About, Contact } from './pages/Static';
@@ -74,6 +75,7 @@ w.__tmwRoot.render(
                 <Route path="shows" element={<Shows />} />
                 <Route path="went-to" element={<WentTo />} />
                 <Route path="life-experiments" element={<LifeExperiments />} />
+                <Route path="heroes" element={<Heroes />} />
                 <Route path="reads" element={<Reads />} />
                 <Route path="catalogue" element={<Catalogue />} />
                 <Route path="tags" element={<TagsIndex />} />

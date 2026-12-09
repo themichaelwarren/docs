@@ -15,7 +15,7 @@ export function sitemap(a: Archive): string {
 
   const everything = [...a.mixes, ...a.songs, ...(a.albums ?? []), ...a.news, ...a.bands];
   pages.push({ path: '', lastmod: newest(everything) });
-  for (const p of ['/now', '/start', '/mixes', '/songs', '/albums', '/life-experiments', '/news', '/bands', '/shows', '/went-to', '/reads', '/tags', '/years', '/catalogue', '/about', '/contact']) pages.push({ path: p });
+  for (const p of ['/now', '/start', '/mixes', '/songs', '/albums', '/life-experiments', '/heroes', '/news', '/bands', '/shows', '/went-to', '/reads', '/tags', '/years', '/catalogue', '/about', '/contact']) pages.push({ path: p });
   for (const e of everything) pages.push({ path: pathOf(e), lastmod: e.updated });
   for (const [tag] of allTags(a)) pages.push({ path: tagPath(tag) });
   const years = new Set([...a.mixes, ...a.songs, ...a.news].map((e) => e.date.slice(0, 4)).filter((y) => /^\d{4}$/.test(y)));
