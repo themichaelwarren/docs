@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { CheckIcon, LinkIcon, MoreIcon, PauseIcon, PlayIcon, PlayLaterIcon, PlayNextIcon, PodcastIcon, SearchIcon, ShareIcon } from './icons';
@@ -107,6 +107,8 @@ export interface MenuItem {
   icon: React.ReactNode;
   label: string;
   hint?: string;
+  /** 'out' items leave the site (searches elsewhere): grouped below a line, with ↗ */
+  group?: 'out';
   /** Do it; return a short "done" message to flash on the button (✓ …) */
   onSelect: () => string | void | Promise<string | void>;
 }
@@ -178,7 +180,7 @@ export function PopMenu({ label, menuLabel, className = 'more-btn', items, child
           e.stopPropagation();
           if (at) return setAt(null);
           const r = e.currentTarget.getBoundingClientRect();
-          const up = r.bottom + 60 * items.length + 20 > window.innerHeight;
+          const up = r.bottom + 40 * items.length + 30 > window.innerHeight;
           // Open rightward from the button when there's room, else leftward from its right edge
           const fromLeft = r.left + 250 < window.innerWidth;
           setAt({ y: up ? window.innerHeight - r.top + 6 : r.bottom + 6, x: fromLeft ? r.left : Math.max(8, window.innerWidth - r.right), fromLeft, up });
@@ -192,14 +194,18 @@ export function PopMenu({ label, menuLabel, className = 'more-btn', items, child
       {at &&
         createPortal(
           <div ref={pop} className="queue-pop" role="menu" aria-label={menuLabel} style={{ [at.up ? 'bottom' : 'top']: at.y, [at.fromLeft ? 'left' : 'right']: at.x }}>
-            {items.map((it) => (
-              <button key={it.label} role="menuitem" onClick={() => choose(it)}>
-                {it.icon}
-                <span className="sp-text">
-                  <span className="sp-label">{it.label}</span>
-                  {it.hint && <span className="sp-hint">{it.hint}</span>}
-                </span>
-              </button>
+            {items.map((it, i) => (
+              <Fragment key={it.label}>
+                {it.group === 'out' && items[i - 1] && items[i - 1].group !== 'out' && <hr className="pop-sep" role="separator" />}
+                <button role="menuitem" className={it.group === 'out' ? 'is-out' : undefined} onClick={() => choose(it)}>
+                  {it.icon}
+                  <span className="sp-text">
+                    <span className="sp-label">{it.label}</span>
+                    {it.hint && <span className="sp-hint">{it.hint}</span>}
+                  </span>
+                  {it.group === 'out' && <span className="pop-out" aria-hidden="true">↗</span>}
+                </button>
+              </Fragment>
             ))}
           </div>,
           document.body,
@@ -218,8 +224,8 @@ export function QueueMenu({ entry }: { entry: Playable }) {
       label={t.more}
       menuLabel={titleOf(entry, lang)}
       items={[
-        { icon: <PlayNextIcon />, label: t.playNextLabel, hint: t.playNextHint, onSelect: () => (p.enqueueNext(toItem(entry, lang)), t.queuedNext) },
-        { icon: <PlayLaterIcon />, label: t.playLater, hint: t.playLaterHint, onSelect: () => (p.enqueue(toItem(entry, lang)), t.queuedLater) },
+        { icon: <PlayNextIcon />, label: t.playNextLabel, onSelect: () => (p.enqueueNext(toItem(entry, lang)), t.queuedNext) },
+        { icon: <PlayLaterIcon />, label: t.playLater, onSelect: () => (p.enqueue(toItem(entry, lang)), t.queuedLater) },
       ]}
     >
       <MoreIcon />
@@ -235,8 +241,8 @@ export function TrackMenu({ item, link, find }: { item: PlayerItem | null; link:
   const items: MenuItem[] = [];
   if (item) {
     items.push(
-      { icon: <PlayNextIcon />, label: t.playNextLabel, hint: t.playNextHint, onSelect: () => (p.enqueueNext(item), t.queuedNext) },
-      { icon: <PlayLaterIcon />, label: t.playLater, hint: t.playLaterHint, onSelect: () => (p.enqueue(item), t.queuedLater) },
+      { icon: <PlayNextIcon />, label: t.playNextLabel, onSelect: () => (p.enqueueNext(item), t.queuedNext) },
+      { icon: <PlayLaterIcon />, label: t.playLater, onSelect: () => (p.enqueue(item), t.queuedLater) },
     );
   }
   items.push({ icon: <LinkIcon />, label: t.copyTrackLink, onSelect: async () => (await copyText(new URL(link, location.origin).href), t.linkCopied) });
@@ -244,9 +250,9 @@ export function TrackMenu({ item, link, find }: { item: PlayerItem | null; link:
     const q = encodeURIComponent(find);
     const go = (url: string) => () => void window.open(url, '_blank', 'noopener');
     items.push(
-      { icon: <SearchIcon />, label: t.findYouTube, onSelect: go(`https://www.youtube.com/results?search_query=${q}`) },
-      { icon: <SearchIcon />, label: t.findApple, onSelect: go(`https://music.apple.com/search?term=${q}`) },
-      { icon: <SearchIcon />, label: t.findSongLink, hint: t.findSongLinkHint, onSelect: go(`/api/songlink?q=${q}`) },
+      { icon: <SearchIcon />, group: 'out', label: t.findYouTube, onSelect: go(`https://www.youtube.com/results?search_query=${q}`) },
+      { icon: <SearchIcon />, group: 'out', label: t.findApple, onSelect: go(`https://music.apple.com/search?term=${q}`) },
+      { icon: <SearchIcon />, group: 'out', label: t.findSongLink, onSelect: go(`/api/songlink?q=${q}`) },
     );
   }
   return (

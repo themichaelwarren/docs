@@ -266,21 +266,25 @@ async function songlink(req: Request, url: URL, ctx: ExecutionContext) {
   const q = (url.searchParams.get('q') ?? '').trim().slice(0, 200);
   if (!q) return new Response('Missing q', { status: 400 });
   const country = String((req as { cf?: { country?: string } }).cf?.country ?? 'US').toLowerCase();
-  const key = new Request(`https://songlink.cache/${country}?q=${encodeURIComponent(q.toLowerCase())}`);
+  const key = new Request(`https://songlink.cache/v2/${country}?q=${encodeURIComponent(q.toLowerCase())}`);
   const hit = await caches.default.match(key);
   if (hit) return hit;
   let to = `https://music.apple.com/search?term=${encodeURIComponent(q)}`;
+  let found = '';
+  let why = '';
   try {
-    const res = await fetch(`https://itunes.apple.com/search?entity=song&limit=1&country=${country}&term=${encodeURIComponent(q)}`);
-    if (res.ok) {
-      const found = ((await res.json()) as { results?: { trackViewUrl?: string }[] }).results?.[0]?.trackViewUrl;
-      if (found) to = `https://song.link/${found.replace(/[?&]uo=\d+/, '')}`;
-    }
-  } catch {
-    // Apple didn't answer: the search page is still somewhere to start
+    const res = await fetch(`https://itunes.apple.com/search?entity=song&limit=1&country=${country}&term=${encodeURIComponent(q)}`, {
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; archive-songlink/1.0)', accept: 'application/json' },
+    });
+    why = `itunes ${res.status}`;
+    if (res.ok) found = ((JSON.parse(await res.text()) as { results?: { trackViewUrl?: string }[] }).results?.[0]?.trackViewUrl) ?? '';
+  } catch (err) {
+    why = `itunes error ${(err as Error).message}`; // Apple didn't answer: the search page is still somewhere to start
   }
-  const out = new Response(null, { status: 302, headers: { location: to, 'cache-control': 'public, max-age=604800' } });
-  ctx.waitUntil(caches.default.put(key, out.clone()));
+  if (found) to = `https://song.link/${found.replace(/[?&]uo=\d+/, '')}`;
+  // Only a match is kept for a week; a miss is tried again next time
+  const out = new Response(null, { status: 302, headers: { location: to, 'cache-control': found ? 'public, max-age=604800' : 'no-store', 'x-songlink': why } });
+  if (found) ctx.waitUntil(caches.default.put(key, out.clone()));
   return out;
 }
 

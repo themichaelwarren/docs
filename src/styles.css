@@ -3664,11 +3664,13 @@ body.is-col-resizing iframe {
 .queue-pop {
   position: fixed;
   z-index: 200;
-  width: min(15rem, calc(100vw - 1rem));
+  width: max-content;
+  min-width: 11rem;
+  max-width: calc(100vw - 1rem);
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.3rem;
+  gap: 0.05rem;
+  padding: 0.25rem;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -3678,21 +3680,35 @@ body.is-col-resizing iframe {
 .queue-pop button {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.5rem 0.6rem;
+  gap: 0.55rem;
+  padding: 0.35rem 0.55rem;
   background: none;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
+  font-size: 0.88rem;
   text-align: left;
   color: var(--head);
   font: inherit;
   cursor: pointer;
 }
 .queue-pop button svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   color: var(--link);
+}
+.queue-pop .pop-sep {
+  margin: 0.2rem 0.4rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.queue-pop .sp-text {
+  flex: 1;
+}
+.queue-pop .pop-out {
+  color: var(--dim);
+  opacity: 0.6;
+  margin-left: 0.8rem;
 }
 .queue-pop button:hover,
 .queue-pop button:focus-visible {
