@@ -551,6 +551,15 @@ td {
   margin-left: 0.8rem;
   font-weight: normal;
 }
+/* The artist keeps a fair share of the row, so a long title can't squeeze it to one word a line */
+.tracks .tr-artist {
+  width: 28%;
+}
+@media (max-width: 40rem) {
+  .tracks .tr-artist {
+    width: 32%;
+  }
+}
 /* A mix's column names stay in view under the top bar while a long list scrolls */
 .tracks thead th {
   position: sticky;

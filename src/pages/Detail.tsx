@@ -162,7 +162,7 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                   <th className="acc">
                     <span className="sr-only">#</span>
                   </th>
-                  <th>{t.colArtist}</th>
+                  <th className="tr-artist">{t.colArtist}</th>
                   <th>{t.colTitle}</th>
                   <th className="time">{m.tracks.some((x) => x.time) && t.colTime}</th>
                   <th className="track-more">
@@ -178,7 +178,7 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                 return (
                   <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}`}>
                     <td className="acc">{String(tr.n).padStart(2, '0')}</td>
-                    {artists && <td>{tr.artist}</td>}
+                    {artists && <td className="tr-artist">{tr.artist}</td>}
                     <td>{tr.title}</td>
                     <td className="time">
                       {m.audio && starts.get(tr.n) ? (
