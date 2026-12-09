@@ -30,6 +30,7 @@ export const BUILT_IN: Record<string, [string, string]> = {
   '/mixes/1000': ['1,000 Songs', '1,000曲'],
   '/life-experiments': ['Life Experiments', '生活実験'],
   '/heroes': ['Hero Wall', 'ヒーローの壁'],
+  '/projects': ['Projects', 'プロジェクト'],
   '/tags': ['Tags', 'タグ'],
   '/catalogue': ['Index', '索引'],
   '/contact': ['Contact', 'お問い合わせ'],
@@ -44,6 +45,7 @@ export const isOutside = (to: string) => /^https?:\/\//.test(to);
 export function pageNames(a: Archive): Map<string, [string, string]> {
   const out = new Map<string, [string, string]>(Object.entries(BUILT_IN));
   for (const e of allEntries(a)) if (!out.has(pathOf(e))) out.set(pathOf(e), [e.title, e.title_ja || e.title]);
+  for (const p of a.projects ?? []) out.set(`/projects/${p.slug}`, [p.title, p.title_ja || p.title]);
   return out;
 }
 
@@ -53,7 +55,7 @@ export function frontLinks(a: Archive, ja: boolean) {
   const names = pageNames(a);
   return list
     .filter((l) => l.on !== false && l.to.trim())
-    .filter((l) => !(l.to === '/shows' && !a.shows?.length) && !(l.to === '/went-to' && !a.went?.length) && !(l.to === '/albums' && !a.albums?.length) && !(l.to === '/heroes' && !a.heroes?.length))
+    .filter((l) => !(l.to === '/shows' && !a.shows?.length) && !(l.to === '/went-to' && !a.went?.length) && !(l.to === '/albums' && !a.albums?.length) && !(l.to === '/heroes' && !a.heroes?.length) && !(l.to === '/projects' && !a.projects?.length))
     .map((l) => {
       const to = l.to === 'instagram' ? a.site.instagram || 'https://instagram.com/themichaelwarren' : l.to.trim();
       const own = (ja && l.label_ja?.trim()) || l.label?.trim();

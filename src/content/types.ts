@@ -160,6 +160,29 @@ export interface Thought {
   by: string;
 }
 
+/** A project (the sheet's projects tab): a festival, a website, anything bigger than one record, told as a case study. */
+export interface Project {
+  accession: string;
+  slug: string;
+  title: string;
+  title_ja: string;
+  years: string; // "2012–2019"
+  role: string; // what I did: "Organiser"
+  role_ja: string;
+  summary: string; // one or two lines, for the card and the top of the page
+  summary_ja: string;
+  image: string; // cover
+  link: string; // its own site, if it has one
+  band: string; // band slug, when it's about one of the bands
+  tags: string[]; // shared with songs, mixes, news… to list what's related
+  body: string; // the case study, Markdown with pictures
+  body_ja: string;
+  gallery: string[]; // more photos, shown as a strip under the text
+  order: number;
+  added: string | null;
+  updated: string | null;
+}
+
 /** Someone on the Hero Wall (the sheet's heroes tab): heroes, and the teachers among them. */
 export interface Hero {
   accession: string; // HERO-001
@@ -199,6 +222,8 @@ export interface Archive {
   thoughts?: Thought[];
   /** The Hero Wall, in its own order. Optional. */
   heroes?: Hero[];
+  /** Projects, as case studies. Optional: older caches and the seed have none. */
+  projects?: Project[];
 }
 
 export type Entry = Song | Mix | Album | Band | NewsPost;

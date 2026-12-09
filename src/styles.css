@@ -5491,3 +5491,34 @@ body.is-col-resizing iframe {
 /* About: what I'm up to now, above the photo */
 .about-now { margin: 0.5rem 0 1.75rem; max-width: 46rem; }
 .about-now h2 { margin: 0 0 0.4rem; }
+
+/* ---------- Projects ---------- */
+.project-grid { list-style: none; padding: 0; margin: 1rem 0 2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1.75rem 1.25rem; }
+.project-card { display: flex; flex-direction: column; gap: 0.3rem; text-decoration: none; color: var(--text); }
+.project-cover { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--border); border: 1px solid var(--border); }
+.project-cover img, .project-cover .noart { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+.project-card:hover .project-cover img { transform: scale(1.03); }
+.project-title { color: var(--head); font-weight: 500; margin-top: 0.35rem; }
+.project-card:hover .project-title { color: var(--link); }
+.project-sum { color: var(--text); line-height: 1.5; }
+.project-head { margin: 0.5rem 0 1.5rem; max-width: 46rem; }
+.project-head h1 { margin: 1rem 0 0.2rem; }
+/* the cover, cropped wide; click for the whole picture */
+img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.project-facts { color: var(--dim); margin: 0.4rem 0 0.8rem; }
+.project-summary { font-size: 1.08rem; line-height: 1.6; margin: 0; }
+.project-body { max-width: 46rem; line-height: 1.75; }
+.project-body img { display: block; max-width: 100%; height: auto; margin: 1.5rem 0; }
+.project-gallery { list-style: none; padding: 0; margin: 0.5rem 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.5rem; }
+.project-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+
+/* Admin: Markdown with images, and photo strips */
+.md-field textarea { width: 100%; }
+.md-field-tools { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline; margin-top: 0.25rem; }
+.md-field-tools label { cursor: pointer; }
+.md-field-tools .is-busy { cursor: progress; opacity: 0.7; }
+.gallery-field ul { list-style: none; padding: 0; margin: 0 0 0.4rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.gallery-field li { width: 7rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.gallery-field img { width: 7rem; height: 7rem; object-fit: cover; display: block; border: 1px solid var(--border); }
+.gallery-tools { display: flex; justify-content: space-between; }
+.gallery-field label { cursor: pointer; }

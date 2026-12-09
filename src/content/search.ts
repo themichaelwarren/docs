@@ -114,6 +114,20 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
         { text: both(h.note, h.note_ja), weight: 1 },
       ],
     });
+  for (const p of a.projects ?? [])
+    docs.push({
+      kind: 'page',
+      title: (lang === 'ja' && p.title_ja) || p.title,
+      sub: [STRINGS[lang].projects, p.years].filter(Boolean).join(' · '),
+      href: `/projects/${p.slug}`,
+      accession: p.accession,
+      fields: [
+        { text: `${p.title} ${p.title_ja}`, weight: 10 },
+        { text: `${p.role} ${p.role_ja} ${p.tags.join(' ')}`, weight: 3 },
+        { text: both(p.summary, p.summary_ja), weight: 2 },
+        { text: both(p.body, p.body_ja), weight: 1 },
+      ],
+    });
   for (const b of a.bands)
     docs.push({
       kind: 'band',
@@ -164,6 +178,7 @@ const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
   ['/reads', 'reads', 'links reading'],
   ['/life-experiments', 'lifeExperiments', 'experiments no haircuts'],
   ['/heroes', 'heroWall', 'heroes teachers inspiration'],
+  ['/projects', 'projects', 'work case studies festival website made'],
   ['/tags', 'tags', ''],
   ['/catalogue', 'catalogue', 'index all everything'],
   ['/years', 'years', 'archive'],

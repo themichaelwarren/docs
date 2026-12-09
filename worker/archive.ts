@@ -4,7 +4,7 @@
  * matched by header name, so they can be reordered (or extra columns added)
  * in the sheet without breaking anything.
  */
-import type { Album, Archive, Hero, Band, Mix, NewsPost, Read, Show, Song, Track, Picture, Thought, Went } from '../src/content/types';
+import type { Album, Archive, Hero, Project, Band, Mix, NewsPost, Read, Show, Song, Track, Picture, Thought, Went } from '../src/content/types';
 import type { Grid } from './google.ts';
 
 export const TABS = {
@@ -20,6 +20,7 @@ export const TABS = {
   went: ['accession', 'date', 'artists', 'venue', 'city', 'link', 'notes', 'published', 'added', 'updated'], // concerts gone to; optional
   images: ['accession', 'image', 'caption', 'caption_ja', 'published', 'added', 'updated'], // front-page backgrounds; optional
   thoughts: ['accession', 'text', 'text_ja', 'by', 'published', 'added', 'updated'], // lines for the front page, one at random; optional
+  projects: ['accession', 'slug', 'title', 'title_ja', 'years', 'role', 'role_ja', 'summary', 'summary_ja', 'image', 'link', 'band', 'tags', 'body', 'body_ja', 'gallery', 'order', 'published', 'added', 'updated'], // case studies; optional
   heroes: ['accession', 'name', 'name_ja', 'group', 'years', 'image', 'note', 'note_ja', 'credit', 'credit_url', 'order', 'published', 'added', 'updated'], // the Hero Wall; optional
   tags: ['tag', 'ja'], // Japanese names for tags; optional, added by the admin on first save
   messages: ['id', 'received', 'name', 'email', 'topic', 'message', 'lang', 'page', 'status'], // the Contact form; private, created on the first message
@@ -28,7 +29,7 @@ export const TABS = {
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
 /** Tabs a sheet may not have yet: read one by one, so a missing one doesn't break the rest. */
-export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes'];
+export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes', 'projects'];
 /** Tabs every sheet has. Messages are private and never go into the public archive. */
 export const CORE_TABS = TAB_NAMES.filter((t) => !OPTIONAL_TABS.includes(t) && t !== 'messages');
 
@@ -239,6 +240,31 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     }))
     .sort((a, b) => a.order - b.order);
 
+  const projects: Project[] = pick('projects')
+    .filter((r) => (r.title ?? '').trim())
+    .map((r, i) => ({
+      accession: r.accession,
+      slug: r.slug,
+      title: r.title.trim(),
+      title_ja: (r.title_ja ?? '').trim(),
+      years: (r.years ?? '').trim(),
+      role: (r.role ?? '').trim(),
+      role_ja: (r.role_ja ?? '').trim(),
+      summary: r.summary ?? '',
+      summary_ja: r.summary_ja ?? '',
+      image: (r.image ?? '').trim(),
+      link: (r.link ?? '').trim(),
+      band: (r.band ?? '').trim(),
+      tags: tags(r.tags ?? ''),
+      body: r.body ?? '',
+      body_ja: r.body_ja ?? '',
+      gallery: (r.gallery ?? '').split(/\s+/).filter((u) => /^https?:\/\//.test(u)),
+      order: (r.order ?? '').trim() !== '' && Number.isFinite(Number(r.order)) ? Number(r.order) : 1000 + i,
+      added: nullable(r.added ?? ''),
+      updated: nullable(r.updated ?? ''),
+    }))
+    .sort((a, b) => a.order - b.order);
+
   const tags_ja = Object.fromEntries(
     gridToRows(grids.tags ?? [])
       .filter((r) => r.tag && r.ja)
@@ -269,11 +295,12 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     images,
     thoughts,
     heroes,
+    projects,
   };
 }
 
 /** Archive → sheet tabs (used once, to seed the sheet from seed.json). */
-export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums' | 'heroes'>, Grid> {
+export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums' | 'heroes' | 'projects'>, Grid> {
   const j = (t: string[]) => t.join(', ');
   return {
     songs: rowsToGrid(

@@ -14,13 +14,14 @@ import ImagesAdmin from './ImagesAdmin';
 import ThoughtsAdmin from './ThoughtsAdmin';
 import FrontAdmin from './FrontAdmin';
 import HeroesAdmin from './HeroesAdmin';
+import { GalleryField, MarkdownField } from './MediaFields';
 import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/Shortcuts';
 import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
 import { useTheme, type Theme } from '../components/theme';
 import { api, clearToken, getToken, GOOGLE_CLIENT_ID, onAuthExpired, parseTracklist, setToken, tokenExpiry, upload, uploadThumbs } from './api';
 
-type Tab = 'news' | 'songs' | 'albums' | 'mixes' | 'bands' | 'reads';
+type Tab = 'news' | 'songs' | 'albums' | 'mixes' | 'bands' | 'projects' | 'reads';
 /** Tabs whose entries carry a tracklist (in the sheet's tracks tab). */
 const TRACKED: Tab[] = ['mixes', 'albums'];
 type Row = Record<string, string>;
@@ -35,6 +36,7 @@ const TAB_LABEL: Record<Tab, string> = {
   albums: 'Albums',
   mixes: 'Mixes',
   bands: 'Bands',
+  projects: 'Projects',
   reads: 'Reads',
 };
 const PUBLIC_PATH: Record<Tab, string> = {
@@ -43,13 +45,14 @@ const PUBLIC_PATH: Record<Tab, string> = {
   albums: 'albums',
   mixes: 'mixes',
   bands: 'bands',
+  projects: 'projects',
   reads: 'reads',
 };
 
 interface Field {
   name: string;
   label: string;
-  type?: 'text' | 'date' | 'textarea' | 'markdown' | 'tags' | 'image' | 'audio' | 'checkbox' | 'number' | 'band' | 'url' | 'choice';
+  type?: 'text' | 'date' | 'textarea' | 'markdown' | 'tags' | 'image' | 'audio' | 'checkbox' | 'number' | 'band' | 'url' | 'choice' | 'gallery';
   options?: string[];
   hint?: string;
   ja?: boolean;
@@ -123,6 +126,23 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'description', label: 'Description', type: 'markdown' },
     { name: 'description_ja', label: '説明', type: 'markdown', ja: true },
     { name: 'url', label: 'Website', type: 'url' },
+  ],
+  projects: [
+    { name: 'title', label: 'Title' },
+    { name: 'title_ja', label: 'タイトル', ja: true },
+    { name: 'years', label: 'Years', hint: 'e.g. 2012–2019, or 2025–' },
+    { name: 'role', label: 'My part', hint: 'e.g. Organiser, Design and build' },
+    { name: 'role_ja', label: '担当', ja: true },
+    { name: 'image', label: 'Cover', type: 'image' },
+    { name: 'link', label: 'Its own site', type: 'url' },
+    { name: 'band', label: 'Band', type: 'band', hint: 'If it’s about one of the bands: their page links back here.' },
+    { name: 'summary', label: 'Summary', type: 'textarea', hint: 'A line or two, for the card and the top of the page.' },
+    { name: 'summary_ja', label: '概要', type: 'textarea', ja: true },
+    { name: 'body', label: 'The story', type: 'markdown', hint: 'Markdown. What it was, what I did, how it went. Insert images anywhere.' },
+    { name: 'body_ja', label: '本文', type: 'markdown', ja: true },
+    { name: 'gallery', label: 'More photos', type: 'gallery', hint: 'Shown as a strip under the story.' },
+    { name: 'tags', label: 'Tags', type: 'tags', hint: 'Songs, mixes, albums and news with any of these tags are listed as related.' },
+    { name: 'order', label: 'Order in list', type: 'number' },
   ],
   reads: [
     { name: 'title', label: 'Title' },
@@ -691,7 +711,7 @@ function needs(data: AdminData, tab: Tab, e: Ent): Need[] {
   const out: Need[] = [];
   if (data.published[e.accession] === false) out.push('draft');
   if (tab !== 'reads' && !e.title_ja) out.push('ja');
-  if ((tab === 'songs' || tab === 'mixes' || tab === 'albums') && !e.image) out.push('art');
+  if ((tab === 'songs' || tab === 'mixes' || tab === 'albums' || tab === 'projects') && !e.image) out.push('art');
   if ((tab === 'songs' || tab === 'mixes') && !e.audio) out.push('audio');
   if (tab === 'mixes' && (e.tracks ?? []).some((t: Track) => !isTime(t.time))) out.push('times');
   if (tab === 'mixes' && !(e.tracks ?? []).length) out.push('tracks');
@@ -702,7 +722,7 @@ function needs(data: AdminData, tab: Tab, e: Ent): Need[] {
 type SortKey = 'accession' | 'title' | 'date' | 'updated';
 const SORT_LABEL: Record<SortKey, string> = { date: 'Date', title: 'Title', accession: 'No.', updated: 'Updated' };
 /** Sections with artwork can be shown as a wall of covers as well as the table. */
-const HAS_ART: Tab[] = ['mixes', 'songs', 'albums'];
+const HAS_ART: Tab[] = ['mixes', 'songs', 'albums', 'projects'];
 type ListView = 'table' | 'wall';
 
 /** Sortable, filterable list of one section's entries. */
@@ -1036,7 +1056,7 @@ function List({ data, onSaved }: { data: AdminData; onSaved: () => Promise<void>
 
 /** Header search across every section (and mix tracklists); Enter opens the editor. */
 /** Places and actions the admin search offers before any entries: jump to a section, or start a new entry. */
-const NEW_LABEL: Record<Tab, string> = { news: 'News post', songs: 'Song', albums: 'Album', mixes: 'Mix', bands: 'Band', reads: 'Read' };
+const NEW_LABEL: Record<Tab, string> = { news: 'News post', songs: 'Song', albums: 'Album', mixes: 'Mix', bands: 'Band', projects: 'Project', reads: 'Read' };
 const COMMANDS: { tag: string; title: string; sub: string; href: string; words: string }[] = [
   { tag: 'Go', title: 'Dashboard', sub: 'G H', href: '/admin', words: 'home needs attention todo' },
   ...(Object.keys(TAB_LABEL) as Tab[]).map((t) => ({ tag: 'Go', title: TAB_LABEL[t], sub: GO[t[0]] === `/admin/${t}` ? `G ${t[0].toUpperCase()}` : '', href: `/admin/${t}`, words: 'list section' })),
@@ -1317,7 +1337,8 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
   const nav = useNavigate();
   const existing = acc ? entries(data, tab).find((e) => e.accession === acc) : undefined;
   const [row, setRow] = useState<Row>(() => {
-    if (!existing) return { date: today(), published: 'TRUE' };
+    // A new project starts as a draft: it's a page to write before it goes up
+    if (!existing) return { date: today(), published: tab === 'projects' ? 'FALSE' : 'TRUE' };
     const r: Row = {};
     for (const [k, v] of Object.entries(existing)) if (typeof v === 'string' || typeof v === 'number') r[k] = String(v);
     if (Array.isArray((existing as Record<string, unknown>).tags)) r.tags = ((existing as Record<string, unknown>).tags as string[]).join(', ');
@@ -1512,6 +1533,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
               onFile={(file) => doUpload(f.type as 'audio' | 'image', file)}
               uploading={uploading}
               data={data}
+              folder={`${tab}/${slugBase || 'new'}`}
             />
             {up && up.field === f.name && <UploadPanel up={up} onCancel={cancelUpload} />}
             {f.hint && <div className="dim small">{f.hint}</div>}
@@ -1664,6 +1686,7 @@ function FieldInput({
   onFile,
   uploading = false,
   data,
+  folder = 'misc/photo',
 }: {
   f: Field;
   value: string;
@@ -1671,6 +1694,8 @@ function FieldInput({
   onFile: (file: File) => void;
   uploading?: boolean;
   data: AdminData;
+  /** Where photos put into text or a gallery go: images/<folder>-<stamp>.jpg */
+  folder?: string;
 }) {
   const id = `f-${f.name}`;
   switch (f.type) {
@@ -1679,8 +1704,11 @@ function FieldInput({
     case 'number':
       return <input id={id} type="number" value={value} onChange={(e) => onChange(e.target.value)} />;
     case 'textarea':
+      return <textarea id={id} rows={f.name.startsWith('summary') ? 3 : 14} value={value} onChange={(e) => onChange(e.target.value)} lang={f.ja ? 'ja' : undefined} />;
     case 'markdown':
-      return <textarea id={id} rows={f.type === 'textarea' ? 14 : 8} value={value} onChange={(e) => onChange(e.target.value)} lang={f.ja ? 'ja' : undefined} />;
+      return <MarkdownField id={id} rows={f.name.startsWith('body') ? 16 : 8} value={value} onChange={onChange} ja={f.ja} folder={folder} />;
+    case 'gallery':
+      return <GalleryField value={value} onChange={onChange} folder={folder} />;
     case 'choice':
       return (
         <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>

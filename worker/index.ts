@@ -49,8 +49,8 @@ interface Env {
 const MEDIA_BASE = 'https://media.themichaelwarren.com';
 const CONTENT_KEY = 'https://cache.internal/api/content';
 const LAST_GOOD_KEY = 'https://cache.internal/api/content/last-good';
-const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ', shows: 'SHOW', went: 'WENT', images: 'IMG', thoughts: 'TH', albums: 'ALBUM', heroes: 'HERO' };
-const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes'];
+const PREFIX: Partial<Record<TabName, string>> = { songs: 'SONG', mixes: 'MIX', news: 'NEWS', bands: 'BAND', reads: 'READ', shows: 'SHOW', went: 'WENT', images: 'IMG', thoughts: 'TH', albums: 'ALBUM', heroes: 'HERO', projects: 'PROJ' };
+const EDITABLE: TabName[] = ['songs', 'mixes', 'news', 'bands', 'reads', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes', 'projects'];
 /** Tabs whose rows have no title or slug of their own. */
 const UNTITLED: TabName[] = ['reads', 'shows', 'went', 'images', 'thoughts', 'heroes'];
 /** Dated lists (shows played, concerts gone to): rows can be deleted, and the date is checked. */
@@ -531,7 +531,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
     const grids = await readAll(env);
     const a = gridsToArchive(grids, true);
     const published = Object.fromEntries(
-      (['songs', 'mixes', 'news', 'bands', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes'] as const).flatMap((t) => gridToRows(grids[t] ?? []).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
+      (['songs', 'mixes', 'news', 'bands', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes', 'projects'] as const).flatMap((t) => gridToRows(grids[t] ?? []).map((r) => [r.accession, !/^(false|no|0|draft)$/i.test(r.published ?? '')])),
     );
     return json({ archive: a, published });
   }

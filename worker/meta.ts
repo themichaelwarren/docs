@@ -129,6 +129,14 @@ export function pageMeta(a: Archive, pathname: string, search: URLSearchParams):
       ogTitle = titleOf(band, lang);
       description = plain(pick(band, 'description', lang)) || description;
     }
+  } else if (section === 'projects' && slug) {
+    const p = a.projects?.find((x) => x.slug === slug);
+    if (p) {
+      ogTitle = titleOf(p, lang);
+      description = plain(pick(p, 'summary', lang)) || plain(pick(p, 'body', lang)) || description;
+      image = img(p.image || /!\[[^\]]*\]\((\S+?)(?:\s+"[^"]*")?\)/.exec(p.body)?.[1]) ?? image;
+      type = 'article';
+    }
   } else if (section === 'tags' && slug) {
     const tag = decodeURIComponent(slug);
     const name = (lang === 'ja' && a.tags_ja?.[tag]) || tag;

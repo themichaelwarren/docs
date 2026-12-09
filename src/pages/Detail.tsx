@@ -323,6 +323,7 @@ export function BandDetail() {
   const d = pick(b, 'description', lang);
   const songs = a.songs.filter((s) => s.band === b.slug);
   const albums = (a.albums ?? []).filter((x) => x.band === b.slug);
+  const projects = (a.projects ?? []).filter((x) => x.band === b.slug);
   const shows = (a.shows ?? []).filter((s) => s.bands.includes(b.slug));
   return (
     <article>
@@ -340,6 +341,19 @@ export function BandDetail() {
             {t.visit}: {b.url.replace(/^https?:\/\//, '')} ↗
           </a>
         </p>
+      )}
+      {projects.length > 0 && (
+        <section>
+          <h2>{t.projects}</h2>
+          <ul className="index-list">
+            {projects.map((x) => (
+              <li key={x.slug}>
+                <span className="acc">{x.years}</span>
+                <Link to={href(`/projects/${x.slug}`)}>{titleOf(x, lang)}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {albums.length > 0 && (
         <section>

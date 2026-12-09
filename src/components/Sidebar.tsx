@@ -126,6 +126,17 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
               </li>
             ))}
           </Branch>
+          {(a.projects?.length ?? 0) > 0 && (
+            <Branch id="projects" label={t.projects} to="/projects" count={a.projects!.length}>
+              {a.projects!.map((p) => (
+                <li key={p.slug} className="leaf">
+                  <NavLink to={href(`/projects/${p.slug}`)} onClick={onNavigate}>
+                    {titleOf(p, lang)}
+                  </NavLink>
+                </li>
+              ))}
+            </Branch>
+          )}
           {(a.shows?.length ?? 0) > 0 && <Branch id="shows" label={t.shows} to="/shows" count={a.shows!.length} />}
           {(a.went?.length ?? 0) > 0 && <Branch id="went" label={t.wentTo} to="/went-to" count={a.went!.length} />}
           <Branch id="reads" label={t.reads} to="/reads" count={a.reads.length} />
