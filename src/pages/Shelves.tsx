@@ -40,11 +40,11 @@ function useJumpMode(kind: string, year: string | null, letter: string | null): 
 }
 
 /**
- * Under the breadcrumb: a timeline of years (123, newest first) or the alphabet (ABC) to jump to a group;
- * the 123 / ABC switch sits with the view and sort buttons.
+ * Between Play all and the view buttons: a timeline of years (123, newest first) or the alphabet (ABC)
+ * to jump to a group.
  * Always one row: when it doesn't fit it side-scrolls, with ‹ › at the ends and the chosen key kept in view.
  */
-function JumpBar({ all, mode, year, letter }: { all: Playable[]; mode: JumpMode; year: string | null; letter: string | null }) {
+function JumpBar({ all, mode, setMode, year, letter }: { all: Playable[]; mode: JumpMode; setMode: (m: JumpMode) => void; year: string | null; letter: string | null }) {
   const t = useT();
   const [params, setParams] = useSearchParams();
   const go = (k: 'year' | 'letter' | null, v?: string) => {
@@ -89,6 +89,14 @@ function JumpBar({ all, mode, year, letter }: { all: Playable[]; mode: JumpMode;
 
   return (
     <nav className="jump-bar" aria-label={mode === 'abc' ? t.jumpLetter : t.jumpYear}>
+      <span className="seg jump-mode" role="group">
+        <button className={mode === '123' ? 'is-on' : ''} aria-pressed={mode === '123'} onClick={() => setMode('123')} title={t.jumpYear}>
+          123
+        </button>
+        <button className={mode === 'abc' ? 'is-on' : ''} aria-pressed={mode === 'abc'} onClick={() => setMode('abc')} title={t.jumpLetter}>
+          ABC
+        </button>
+      </span>
       <span className={`jump-scroll${edge.l ? ' can-l' : ''}${edge.r ? ' can-r' : ''}`}>
         <button className="jump-arrow is-l" onClick={() => step(-1)} aria-label="‹" tabIndex={-1} hidden={!overflow} disabled={!edge.l}>
           ‹
@@ -162,7 +170,6 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
     <article>
       {/* Always two levels (Mixes / All, Mixes / 2009, Mixes / H), so picking a group doesn't shift the page */}
       <Crumbs trail={[{ label, to: `/${kind}` }, { label: group || t.jumpAll }]} />
-      <JumpBar all={all} mode={jumpMode} year={year} letter={letter} />
       <header className="page-head">
         <h1>
           {label}
@@ -193,15 +200,9 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
         </div>
       </header>
 
+      <JumpBar all={all} mode={jumpMode} setMode={setJumpMode} year={year} letter={letter} />
+
       <div className="shelf-controls" role="toolbar" aria-label={t.viewAs}>
-        <span className="seg jump-mode" role="group" aria-label={t.jumpYear}>
-          <button className={jumpMode === '123' ? 'is-on' : ''} aria-pressed={jumpMode === '123'} onClick={() => setJumpMode('123')} title={t.jumpYear}>
-            123
-          </button>
-          <button className={jumpMode === 'abc' ? 'is-on' : ''} aria-pressed={jumpMode === 'abc'} onClick={() => setJumpMode('abc')} title={t.jumpLetter}>
-            ABC
-          </button>
-        </span>
         <span className="seg" role="group" aria-label={t.viewAs}>
           {VIEWS.map((v) => (
             <button key={v} className={view === v ? 'is-on' : ''} aria-pressed={view === v} onClick={() => setOpt('view', v)}>
