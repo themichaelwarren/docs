@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { GripIcon } from '../components/icons';
-import { tip } from '../components/Shortcuts';
+import { useState } from 'react';
+import { useDragSort } from './useDragSort';
 import { Link } from 'react-router-dom';
 import type { Archive } from '../content/types';
 import { BUILT_IN, DEFAULT_FRONT, type FrontBg, type FrontLink, isOutside, pageNames } from '../content/front';
@@ -27,7 +26,7 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
   const dirty = JSON.stringify([links, bg]) !== saved;
 
   const set = (i: number, patch: Partial<FrontLink>) => setLinks((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
-  // Reorder as in the player's Up next: drag the grip (or ↑/↓ on it). The item lands where k other rows sit above it.
+  // Drag the grip (or ↑/↓ on it) to reorder: see useDragSort
   const moveTo = (from: number, to: number) =>
     setLinks((ls) => {
       if (to < 0 || to >= ls.length || to === from) return ls;
@@ -36,50 +35,7 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
       out.splice(to, 0, it);
       return out;
     });
-  const list = useRef<HTMLOListElement>(null);
-  const [drag, setDrag] = useState<{ from: number; k: number } | null>(null);
-  const overK = (y: number, from: number) => {
-    let k = 0;
-    list.current?.querySelectorAll<HTMLElement>(':scope > li').forEach((r, j) => {
-      if (j === from) return;
-      const b = r.getBoundingClientRect();
-      if (y > b.top + b.height / 2) k++;
-    });
-    return k;
-  };
-  // Near the window's top or bottom edge while dragging, the page scrolls (the list is longer than the screen)
-  const pointerY = useRef(0);
-  const dragRef = useRef(drag);
-  dragRef.current = drag;
-  useEffect(() => {
-    if (!drag) return;
-    let raf = 0;
-    const step = () => {
-      const y = pointerY.current;
-      const edge = 70;
-      const v = y < edge ? -Math.ceil((edge - y) / 5) : y > window.innerHeight - edge ? Math.ceil((y - (window.innerHeight - edge)) / 5) : 0;
-      if (v) {
-        window.scrollBy(0, v);
-        const d = dragRef.current;
-        if (d) {
-          const k = overK(y, d.from);
-          if (k !== d.k) setDrag({ ...d, k });
-        }
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [!!drag]); // eslint-disable-line react-hooks/exhaustive-deps
-  const focusGrip = (i: number) => requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>('.q-grip')[i]?.focus());
-  // The row that shows the drop line, and on which side
-  let lineAt = -1;
-  let lineAfter = false;
-  if (drag && drag.k !== drag.from) {
-    const others = links.map((_, j) => j).filter((j) => j !== drag.from);
-    if (drag.k < others.length) lineAt = others[drag.k];
-    else (lineAt = others[others.length - 1]), (lineAfter = true);
-  }
+  const sort = useDragSort(links.length, moveTo);
   // Every page in the site, for the link box's suggestions: type part of a name or a path and pick one
   const names = pageNames(data.archive);
   const KIND: Record<string, string> = { song: 'Song', mix: 'Mix', album: 'Album', band: 'Band', news: 'News' };
@@ -155,47 +111,16 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
       <p className="dim small">A mix cover’s caption links to its mix.</p>
 
       <h2>Links</h2>
-      <ol className={`front-links${drag ? ' is-dragging' : ''}`} ref={list}>
+      <ol className={`front-links ${sort.listClass}`} ref={sort.list}>
         {links.map((l, i) => {
           const own = l.to === 'instagram' ? ['Instagram', 'Instagram'] : names.get(l.to.trim());
           return (
             <li
               key={i}
-              className={[l.on === false && 'is-off', drag?.from === i && 'is-drag', lineAt === i && (lineAfter ? 'drop-after' : 'drop-before')].filter(Boolean).join(' ')}
+              className={`${l.on === false ? 'is-off' : ''} ${sort.rowClass(i)}`}
             >
               <span className="front-handle">
-                <button
-                  type="button"
-                  className="q-grip"
-                  {...tip('Drag to reorder · ↑/↓ to move')}
-                  onPointerDown={(e) => {
-                    if (e.button !== 0) return;
-                    e.preventDefault();
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    pointerY.current = e.clientY;
-                    setDrag({ from: i, k: i });
-                  }}
-                  onPointerMove={(e) => {
-                    if (!drag) return;
-                    pointerY.current = e.clientY;
-                    const k = overK(e.clientY, drag.from);
-                    if (k !== drag.k) setDrag({ ...drag, k });
-                  }}
-                  onPointerUp={() => {
-                    if (drag) moveTo(drag.from, drag.k);
-                    setDrag(null);
-                  }}
-                  onPointerCancel={() => setDrag(null)}
-                  onKeyDown={(e) => {
-                    const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
-                    if (to < 0 || to >= links.length) return;
-                    e.preventDefault();
-                    moveTo(i, to);
-                    focusGrip(to);
-                  }}
-                >
-                  <GripIcon />
-                </button>
+                {sort.grip(i)}
                 <input type="checkbox" checked={l.on !== false} onChange={(e) => set(i, { on: e.target.checked })} aria-label="Show" title="Show on the front page" />
               </span>
               <input

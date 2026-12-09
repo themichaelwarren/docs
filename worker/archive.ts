@@ -235,7 +235,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
       note_ja: r.note_ja ?? '',
       credit: (r.credit ?? '').trim(),
       credit_url: (r.credit_url ?? '').trim(),
-      order: Number(r.order) || 1000 + i,
+      order: (r.order ?? '').trim() !== '' && Number.isFinite(Number(r.order)) ? Number(r.order) : 1000 + i, // 0 and negatives are real places
     }))
     .sort((a, b) => a.order - b.order);
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Archive, Hero } from '../content/types';
 import Art from '../components/Art';
 import { api, resizeToJpeg, upload, uploadThumbs } from './api';
+import { useDragSort } from './useDragSort';
 
 interface Data {
   archive: Archive;
@@ -19,7 +20,9 @@ type Field = 'name' | 'name_ja' | 'years' | 'note' | 'note_ja' | 'credit' | 'cre
  * (no camera or GPS metadata) before upload.
  */
 export default function HeroesAdmin({ data, onSaved }: { data: Data; onSaved: () => Promise<void> }) {
-  const list = data.archive.heroes ?? [];
+  // While a move saves, the list shows the new order already
+  const [moved, setMoved] = useState<Hero[] | null>(null);
+  const list = moved ?? data.archive.heroes ?? [];
   const on = list.filter((h) => data.published[h.accession] !== false).length;
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -48,23 +51,31 @@ export default function HeroesAdmin({ data, onSaved }: { data: Data; onSaved: ()
     if (await call({ row: { name: name.trim(), order, published: 'FALSE' } }, 'Adding')) setName('');
   };
 
-  // Up/down swaps the two neighbours' order numbers
-  const move = async (i: number, d: -1 | 1) => {
-    const x = list[i], y = list[i + d];
-    if (!x || !y) return;
-    const [ox, oy] = x.order === y.order ? [y.order + d, x.order] : [y.order, x.order];
+  // Drag (or ↑/↓ on the grip) to reorder. The moved hero gets an order number between its new neighbours, so a move is
+  // one save; if the neighbours share a number, everyone is renumbered 10, 20, 30…
+  const moveTo = async (from: number, to: number) => {
+    const next = [...list];
+    const [h] = next.splice(from, 1);
+    next.splice(to, 0, h);
+    const before = next[to - 1], after = next[to + 1];
+    const rows =
+      before && after && before.order === after.order
+        ? next.map((x, j) => ({ accession: x.accession, order: String((j + 1) * 10) })).filter((r, j) => Number(r.order) !== next[j].order)
+        : [{ accession: h.accession, order: String(before && after ? (before.order + after.order) / 2 : before ? before.order + 10 : after.order > 0 ? after.order / 2 : after.order - 10) }];
+    setMoved(next);
     setBusy('Moving');
     setErr(null);
     try {
-      await api('/save', { method: 'POST', body: JSON.stringify({ tab: 'heroes', row: { accession: x.accession, order: String(ox) } }) });
-      await api('/save', { method: 'POST', body: JSON.stringify({ tab: 'heroes', row: { accession: y.accession, order: String(oy) } }) });
+      for (const row of rows) await api('/save', { method: 'POST', body: JSON.stringify({ tab: 'heroes', row }) });
       await onSaved();
     } catch (e) {
       setErr((e as Error).message);
     } finally {
+      setMoved(null);
       setBusy(null);
     }
   };
+  const sort = useDragSort(list.length, moveTo, !!busy);
 
   const photo = async (h: Hero, f: File | undefined) => {
     if (!f || !f.type.startsWith('image/')) return;
@@ -129,11 +140,12 @@ export default function HeroesAdmin({ data, onSaved }: { data: Data; onSaved: ()
           + Add a hero
         </button>
       </form>
-      <ol className="heroes-list">
+      <ol className={`heroes-list ${sort.listClass}`} ref={sort.list}>
         {list.map((h, i) => {
           const live = data.published[h.accession] !== false;
           return (
-            <li key={h.accession} className={live ? '' : 'is-off'}>
+            <li key={h.accession} className={`${live ? '' : 'is-off'} ${sort.rowClass(i)}`}>
+              <span className="heroes-grip">{sort.grip(i)}</span>
               <label className="heroes-photo" title={h.image ? 'Replace the photo' : 'Add a photo'}>
                 {h.image ? <Art src={h.image} alt={h.name} loading="lazy" /> : <span>+ Photo</span>}
                 <input type="file" accept="image/*" hidden onChange={(e) => (photo(h, e.target.files?.[0]), (e.target.value = ''))} />
@@ -160,12 +172,6 @@ export default function HeroesAdmin({ data, onSaved }: { data: Data; onSaved: ()
                   <label className="small">
                     <input type="checkbox" checked={h.group === 'teachers'} onChange={(e) => save(h, { group: e.target.checked ? 'teachers' : '' })} /> Teacher
                   </label>
-                  <button className="linkish" onClick={() => move(i, -1)} disabled={i === 0 || !!busy} aria-label="Move up">
-                    ↑
-                  </button>
-                  <button className="linkish" onClick={() => move(i, 1)} disabled={i === list.length - 1 || !!busy} aria-label="Move down">
-                    ↓
-                  </button>
                   <a className="small" href={`/en/heroes?h=${h.accession}`} target="_blank" rel="noopener">
                     Preview
                   </a>
