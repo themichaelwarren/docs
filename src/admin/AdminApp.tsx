@@ -269,7 +269,7 @@ export default function AdminApp() {
   }, []);
 
   useEffect(() => {
-    document.title = 'Admin — MW Archives';
+    document.title = 'Admin — MW Archive';
     if (!token) return;
     api<{ email: string }>('/me')
       .then((r) => {

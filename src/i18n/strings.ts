@@ -1,7 +1,7 @@
 
 const en = {
-  siteTitle: '(the) Michael Warren Archives',
-  siteShort: 'MW Archives',
+  siteTitle: '(the) Michael Warren Archive',
+  siteShort: 'MW Archive',
   now: 'Now',
   news: 'News',
   songs: 'Songs',

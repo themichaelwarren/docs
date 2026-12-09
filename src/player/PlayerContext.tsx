@@ -502,7 +502,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: currentTrack ? `${currentTrack.artist} — ${currentTrack.title}` : current.title,
       artist: currentTrack ? current.title : current.subtitle,
-      album: '(the) Michael Warren Archives',
+      album: '(the) Michael Warren Archive',
       artwork: current.image ? [{ src: thumb(current.image, 480), sizes: '480x480' }, { src: thumb(current.image, 1200), sizes: '1200x1200' }] : [],
     });
     // Lock screen, Control Center, headphones and media keys. Play and pause are
