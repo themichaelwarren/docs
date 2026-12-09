@@ -1194,7 +1194,7 @@ a.play-btn {
   padding-left: 0.75rem;
   border-left: 2px solid var(--link-soft);
 }
-.admin input:not([type='checkbox']):not([type='file']),
+.admin input:not([type='checkbox']):not([type='radio']):not([type='file']),
 .admin textarea,
 .admin select {
   width: 100%;
@@ -5222,7 +5222,7 @@ body.is-col-resizing iframe {
 .front-admin h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 1.8rem 0 0.6rem; }
 .front-bg { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
 .front-links { list-style: none; padding: 0; margin: 0; counter-reset: fl; }
-.front-links li { display: grid; grid-template-columns: auto 14rem 1fr 1fr auto; gap: 0.5rem; align-items: center; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
+.front-links li { display: grid; grid-template-columns: auto minmax(10rem, 16rem) minmax(0, 18rem) minmax(0, 18rem) auto; gap: 0.5rem; align-items: center; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
 .front-links li > .admin-error { grid-column: 2 / -1; }
 .front-links input:not([type]) { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.4rem; min-width: 0; }
 .front-links li.is-off input:not([type]) { opacity: 0.45; }
@@ -5233,3 +5233,7 @@ body.is-col-resizing iframe {
   .front-links li input:not([type]):not(.front-to) { grid-column: 2 / -1; }
 }
 .front-bg label { display: inline-flex; align-items: center; gap: 0.4em; }
+.front-bg input[type='radio'] { margin: 0; }
+.front-links li { padding: 0.15rem 0; }
+.front-links input:not([type]) { padding: 0.3rem 0.5rem; }
+.front-links li { justify-content: start; }
