@@ -154,7 +154,23 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
               </button>
             )}
           </h2>
-          <table className="tracks">
+          <table className={`tracks${findable && artists ? ' has-head' : ''}`}>
+            {/* A mix's columns get names (an artist can look like a title); an album's are only titles */}
+            {findable && artists && (
+              <thead>
+                <tr>
+                  <th className="acc">
+                    <span className="sr-only">#</span>
+                  </th>
+                  <th>{t.colArtist}</th>
+                  <th>{t.colTitle}</th>
+                  <th className="time">{m.tracks.some((x) => x.time) && t.colTime}</th>
+                  <th className="track-more">
+                    <span className="sr-only">{t.more}</span>
+                  </th>
+                </tr>
+              </thead>
+            )}
             <tbody>
               {m.tracks.map((tr) => {
                 const single = singles.get(`${m.accession}#${tr.n}`) ?? null;
