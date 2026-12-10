@@ -1172,9 +1172,15 @@ td {
   gap: 1rem;
   flex-wrap: wrap;
   padding: 0.6rem 2rem;
-  background: var(--link-soft);
+  /* solid: the tint laid over the page colour, so nothing scrolling under it shows through */
+  background: linear-gradient(var(--link-soft), var(--link-soft)), var(--bg);
   border-bottom: 1px solid var(--border);
   font-size: 0.9rem;
+}
+/* In the admin shell the search bar is pinned at the top: the banner pins just under it */
+.admin-shell .admin-banner {
+  top: 3.5rem;
+  z-index: 19;
 }
 .admin-banner-btn {
   min-height: 32px;
@@ -5990,4 +5996,22 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
 .never-list {
   columns: 2 18rem;
   padding-left: 1.2rem;
+}
+.device-log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 56rem;
+  max-height: 28rem;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+.device-log li {
+  padding: 0.15rem 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.device-log .dl-error b,
+.device-log .dl-reload b {
+  color: #c0392b;
 }

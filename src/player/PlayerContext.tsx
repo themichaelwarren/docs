@@ -3,6 +3,7 @@ import type { Track } from '../content/types';
 import { audioParts, isTime, partAt, pathOf, thumb, timedTracks, toSeconds } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
 import { countListen } from './plays';
+import { clock, plog } from './log';
 
 /**
  * One <audio> element lives here, above the router, so playback keeps going
@@ -280,6 +281,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const el = audio.current;
     if (!el || !el.getAttribute('src')) return;
     stall.current.tries++;
+    plog('reload', `${el.dataset.id ?? ''} at ${clock(mixNow())} · try ${stall.current.tries}${document.hidden ? ' · locked' : ''}`);
     pendingSeek.current = mixNow();
     el.load();
     el.play().catch(() => undefined);
@@ -359,6 +361,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const el = audio.current;
     if (el && item.src) {
       place(item, item.start ?? 0, true);
+      pushMeta(item, trackAt(item, item.start ?? 0));
+      plog('step', `${d > 0 ? 'next' : 'previous'} → ${item.id}`);
     } else {
       pendingSeek.current = null;
     }
@@ -480,6 +484,34 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
   const forgetClosed = useCallback(() => setClosed(null), []);
 
+  /** The track of a mix playing at mix time t, from the tracklist's timestamps */
+  const trackAt = (item: PlayerItem | null, t: number): Track | null => {
+    let found: Track | null = null;
+    // Only rows with a real time count: a "—:—" placeholder would read as 0:00
+    for (const tr of item?.tracks ?? []) if (isTime(tr.time) && toSeconds(tr.time) <= t + 0.5) found = tr;
+    return found;
+  };
+  // What the lock screen / CarPlay was last told, so it's only told again when that changes
+  const metaKey = useRef('');
+  /**
+   * Tell the lock screen / CarPlay what's playing. Called straight from the audio element's events
+   * as well as after a render: with the phone locked iOS may hold React's renders back (and the
+   * time is only stored every 5 s then), so a title set only after a render can lag a whole track.
+   */
+  const pushMeta = (item: PlayerItem | null, track: Track | null) => {
+    if (!('mediaSession' in navigator) || !item) return;
+    const key = `${item.id}|${track?.n ?? ''}|${item.image}`;
+    if (key === metaKey.current) return;
+    metaKey.current = key;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track ? `${track.artist} — ${track.title}` : item.title,
+      artist: track ? item.title : item.subtitle,
+      album: '(the) Michael Warren Archive',
+      artwork: item.image ? [{ src: thumb(item.image, 480), sizes: '480x480' }, { src: thumb(item.image, 1200), sizes: '1200x1200' }] : [],
+    });
+    plog('title', `${item.id} ${track ? `${track.n}. ${track.artist} — ${track.title}` : item.title}`);
+  };
+
   // Which track of a mix is playing, from the tracklist's timestamps
   const currentTrack = useMemo(() => {
     const tracks = current?.tracks;
@@ -500,12 +532,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Lock screen / media keys
   useEffect(() => {
     if (!('mediaSession' in navigator) || !current) return;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: currentTrack ? `${currentTrack.artist} — ${currentTrack.title}` : current.title,
-      artist: currentTrack ? current.title : current.subtitle,
-      album: '(the) Michael Warren Archive',
-      artwork: current.image ? [{ src: thumb(current.image, 480), sizes: '480x480' }, { src: thumb(current.image, 1200), sizes: '1200x1200' }] : [],
-    });
+    // From the element's own time when it holds this item (the stored time can be 5 s old)
+    pushMeta(current, audio.current?.dataset.id === current.id ? trackAt(current, mixNow()) : currentTrack);
     // Lock screen, Control Center, headphones and media keys. Play and pause are
     // explicit (not a toggle) so a "pause" never starts playback.
     const set = (a: MediaSessionAction, h: MediaSessionActionHandler | null) => {
@@ -641,8 +669,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           // While the page is hidden (phone locked) nothing shows the time: update it every 5 s,
           // not 4× a second, so the whole page isn't re-rendering in the background
           if (!document.hidden || Math.floor(t / 5) !== Math.floor(stateRef.current.time / 5)) set({ time: t });
-          // A track inside a mix ends where the next one starts
+          // The lock screen / CarPlay title follows the audio itself, not a (possibly held) render
           const cur = currentRef.current;
+          if (cur && cur.id === e.currentTarget.dataset.id) pushMeta(cur, trackAt(cur, t));
+          // A track inside a mix ends where the next one starts
           if (cur?.end != null && endedRef.current === cur.id && t < cur.end - 1) endedRef.current = null;
           if (cur?.end != null && t >= cur.end && endedRef.current !== cur.id) {
             endedRef.current = cur.id;
@@ -651,29 +681,41 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           }
         }}
         // The lock screen's play/pause button follows the element itself, straight away
-        onPlay={() => {
+        onPlay={(e) => {
+          plog('play', `${e.currentTarget.dataset.id ?? ''} at ${clock(mixNow())}${document.hidden ? ' · locked' : ''}`);
           if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
           set({ playing: true });
         }}
-        onPause={() => {
+        onPause={(e) => {
+          const el = e.currentTarget;
+          // Who paused is unknown here; the state says whether the file had ended or a stall preceded it
+          plog('pause', `${el.dataset.id ?? ''} at ${clock(mixNow())}${el.ended ? ' · ended' : ''}${stall.current.since != null ? ' · was stalled' : ''}${document.hidden ? ' · locked' : ''}`);
           if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
           window.clearTimeout(stall.current.timer);
           set({ playing: false });
         }}
         onWaiting={() => {
+          plog('waiting', `at ${clock(mixNow())}${document.hidden ? ' · locked' : ''}`);
           stalled();
           set({ buffering: true });
         }}
         onStalled={stalled}
-        onError={() => {
-          // A dropped connection mid-file: try again from where it got to
-          if (autoplay.current && stall.current.tries < 3) window.setTimeout(reloadHere, 1000);
+        onError={(e) => {
+          const err = e.currentTarget.error;
+          plog('error', `code ${err?.code ?? '?'} ${err?.message ?? ''} at ${clock(mixNow())} · try ${stall.current.tries + 1}${document.hidden ? ' · locked' : ''}`);
+          // A dropped connection mid-file: try again from where it got to. Straight away when the
+          // phone is locked (a timer may not run until it wakes), after a second otherwise.
+          if (autoplay.current && stall.current.tries < 3) {
+            if (document.hidden) reloadHere();
+            else window.setTimeout(reloadHere, 1000);
+          }
         }}
         onPlaying={() => {
           progressed();
           set({ buffering: false, playing: true });
         }}
         onEnded={() => {
+          plog('ended', `${currentRef.current?.id ?? ''} file at ${clock(mixNow())}`);
           // The next file of a mix in several, straight on (in this event: see stepTo)
           const cur = currentRef.current;
           const parts = audioParts(cur?.src);

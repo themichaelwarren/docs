@@ -4,6 +4,7 @@ import { entryKey, trackKey, usePlays } from '../content/plays';
 import type { Archive, Mix, Playable } from '../content/types';
 import { isTime, pathOf, toSeconds } from '../content/util';
 import { api } from './api';
+import { clearLog, readLog } from '../player/log';
 
 type Day = [day: string, whole: number, tracks: number];
 const DAYS = 90;
@@ -94,6 +95,56 @@ function Reach({ mix, plays }: { mix: Mix; plays: (k: string) => number }) {
       </span>
       <span className="reach-readout small dim">{label}</span>
     </li>
+  );
+}
+
+/** This device's player log (newest first): what happened before a stop or a wrong lock-screen title */
+function DeviceLog() {
+  const [lines, setLines] = useState(readLog);
+  const [copied, setCopied] = useState(false);
+  const text = lines.map((l) => l.join('  ')).join('\n');
+  const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  return (
+    <section>
+      <h2>
+        This device’s player log
+        <span className="seg small">
+          <button onClick={() => setLines(readLog())}>Refresh</button>
+          <button
+            onClick={() => {
+              navigator.clipboard?.writeText(text).then(() => setCopied(true));
+            }}
+            disabled={!lines.length}
+          >
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+          <button
+            onClick={() => {
+              clearLog();
+              setLines([]);
+            }}
+            disabled={!lines.length}
+          >
+            Clear
+          </button>
+        </span>
+      </h2>
+      <p className="dim small">
+        What the player on this phone or computer did, newest first: plays, pauses, stalls, errors, reloads, and each title sent to the lock screen and CarPlay. Kept on this device only (last 300
+        lines), never sent anywhere.
+      </p>
+      {lines.length ? (
+        <ol className="device-log small">
+          {[...lines].reverse().map(([at, ev, detail], i) => (
+            <li key={i} className={`dl-${ev}`}>
+              <span className="dim">{when(at)}</span> <b>{ev}</b> {detail}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="dim">Nothing logged on this device yet.</p>
+      )}
+    </section>
   );
 }
 
@@ -227,6 +278,8 @@ export default function PlaysAdmin({ archive, published }: { archive: Archive; p
           )
         )}
       </section>
+
+      <DeviceLog />
     </div>
   );
 }
