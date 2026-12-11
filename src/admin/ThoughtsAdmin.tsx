@@ -19,6 +19,7 @@ export default function ThoughtsAdmin({ data, onSaved }: { data: Data; onSaved: 
   const [draft, setDraft] = useState({ text: '', text_ja: '', by: '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [peek, setPeek] = useState<string | null>(null); // the line being previewed
 
   const call = async (body: object) => {
     setErr(null);
@@ -94,13 +95,27 @@ export default function ThoughtsAdmin({ data, onSaved }: { data: Data; onSaved: 
                 <label className="small">
                   <input type="checkbox" checked={live} onChange={(e) => save(p, { published: e.target.checked ? 'TRUE' : 'FALSE' })} /> On
                 </label>
-                <a className="small" href={`/en?line=${p.accession}`} target="_blank" rel="noopener">
-                  Preview
-                </a>
+                <button className="linkish small" aria-expanded={peek === p.accession} onClick={() => setPeek(peek === p.accession ? null : p.accession)}>
+                  {peek === p.accession ? 'Hide preview' : 'Preview'}
+                </button>
                 <button className="linkish dim small" onClick={() => remove(p)}>
                   Delete
                 </button>
               </div>
+              {peek === p.accession && (
+                <div className="thought-preview">
+                  {/* as the front page draws it, once for each language it's written in */}
+                  {[...new Set([p.text, p.text_ja].map((x) => x.trim()).filter(Boolean))].map((text) => (
+                    <p key={text} className="splash-box splash-line">
+                      {text}
+                      {p.by && <span className="splash-by">{p.by}</span>}
+                    </p>
+                  ))}
+                  <a className="small" href={`/en?line=${p.accession}`} target="_blank" rel="noopener">
+                    Open on the front page ↗
+                  </a>
+                </div>
+              )}
             </li>
           );
         })}

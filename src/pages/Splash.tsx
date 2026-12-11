@@ -76,7 +76,7 @@ export default function Splash() {
         </h1>
         <p className="splash-box splash-line">
           {lineText}
-          {line.by && <span className="splash-by"> — {line.by}</span>}
+          {line.by && <span className="splash-by">{line.by}</span>}
         </p>
         <nav aria-label={t.siteTitle}>
           <ul>
