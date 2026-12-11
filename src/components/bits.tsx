@@ -75,7 +75,7 @@ export function FallbackNote({ show }: { show: boolean }) {
   return show ? <span className="fallback">[{t.englishOnly}]</span> : null;
 }
 
-/** noQueue: leave out the ⋯ Play next / Play later menu (the entry's own page). */
+/** noQueue: leave out the ⋯ Play next / Play later menu (a mix's or album's own page). */
 export function PlayButton({ entry, compact, noQueue }: { entry: Playable; compact?: boolean; noQueue?: boolean }) {
   const p = usePlayer();
   const t = useT();
