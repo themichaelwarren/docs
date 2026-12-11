@@ -178,3 +178,6 @@ export function timedTracks(e: { kind: string; tracks: Track[] }): Track[] {
     return { ...t, time: start };
   });
 }
+
+/** Where "chip in" goes */
+export const SUPPORT_URL = 'https://ko-fi.com/themichaelwarren';

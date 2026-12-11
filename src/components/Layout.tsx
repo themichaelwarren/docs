@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon, SidebarIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
-import { allEntries, day } from '../content/util';
+import { allEntries, day, SUPPORT_URL } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
 import PlayerBar, { ClosedToast, DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
@@ -298,6 +298,12 @@ export default function Layout() {
         </main>
 
         <footer className="foot dim small">
+          {/* Not on mix pages (those are other people's songs, and this asks for money), nor on About, which says it already */}
+          {!/\/(mixes|about)(\/|$)/.test(loc.pathname) && (
+            <p className="foot-support">
+              {t.supportFoot}<a href={SUPPORT_URL} target="_blank" rel="noopener">{t.supportFootLink}</a>{t.supportFootEnd}
+            </p>
+          )}
           © 2004–{new Date().getFullYear()} Michael Warren ·{' '}
           <a href={a.site.instagram} target="_blank" rel="noopener">
             Instagram

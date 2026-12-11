@@ -1,3 +1,4 @@
+import { SUPPORT_URL } from '../content/util';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
@@ -32,6 +33,9 @@ export function About() {
       <hr />
       {lang === 'ja' && !own.trim() && <FallbackNote show />}
       <Md md={bio} />
+      <p className="about-support">
+        {t.supportAbout}<a href={SUPPORT_URL} target="_blank" rel="noopener">{t.supportAboutLink}</a>{t.supportAboutEnd}
+      </p>
     </article>
   );
 }

@@ -296,6 +296,14 @@ kbd {
   padding: 1rem 2rem calc(1rem + var(--player-h));
   border-top: 1px solid var(--border);
 }
+.foot-support {
+  margin: 0 0 0.4rem;
+}
+.about-support {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
 
 .crumbs {
   font-size: 0.75rem;
