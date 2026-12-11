@@ -6015,3 +6015,70 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
 .device-log .dl-reload b {
   color: #c0392b;
 }
+
+/* A window only a few lines tall: the art takes the height, the controls get out of its way.
+   .list-off is named too, or the bigger "list hidden" sizes above would win. Keep this last. */
+@media (max-height: 16rem) {
+  .is-sheet .full-head {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    padding: 0.25rem;
+  }
+  .is-sheet .full-head > :first-child:not(.full-head-actions) {
+    display: none;
+  }
+  .is-sheet .full-body,
+  .is-sheet.list-off .full-body {
+    padding: 0.6rem 0.75rem;
+    align-items: center;
+  }
+  .is-sheet .full-now,
+  .is-sheet.list-off .full-now {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas: 'art meta meta' 'art seek seek' 'art ctrl vol';
+    align-content: center;
+    column-gap: 0.85rem;
+    row-gap: 0.2rem;
+  }
+  .is-sheet .full-art,
+  .is-sheet.list-off .full-art {
+    width: min(calc(100dvh - 1.5rem), 30vw, 11rem);
+  }
+  .is-sheet .full-meta {
+    padding-right: 4.5rem; /* room for the header buttons */
+  }
+  .is-sheet .full-title,
+  .is-sheet.list-off .full-title {
+    font-size: 0.95rem;
+  }
+  .is-sheet .full-sub,
+  .is-sheet.list-off .full-sub {
+    font-size: 0.72rem;
+  }
+  .is-sheet .full-now .player-controls.is-lg,
+  .is-sheet.list-off .full-now .player-controls.is-lg {
+    gap: 0.2rem;
+  }
+  .is-sheet .full-now .player-controls.is-lg button,
+  .is-sheet.list-off .full-now .player-controls.is-lg button {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 0.75rem;
+  }
+  .is-sheet .full-now .player-controls.is-lg .player-play,
+  .is-sheet.list-off .full-now .player-controls.is-lg .player-play {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+  .is-sheet .full-now .player-controls.is-lg .player-play svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+}
+@media (max-height: 16rem) and (min-width: 40rem) {
+  .is-sheet:not(.list-off) .full-side {
+    padding-top: 2rem; /* below the header buttons */
+  }
+}
