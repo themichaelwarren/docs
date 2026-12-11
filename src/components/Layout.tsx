@@ -246,6 +246,11 @@ export default function Layout() {
           </div>
           <Sidebar onNavigate={closeNav} />
           <div className="side-foot dim small">
+            {!/\/mixes(\/|$)/.test(loc.pathname) && (
+              <a className="side-support" href={SUPPORT_URL} target="_blank" rel="noopener">
+                ☕ {t.chipIn}
+              </a>
+            )}
             {lastChange && (
               <div title={lang === 'ja' ? 'アーカイブの最終更新日' : 'When anything in the archive last changed'}>
                 {t.updated} {day(lastChange)}

@@ -299,6 +299,10 @@ kbd {
 .foot-support {
   margin: 0 0 0.4rem;
 }
+.side-support {
+  display: block;
+  margin-bottom: 0.5rem;
+}
 .about-support {
   margin-top: 2rem;
   padding-top: 1rem;
