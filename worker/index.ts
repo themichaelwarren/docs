@@ -13,6 +13,8 @@
  *   POST /api/admin/shows/number      give SHOW numbers to rows added straight into the sheet
  *   POST /api/admin/site              About + site settings {values: {about_bio: …}} (known keys only)
  *   GET  /api/admin/messages          Contact form messages, newest first
+ *   POST /api/admin/artist            notes on one artist in the mixes {artist, name_en?, name_ja?, blurb?, …, not_same?}
+ *   POST /api/admin/artists/merge     {merges: [{keep, from[]}]}: one spelling in the tracklists; play counts follow
  *   GET  /api/admin/plays             plays per day, last year: {days: [day, whole entries, tracks]}
  *   POST /api/admin/messages          {id, status: new | read | archived}
  *   POST /api/admin/import            mixes in one go {mixes: [{title, description?, date?, tracks} | {accession, tracks}]}:
@@ -28,7 +30,7 @@
  *
  * Everything else is the static site (assets, SPA fallback).
  */
-import { moveListens, playsByDay, playStats, recordPlay } from './plays.ts';
+import { moveListens, playsByDay, playStats, recordPlay, renameArtistListens } from './plays.ts';
 import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, renumberByDate, rowsToGrid, type TabName } from './archive.ts';
 import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { newsFeed } from './feeds.ts';
@@ -515,6 +517,67 @@ async function setMessageStatus(env: Env, body: { id: string; status: string }) 
   return r;
 }
 
+// ---------- artists in the mixes ----------
+
+async function artistRows(env: Env) {
+  const c = creds(env);
+  if (!(await listTabs(c, env.SHEET_ID)).some((t) => t.title === 'artists')) {
+    await batchUpdate(c, env.SHEET_ID, [{ addSheet: { properties: { title: 'artists', gridProperties: { frozenRowCount: 1 } } } }]);
+    knownTabs = null;
+    return [];
+  }
+  return gridToRows((await readTabs(c, env.SHEET_ID, ['artists'])).artists ?? []);
+}
+
+type ArtistFields = { artist: string; name_en?: string; name_ja?: string; blurb?: string; blurb_ja?: string; links?: string; not_same?: string[] };
+
+/** Save what's written about one artist (only the fields given), and any spellings marked as someone else */
+export async function saveArtist(env: Env, body: ArtistFields) {
+  const name = String(body?.artist ?? '').trim();
+  if (!name) throw new HttpError(400, 'Which artist?');
+  const rows = await artistRows(env);
+  let row = rows.find((r) => r.artist === name);
+  if (!row) rows.push((row = { artist: name }));
+  for (const k of ['name_en', 'name_ja', 'blurb', 'blurb_ja', 'links'] as const) if (body[k] !== undefined) row[k] = String(body[k]).trim();
+  if (body.not_same?.length) row.not_same = [...new Set([...(row.not_same ?? '').split('|'), ...body.not_same].map((x) => x.trim()).filter(Boolean))].join('|');
+  row.updated = new Date().toISOString();
+  await writeTabs(creds(env), env.SHEET_ID, { artists: rowsToGrid('artists', rows) });
+  await clearCaches();
+  return row;
+}
+
+/** Make several spellings one: rewrite the tracklists, fold the artists' notes together, move the play counts */
+export async function mergeArtists(env: Env, body: { merges: { keep: string; from: string[]; name_en?: string; name_ja?: string }[] }) {
+  const merges = (body?.merges ?? []).map((m) => ({ ...m, keep: String(m.keep ?? '').trim(), from: (m.from ?? []).filter(Boolean) }));
+  if (!merges.length || merges.some((m) => !m.keep || !m.from.length)) throw new HttpError(400, 'Nothing to merge');
+  const to = new Map(merges.flatMap((m) => m.from.filter((f) => f.trim() !== m.keep).map((f) => [f.trim(), m.keep] as const)));
+  const c = creds(env);
+  const tracks = gridToRows((await readTabs(c, env.SHEET_ID, ['tracks'])).tracks ?? []);
+  let changed = 0;
+  for (const t of tracks) {
+    const keep = to.get((t.artist ?? '').trim());
+    if (keep === undefined) continue;
+    t.artist = keep;
+    changed++;
+  }
+  let rows = await artistRows(env);
+  for (const m of merges) {
+    const olds = rows.filter((r) => m.from.includes(r.artist) && r.artist !== m.keep);
+    let row = rows.find((r) => r.artist === m.keep);
+    if (!row && (olds.length || m.name_en || m.name_ja)) rows.push((row = { artist: m.keep }));
+    if (!row) continue;
+    for (const k of ['name_en', 'name_ja', 'blurb', 'blurb_ja', 'links', 'not_same'] as const) row[k] ||= olds.find((o) => o[k])?.[k] ?? '';
+    if (m.name_en) row.name_en = m.name_en;
+    if (m.name_ja) row.name_ja = m.name_ja;
+    row.updated = new Date().toISOString();
+    rows = rows.filter((r) => !olds.includes(r));
+  }
+  await writeTabs(c, env.SHEET_ID, { ...(changed ? { tracks: rowsToGrid('tracks', tracks) } : {}), artists: rowsToGrid('artists', rows) });
+  await clearCaches();
+  await renameArtistListens(env, [...to]);
+  return { tracks: changed, names: to.size };
+}
+
 /** Replace the tags tab (tag → Japanese name), creating it the first time. */
 async function saveTags(env: Env, body: { tags: Record<string, string> }) {
   if (!body?.tags || typeof body.tags !== 'object') throw new HttpError(400, 'Expected { tags: { tag: ja } }');
@@ -557,6 +620,8 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/renumber' && req.method === 'POST') return json(await renumber(env, ((await req.json()) as { tab: 'mixes' | 'songs' }).tab));
   if (path === '/shows/number' && req.method === 'POST') return json({ numbered: await numberShowsTab(env) });
   if (path === '/site' && req.method === 'POST') return json({ saved: await saveSite(env, (await req.json()) as { values: Record<string, string> }) });
+  if (path === '/artist' && req.method === 'POST') return json({ saved: await saveArtist(env, (await req.json()) as ArtistFields) });
+  if (path === '/artists/merge' && req.method === 'POST') return json(await mergeArtists(env, (await req.json()) as Parameters<typeof mergeArtists>[1]));
   if (path === '/plays' && req.method === 'GET') return json(await playsByDay(env));
   if (path === '/messages' && req.method === 'GET') return json({ messages: (await readMessages(env)).sort((a, b) => b.received.localeCompare(a.received)) });
   if (path === '/messages' && req.method === 'POST') return json({ message: await setMessageStatus(env, (await req.json()) as { id: string; status: string }) });

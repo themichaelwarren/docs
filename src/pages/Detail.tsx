@@ -10,6 +10,7 @@ import { usePlayer } from '../player/PlayerContext';
 import { toItem, trackItems } from '../player/toItem';
 import { ShuffleIcon } from '../components/icons';
 import { tip } from '../components/Shortcuts';
+import { artistName, artistPath } from '../content/artists';
 import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf, TrackMenu } from '../components/bits';
 import NotFound from './NotFound';
 import ShowList from '../components/ShowList';
@@ -183,6 +184,7 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   // each timed track as its own queue item (start/end within the audio)
   const singles = new Map(trackItems(m, lang).map((it) => [it.id, it]));
   const artists = m.tracks.some((tr) => tr.artist);
+  const archive = useArchive();
   // A mix's times are where each track starts; an album's are each song's length (start points are added up)
   const starts = new Map(timedTracks(m).map((x) => [x.n, x.time]));
   // A mix is other people's songs: each one's menu searches YouTube, Apple Music and song.link, and the list copies as text, so the mix can be found and rebuilt
@@ -236,7 +238,9 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                 return (
                   <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}`}>
                     <td className="acc">{String(tr.n).padStart(2, '0')}</td>
-                    {artists && <td className="tr-artist">{tr.artist}</td>}
+                    {artists && (
+                      <td className="tr-artist">{findable && tr.artist ? <Link to={href(artistPath(tr.artist))}>{artistName(archive, tr.artist, lang)}</Link> : tr.artist}</td>
+                    )}
                     <td>{tr.title}</td>
                     {showPlays && (
                       <td className="tr-plays" title={trackPlays(tr) ? playsLabel(t, trackPlays(tr)) : undefined}>

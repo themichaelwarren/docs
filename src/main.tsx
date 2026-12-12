@@ -18,6 +18,7 @@ import Plays from './pages/Plays';
 import { AlbumDetail, BandDetail, MixDetail, NewsDetail, SongDetail } from './pages/Detail';
 import { Catalogue, TagPage, TagsIndex, YearPage, YearsIndex } from './pages/Index';
 import { About, Contact } from './pages/Static';
+import ArtistPage from './pages/Artist';
 import NotFound from './pages/NotFound';
 import './styles.css';
 
@@ -72,6 +73,7 @@ w.__tmwRoot.render(
                 <Route path="albums/:slug" element={<AlbumDetail />} />
                 <Route path="mixes" element={<Mixes />} />
                 <Route path="mixes/:slug" element={<MixDetail />} />
+                <Route path="artists/:slug" element={<ArtistPage />} />
                 <Route path="bands" element={<Bands />} />
                 <Route path="bands/:slug" element={<BandDetail />} />
                 <Route path="shows" element={<Shows />} />

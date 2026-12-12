@@ -76,6 +76,23 @@ export async function moveListens(env: PlaysEnv, kind: string, from: string, to:
   await caches.default.delete(STATS_KEY);
 }
 
+/** After spellings of an artist are merged in the tracklists: their track counts (keyed "artist – title") move too */
+export async function renameArtistListens(env: PlaysEnv, renames: [from: string, to: string][]) {
+  if (!env.PLAYS || !renames.length) return;
+  const stmts = renames.flatMap(([from, to]) => {
+    const prefix = `${from} – `;
+    const match = '(track = ?1 OR substr(track, 1, ?3) = ?4)';
+    return [
+      env.PLAYS!.prepare(
+        `INSERT INTO listens (kind, slug, track, day, n, title) SELECT kind, slug, ?2 || substr(track, ?5 + 1), day, n, title FROM listens WHERE ${match} ON CONFLICT (kind, slug, track, day) DO UPDATE SET n = listens.n + excluded.n`,
+      ).bind(from, to, [...prefix].length, prefix, [...from].length),
+      env.PLAYS!.prepare('DELETE FROM listens WHERE (track = ?1 OR substr(track, 1, ?2) = ?3)').bind(from, [...prefix].length, prefix),
+    ];
+  });
+  await env.PLAYS.batch(stmts);
+  await caches.default.delete(STATS_KEY);
+}
+
 /** GET /api/plays: totals per entry and track, all time and the last 30 days. */
 export async function playStats(env: PlaysEnv, ctx: ExecutionContext): Promise<Response> {
   // The Worker keeps a copy for 5 minutes (dropped whenever a play is counted); browsers may keep theirs

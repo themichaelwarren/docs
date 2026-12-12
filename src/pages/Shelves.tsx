@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
 import { useArchive } from '../content/ArchiveContext';
 import { entryKey, usePlays } from '../content/plays';
+import { artistNames } from '../content/artists';
 import type { Album, Mix, Playable, Track } from '../content/types';
 import { day, groupByYear, pathOf, shuffled } from '../content/util';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
@@ -210,7 +211,7 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
   if (words.length)
     for (const e of all as (Mix | Album)[]) {
       const found = e.tracks.filter((tr) => {
-        const hay = fold(`${tr.artist} ${tr.title}`);
+        const hay = fold(`${artistNames(a, tr.artist)} ${tr.title}`);
         return words.every((w) => hay.includes(w));
       });
       const own = words.every((w) => fold(`${e.title} ${e.title_ja ?? ''}`).includes(w));

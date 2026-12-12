@@ -1,5 +1,6 @@
 import type { Archive, Lang } from './types';
 import { STRINGS } from '../i18n/strings';
+import { allArtists, artistName, artistNames, artistPath } from './artists';
 import { allTags, pathOf, showTime, tagName, tagPath } from './util';
 
 export interface Hit {
@@ -76,10 +77,19 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
         href: pathOf(m) + `#t${t.n}`,
         accession: m.accession,
         date: m.date,
-        fields: [{ text: `${t.artist} ${t.title}`, weight: 6 }],
+        fields: [{ text: `${artistNames(a, t.artist)} ${t.title}`, weight: 6 }],
         names: [t.title],
       });
   }
+  // Each artist in the mixes has a page
+  for (const x of allArtists(a.mixes).values())
+    docs.push({
+      kind: 'page',
+      title: artistName(a, x.name, lang),
+      sub: `${STRINGS[lang].artist} · ${x.count} ${STRINGS[lang].tracks}`,
+      href: artistPath(x.name),
+      fields: [{ text: artistNames(a, x.name), weight: 9 }],
+    });
   for (const al of a.albums ?? []) {
     docs.push({
       kind: 'album',

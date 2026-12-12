@@ -22,6 +22,7 @@ export const TABS = {
   thoughts: ['accession', 'text', 'text_ja', 'by', 'published', 'added', 'updated'], // lines for the front page, one at random; optional
   projects: ['accession', 'slug', 'title', 'title_ja', 'years', 'role', 'role_ja', 'summary', 'summary_ja', 'image', 'link', 'band', 'tags', 'body', 'body_ja', 'gallery', 'order', 'published', 'added', 'updated'], // case studies; optional
   heroes: ['accession', 'name', 'name_ja', 'group', 'years', 'image', 'note', 'note_ja', 'credit', 'credit_url', 'order', 'published', 'added', 'updated'], // the Hero Wall; optional
+  artists: ['artist', 'name_en', 'name_ja', 'blurb', 'blurb_ja', 'links', 'not_same', 'updated'], // notes on artists in the mixes; optional, added on first save
   tags: ['tag', 'ja'], // Japanese names for tags; optional, added by the admin on first save
   messages: ['id', 'received', 'name', 'email', 'topic', 'message', 'lang', 'page', 'status'], // the Contact form; private, created on the first message
 } as const;
@@ -29,7 +30,7 @@ export const TABS = {
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
 /** Tabs a sheet may not have yet: read one by one, so a missing one doesn't break the rest. */
-export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes', 'projects'];
+export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes', 'projects', 'artists'];
 /** Tabs every sheet has. Messages are private and never go into the public archive. */
 export const CORE_TABS = TAB_NAMES.filter((t) => !OPTIONAL_TABS.includes(t) && t !== 'messages');
 
@@ -276,6 +277,17 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     generated: new Date().toISOString(),
     source: 'sheet',
     tags_ja,
+    artists: gridToRows(grids.artists ?? [])
+      .filter((r) => r.artist)
+      .map((r) => ({
+        artist: r.artist,
+        name_en: r.name_en ?? '',
+        name_ja: r.name_ja ?? '',
+        blurb: r.blurb ?? '',
+        blurb_ja: r.blurb_ja ?? '',
+        links: (r.links ?? '').split(/\s+/).filter((u) => /^https?:\/\//i.test(u)),
+        not_same: (r.not_same ?? '').split('|').map((x) => x.trim()).filter(Boolean),
+      })),
     site: {
       epigraph: site.epigraph ?? '',
       epigraph_by: site.epigraph_by ?? '',
@@ -301,7 +313,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
 }
 
 /** Archive → sheet tabs (used once, to seed the sheet from seed.json). */
-export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums' | 'heroes' | 'projects'>, Grid> {
+export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums' | 'heroes' | 'projects' | 'artists'>, Grid> {
   const j = (t: string[]) => t.join(', ');
   return {
     songs: rowsToGrid(

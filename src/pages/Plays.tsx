@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Art from '../components/Art';
+import { artistName, artistPath } from '../content/artists';
 import { Crumbs, PlayButton, titleOf } from '../components/bits';
 import { PlayIcon } from '../components/icons';
 import { useArchive } from '../content/ArchiveContext';
@@ -149,7 +150,14 @@ export default function Plays() {
                   <span className="pl-main">
                     <span>
                       {tr.title || tr.artist}
-                      {tr.title && tr.artist && <span className="dim"> · {tr.artist}</span>}
+                      {tr.title && tr.artist && (
+                        <span className="dim">
+                          {' · '}
+                          <Link className="artist-link" to={href(artistPath(tr.artist))}>
+                            {artistName(a, tr.artist, lang)}
+                          </Link>
+                        </span>
+                      )}
                     </span>
                     <span className="small pl-where">
                       {where.map((w, j) => (

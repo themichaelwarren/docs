@@ -6133,3 +6133,143 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
     display: inline-flex;
   }
 }
+
+/* Artist names in tracklists lead to their page, without shouting about it */
+.tracks .tr-artist a,
+.artist-link {
+  color: inherit;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.25em;
+}
+.tracks .tr-artist a:hover,
+.artist-link:hover {
+  color: var(--link);
+  text-decoration-color: currentColor;
+}
+.artist-blurb {
+  max-width: 40rem;
+}
+.artist-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+.artist-tracks,
+.artist-tracks ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.artist-tracks > li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.artist-tracks .at-mix {
+  margin-right: 0.6rem;
+}
+.artist-tracks ul li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.15rem 0;
+}
+.at-play {
+  width: 1.8rem;
+  flex: none;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.15rem 0;
+  background: var(--link-soft);
+  color: var(--link);
+  cursor: pointer;
+  text-align: center;
+}
+span.at-play {
+  background: none;
+}
+.at-play svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+.at-title {
+  color: var(--head);
+}
+
+/* ---------- Admin › Artists ---------- */
+.artists-admin section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.clean-card {
+  max-width: 48rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.clean-card ul {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+.clean-card li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  margin-bottom: 0.25rem;
+}
+.clean-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.clean-fields label,
+.artist-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.clean-fields label {
+  flex: 1 1 14rem;
+}
+.clean-fields input,
+.artist-edit input,
+.artist-edit textarea,
+.artists-filter input[type='search'] {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  box-sizing: border-box;
+}
+.clean-actions,
+.artists-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.artists-filter input:not([type]),
+.artists-filter input[type='search'] {
+  min-width: 18rem;
+}
+.artists-list {
+  list-style: none;
+  padding: 0;
+  max-width: 40rem;
+}
+.artists-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.artist-edit {
+  max-width: 40rem;
+}
+.artist-edit > label {
+  margin-bottom: 0.9rem;
+}
+.artist-edit .clean-fields {
+  margin-bottom: 0.9rem;
+}

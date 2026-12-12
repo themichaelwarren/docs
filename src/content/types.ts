@@ -200,7 +200,20 @@ export interface Hero {
   order: number;
 }
 
+/** What I've written about an artist in the mixes (the sheet's artists tab). `artist` is the tracklists' spelling. */
+export interface Artist {
+  artist: string;
+  name_en: string;
+  name_ja: string;
+  blurb: string;
+  blurb_ja: string;
+  links: string[];
+  /** Other spellings that look alike but are someone else */
+  not_same: string[];
+}
+
 export interface Archive {
+  artists?: Artist[];
   generated: string;
   source: string;
   /** Japanese names for tags (tag → name). Tags without one show in English. */

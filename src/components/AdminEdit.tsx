@@ -10,6 +10,7 @@ export const ADMIN_MARK = 'tmw.admin';
 /** The admin page for a public path (without /en or /ja): the entry's editor, the section's list, else the dashboard */
 export function adminPathFor(rest: string, entries: Record<string, { slug: string; accession: string }[]>): string {
   const [, section = '', slug] = rest.split('/');
+  if (section === 'artists') return `/admin/artists${slug ? `?name=${encodeURIComponent(decodeURIComponent(slug))}` : ''}`;
   if (section in entries) {
     const e = slug ? entries[section].find((x) => x.slug === decodeURIComponent(slug)) : undefined;
     return `/admin/${section}${e ? `/${e.accession}` : ''}`;

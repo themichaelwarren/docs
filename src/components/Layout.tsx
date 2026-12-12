@@ -248,7 +248,7 @@ export default function Layout() {
           </div>
           <Sidebar onNavigate={closeNav} />
           <div className="side-foot dim small">
-            {!/\/mixes(\/|$)/.test(loc.pathname) && (
+            {!/\/(mixes|artists)(\/|$)/.test(loc.pathname) && (
               <a className="side-support" href={SUPPORT_URL} target="_blank" rel="noopener">
                 ☕ {t.chipIn}
               </a>
@@ -307,7 +307,7 @@ export default function Layout() {
 
         <footer className="foot dim small">
           {/* Not on mix pages (those are other people's songs, and this asks for money), nor on About, which says it already */}
-          {!/\/(mixes|about)(\/|$)/.test(loc.pathname) && (
+          {!/\/(mixes|artists|about)(\/|$)/.test(loc.pathname) && (
             <p className="foot-support">
               {t.supportFoot}<a href={SUPPORT_URL} target="_blank" rel="noopener">{t.supportFootLink}</a>{t.supportFootEnd}
             </p>
