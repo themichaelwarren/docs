@@ -406,7 +406,7 @@ async function importMixes(env: Env, body: ImportBody) {
 
 // ---------- About + site settings ----------
 
-const SITE_KEYS = ['about_bio', 'about_bio_ja', 'about_image', 'about_timeline', 'about_now', 'about_now_ja', 'about_now_date', 'epigraph', 'epigraph_by', 'instagram', 'front_links', 'front_bg'] as const;
+const SITE_KEYS = ['about_bio', 'about_bio_ja', 'about_image', 'about_timeline', 'about_now', 'about_now_ja', 'about_now_date', 'epigraph', 'epigraph_by', 'instagram', 'front_links', 'front_bg', 'share_image'] as const;
 
 /** Upsert known keys in the site tab; other rows (and unknown keys) are kept as they are. */
 async function saveSite(env: Env, body: { values: Record<string, string> }) {
@@ -675,7 +675,7 @@ export default {
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       if (url.pathname === '/sitemap.xml') return await feed('sitemap.xml', env, ctx);
       if (url.pathname.startsWith('/feeds/')) return await feed(url.pathname.slice('/feeds/'.length), env, ctx);
-      if (/^\/(en|ja)(\/|$)/.test(url.pathname)) return await page(req, env, ctx, url);
+      if (url.pathname === '/' || /^\/(en|ja)(\/|$)/.test(url.pathname)) return await page(req, env, ctx, url);
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
       return json({ error: String((e as Error).message ?? e) }, 500);

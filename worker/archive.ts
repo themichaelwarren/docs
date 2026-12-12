@@ -295,6 +295,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
       instagram: site.instagram ?? '',
       front_links: jsonList(site.front_links),
       front_bg: (['photos', 'mixes', 'both'] as const).find((x) => x === site.front_bg),
+      share_image: site.share_image ?? '',
     },
     about: { timeline, bio: site.about_bio ?? '', bio_ja: site.about_bio_ja ?? '', image: site.about_image ?? '', now: site.about_now ?? '', now_ja: site.about_now_ja ?? '', now_date: site.about_now_date ?? '' },
     news: news.sort(byDateDesc),

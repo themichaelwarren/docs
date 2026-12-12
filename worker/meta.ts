@@ -67,7 +67,8 @@ const SECTIONS: Record<string, keyof (typeof STRINGS)['en']> = {
 
 /** What a page under /en or /ja is about; null for paths that aren't site pages. */
 export function pageMeta(a: Archive, pathname: string, search: URLSearchParams): PageMeta | null {
-  const m = /^\/(en|ja)(\/.*)?$/.exec(pathname);
+  // The bare address is the English front page
+  const m = /^\/(en|ja)(\/.*)?$/.exec(pathname === '/' ? '/en' : pathname);
   if (!m) return null;
   const lang = m[1] as Lang;
   const rest = (m[2] ?? '/').replace(/\/+$/, '') || '/';
@@ -85,7 +86,8 @@ export function pageMeta(a: Archive, pathname: string, search: URLSearchParams):
   const entry = (list: (Song | Mix)[]) => list.find((x) => x.slug === slug);
 
   if (rest === '/') {
-    // home: defaults
+    // home: the picture chosen in Admin → Front page, else the newest cover
+    image = img(a.site.share_image) ?? image;
   } else if (section === 'mixes' && slug) {
     const mix = entry(a.mixes) as Mix | undefined;
     if (mix) {

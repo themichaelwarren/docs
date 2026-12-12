@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import type { Archive } from '../content/types';
 import { BUILT_IN, DEFAULT_FRONT, type FrontBg, type FrontLink, isOutside, pageNames } from '../content/front';
 import { allEntries, pathOf } from '../content/util';
-import { api } from './api';
+import { api, resizeToJpeg, upload, uploadThumbs } from './api';
+import { thumb } from '../content/util';
 
 interface Data {
   archive: Archive;
@@ -20,10 +21,12 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
   const start = () => (site.front_links?.length ? site.front_links : DEFAULT_FRONT).map((l) => ({ ...l, on: l.on !== false }));
   const [links, setLinks] = useState<FrontLink[]>(start);
   const [bg, setBg] = useState<FrontBg | ''>(site.front_bg ?? '');
-  const [saved, setSaved] = useState(() => JSON.stringify([start(), site.front_bg ?? '']));
+  const [share, setShare] = useState(site.share_image ?? '');
+  const [saved, setSaved] = useState(() => JSON.stringify([start(), site.front_bg ?? '', site.share_image ?? '']));
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const dirty = JSON.stringify([links, bg]) !== saved;
+  const dirty = JSON.stringify([links, bg, share]) !== saved;
 
   const set = (i: number, patch: Partial<FrontLink>) => setLinks((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   // Drag the grip (or ↑/↓ on it) to reorder: see useDragSort
@@ -68,8 +71,8 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
           ...(l.label_ja?.trim() ? { label_ja: l.label_ja.trim() } : {}),
           ...(l.on === false ? { on: false } : {}),
         }));
-      await api('/site', { method: 'POST', body: JSON.stringify({ values: { front_links: JSON.stringify(clean), front_bg: bg } }) });
-      setSaved(JSON.stringify([links, bg]));
+      await api('/site', { method: 'POST', body: JSON.stringify({ values: { front_links: JSON.stringify(clean), front_bg: bg, share_image: share } }) });
+      setSaved(JSON.stringify([links, bg, share]));
       await onSaved();
       setMsg({ ok: true, text: 'Saved. The front page updates within about a minute.' });
     } catch (e) {
@@ -78,6 +81,37 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
       setBusy(false);
     }
   };
+
+  // ---------- the share picture ----------
+  const WALL = '/img/hero-wall-2012.jpg';
+  const newest = [...data.archive.mixes, ...data.archive.songs]
+    .filter((e) => e.image && data.published[e.accession] !== false)
+    .sort((x, y) => y.date.localeCompare(x.date))[0];
+  const photos = (data.archive.images ?? []).filter((p) => data.published[p.accession] !== false);
+  const own = share && share !== WALL && !photos.some((p) => p.image === share);
+  const pickFile = async (f?: File) => {
+    if (!f) return;
+    setUploading(true);
+    setMsg(null);
+    try {
+      const jpeg = new File([await resizeToJpeg(f, 2000, 0.86)], 'share.jpg', { type: 'image/jpeg' });
+      const key = `images/share/${new Date().toISOString().slice(0, 10)}-${Date.now().toString(36)}.jpg`;
+      const url = await upload(key, jpeg, () => undefined);
+      await uploadThumbs(key, jpeg).catch((e) => console.warn('thumbnails', e));
+      setShare(url);
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setUploading(false);
+    }
+  };
+  const shown = share ? (share === WALL ? WALL : thumb(share, 480)) : newest ? thumb(newest.image, 480) : '';
+  const tile = (value: string, src: string, label: string) => (
+    <button key={value || 'newest'} type="button" className={`share-tile${share === value ? ' is-on' : ''}`} aria-pressed={share === value} onClick={() => setShare(value)} title={label}>
+      {src ? <img src={src} alt="" loading="lazy" /> : <span className="noart" />}
+      <span className="small">{label}</span>
+    </button>
+  );
 
   return (
     <div className="front-admin">
@@ -109,6 +143,22 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
         ))}
       </div>
       <p className="dim small">A mix cover’s caption links to its mix.</p>
+
+      <h2>Share picture</h2>
+      <p className="dim small">What shows when someone shares themichaelwarren.com in a chat or on social media. Wide pictures fit best: square ones may be cropped. Apps that have already seen the link can keep the old picture for a while.</p>
+      {shown && <img className="share-preview" src={shown} alt="The chosen share picture" />}
+      <div className="share-tiles">
+        {tile('', newest ? thumb(newest.image, 480) : '', 'Newest cover (changes as you add)')}
+        {tile(WALL, WALL, 'Hero Wall collage')}
+        {photos.map((p) => tile(p.image, thumb(p.image, 480), p.caption || p.accession))}
+        {own && tile(share, thumb(share, 480), 'Uploaded picture')}
+      </div>
+      <p className="small">
+        <label className="linkish">
+          {uploading ? 'Uploading…' : '+ Upload another picture'}
+          <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => pickFile(e.target.files?.[0])} />
+        </label>
+      </p>
 
       <h2>Links</h2>
       <ol className={`front-links ${sort.listClass}`} ref={sort.list}>

@@ -265,8 +265,10 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
     if (sort === 'plays') return playsOf(y) - playsOf(x) || y.date.localeCompare(x.date) || x.accession.localeCompare(y.accession, undefined, { numeric: true });
     if (sort === 'title') return titleOf(x, lang).localeCompare(titleOf(y, lang), lang, { sensitivity: 'base', ignorePunctuation: true });
     if (!x.date !== !y.date) return x.date ? -1 : 1; // undated last either way
-    // Same day (a series made together): in catalogue order, I, II, III
-    return (sort === 'old' ? x.date.localeCompare(y.date) : y.date.localeCompare(x.date)) || x.accession.localeCompare(y.accession, undefined, { numeric: true });
+    // Same day (a series made together): the catalogue number runs the same way as the dates,
+    // so newest first reads IV III II I and oldest first I II III IV
+    const [first, second] = sort === 'old' ? [x, y] : [y, x];
+    return first.date.localeCompare(second.date) || first.accession.localeCompare(second.accession, undefined, { numeric: true });
   });
   const playable = (view === 'years' ? items : sorted).filter((e) => e.audio);
   const blurb = kind === 'albums' ? t.albumsBlurb : kind === 'songs' ? (lang === 'ja' ? 'デモ、スケッチ、カバーなど' : 'demos, sketches, covers, etc.') : lang === 'ja' ? '音と色の小さなタイムカプセル' : 'little time capsules of sound and color';

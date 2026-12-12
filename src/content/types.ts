@@ -144,6 +144,8 @@ export interface SiteSettings {
   front_links?: import('./front').FrontLink[];
   /** Where the front page's background comes from; empty means photos, or mix covers until there are photos. */
   front_bg?: import('./front').FrontBg;
+  /** The picture shown when the front page is shared (Admin → Front page); empty: the newest mix or song cover */
+  share_image?: string;
 }
 
 /** A photo for the front page's background (the sheet's images tab). */
