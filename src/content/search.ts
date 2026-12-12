@@ -64,6 +64,7 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
       date: m.date,
       fields: [
         { text: both(m.title, m.title_ja), weight: 10 },
+        { text: m.series ?? '', weight: 5 }, // a mix is found by its series too
         { text: tagText(m.tags) + ' ' + m.accession, weight: 5 },
         { text: both(m.description, m.description_ja), weight: 3 },
         { text: both(m.notes, m.notes_ja), weight: 1 },
@@ -81,6 +82,17 @@ export function buildIndex(a: Archive, lang: Lang): Doc[] {
         names: [t.title],
       });
   }
+  // Each mix series: its mixes, filtered
+  const series = new Map<string, number>();
+  for (const m of a.mixes) if (m.series) series.set(m.series, (series.get(m.series) ?? 0) + 1);
+  for (const [name, n] of series)
+    docs.push({
+      kind: 'page',
+      title: name,
+      sub: `${STRINGS[lang].series} · ${n} ${STRINGS[lang].entries}`,
+      href: `/mixes?series=${encodeURIComponent(name)}`,
+      fields: [{ text: `${name} ${STRINGS.en.series} ${STRINGS.ja.series}`, weight: 10 }],
+    });
   // Each artist in the mixes has a page
   for (const x of allArtists(a.mixes).values())
     docs.push({
