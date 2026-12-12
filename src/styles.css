@@ -3483,28 +3483,63 @@ body.is-col-resizing iframe {
   background: var(--link-soft);
   transform: translateY(-1px);
 }
+.start-news {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.4rem;
+}
+.start-news li {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.start-news li span {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+/* The picks are a side dish here: small rows */
+.start-picks-head {
+  font-size: 0.95rem;
+}
 .start-picks {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 1rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.6rem 1.25rem;
+  font-size: 0.85rem;
 }
 .start-picks li {
   display: grid;
-  grid-template-columns: 6.5rem 1fr;
-  gap: 0.9rem;
-  align-items: start;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
 }
 .start-picks li > div {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
   min-width: 0;
 }
-.start-picks p {
-  margin: 0.1rem 0 0.3rem;
+.start-picks .shelf-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.start-picks .shelf-meta {
+  font-size: 0.75rem;
+}
+.start-picks .play-btn {
+  padding: 0.15rem 0.45rem;
+  font-size: 0.7rem;
+  background: var(--link-soft);
+  color: var(--link);
+}
+.start-picks .play-btn.is-playing {
+  background: var(--link);
+  color: #fff;
 }
 .start-picks li.is-current .shelf-art img {
   outline: 2px solid var(--link);
@@ -6351,4 +6386,11 @@ span.at-play {
 }
 .artist-edit details {
   margin-top: 1.5rem;
+}
+.start-picks .play-group .play-btn {
+  min-height: 0;
+  height: 1.8rem;
+  width: 1.8rem;
+  padding: 0;
+  justify-content: center;
 }

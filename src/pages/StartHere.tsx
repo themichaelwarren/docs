@@ -5,7 +5,7 @@ import { Crumbs, kindLabel, PlayButton, titleOf, useTagName } from '../component
 import { MOD } from '../components/Shortcuts';
 import { useArchive } from '../content/ArchiveContext';
 import type { Mix, NewsPost, Song } from '../content/types';
-import { allTags, day, pathOf, START_TAG, tagPath } from '../content/util';
+import { allTags, pathOf, START_TAG, tagPath } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { showPlayer, useShuffle } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
@@ -16,7 +16,7 @@ export const START_SEEN = 'tmw.startSeen';
 /** Press a site shortcut as if from the keyboard (opens search or the shortcuts sheet). */
 const press = (key: string) => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
-/** A first stop for new visitors: three ways to start listening, a few hand-picked entries, and how to get around. */
+/** A first stop for new visitors: three ways to start listening, the latest notes, a few hand-picked entries, and how to get around. */
 export default function StartHere() {
   const a = useArchive();
   const t = useT();
@@ -46,7 +46,7 @@ export default function StartHere() {
   };
 
   const tags = allTags(a).slice(0, 12);
-  const desc = (e: Song | Mix | NewsPost) => (e.kind === 'news' ? '' : (lang === 'ja' && e.description_ja) || e.description);
+  const latest = [...a.news].sort((x, y) => y.date.localeCompare(x.date)).slice(0, 3);
 
   return (
     <article className="start">
@@ -69,12 +69,29 @@ export default function StartHere() {
         </button>
       </div>
 
+      {latest.length > 0 && (
+        <section>
+          <h2>{t.latestNews}</h2>
+          <ul className="start-news">
+            {latest.map((n) => (
+              <li key={n.accession}>
+                <span className="dim small">{n.date}</span>
+                <Link to={href(pathOf(n))}>{titleOf(n, lang)}</Link>
+              </li>
+            ))}
+          </ul>
+          <p className="small">
+            <Link to={href('/news')}>{t.news} →</Link>
+          </p>
+        </section>
+      )}
+
       <section>
-        <h2>{t.startPicks}</h2>
+        <h2 className="start-picks-head">{t.startPicks}</h2>
         <ul className="start-picks">
           {picks.map((e) => (
             <li key={e.accession} className={p.isCurrent(e.accession) ? 'is-current' : ''}>
-              <Link to={href(pathOf(e))} className="shelf-art">
+              <Link to={href(pathOf(e))} className="shelf-art" tabIndex={-1} aria-hidden="true">
                 {'image' in e && e.image ? <Art src={e.image} alt="" loading="lazy" /> : <span className="noart" />}
               </Link>
               <div>
@@ -82,11 +99,10 @@ export default function StartHere() {
                   {titleOf(e, lang)}
                 </Link>
                 <span className="shelf-meta dim">
-                  {kindLabel(e.kind, t)} · {day(e.date)}
+                  {kindLabel(e.kind, t)} · {e.date.slice(0, 4)}
                 </span>
-                {desc(e) && <p className="small">{desc(e)}</p>}
-                {e.kind !== 'news' && e.audio && <PlayButton entry={e} />}
               </div>
+              {e.kind !== 'news' && e.audio ? <PlayButton entry={e} compact noQueue /> : <span />}
             </li>
           ))}
         </ul>
