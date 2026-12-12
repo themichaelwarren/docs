@@ -3,6 +3,9 @@ import type { Track } from '../content/types';
 import { audioParts, isTime, partAt, pathOf, thumb, timedTracks, toSeconds } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
 import { countListen } from './plays';
+import { shownSubtitle } from './toItem';
+import { artistName } from '../content/artists';
+import { useLang } from '../i18n/lang';
 import { clock, plog } from './log';
 
 /**
@@ -169,6 +172,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // The saved queue is a snapshot: refresh artwork, audio and tracklists from
   // the live archive so edits (and moved media) show up in the player.
   const archive = useArchive();
+  const lang = useLang();
+  const names = useRef({ archive, lang });
+  names.current = { archive, lang };
   useEffect(() => {
     // Matched on the page path (/mixes/slug), not the accession: accessions are renumbered by date
     // as the archive is backfilled, so a saved MIX-041 may be a different mix now.
@@ -512,12 +518,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
    */
   const pushMeta = (item: PlayerItem | null, track: Track | null) => {
     if (!('mediaSession' in navigator) || !item) return;
-    const key = `${item.id}|${track?.n ?? ''}|${item.image}`;
+    const { archive, lang } = names.current;
+    const artist = track ? artistName(archive, track.artist, lang) : '';
+    const sub = shownSubtitle(item, archive, lang);
+    const key = `${item.id}|${track?.n ?? ''}|${item.image}|${lang}|${artist}|${sub}`;
     if (key === metaKey.current) return;
     metaKey.current = key;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: track ? `${track.artist} — ${track.title}` : item.title,
-      artist: track ? item.title : item.subtitle,
+      title: track ? `${artist} — ${track.title}` : item.title,
+      artist: track ? item.title : sub,
       album: '(the) Michael Warren Archive',
       artwork: item.image ? [{ src: thumb(item.image, 480), sizes: '480x480' }, { src: thumb(item.image, 1200), sizes: '1200x1200' }] : [],
     });
@@ -563,7 +572,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     set('seekforward', (d) => seek(relNow() + (d.seekOffset ?? 15)));
     set('seekbackward', (d) => seek(Math.max(0, relNow() - (d.seekOffset ?? 15))));
     set('seekto', (d) => d.seekTime != null && seek(d.seekTime));
-  }, [current, currentTrack, resume, next, prev, seek]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, currentTrack, resume, next, prev, seek, lang, archive]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Tell the system whether we're playing, so its controls show the right button
   useEffect(() => {

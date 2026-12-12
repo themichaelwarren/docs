@@ -1,4 +1,5 @@
-import type { Album, Lang, Mix, Playable } from '../content/types';
+import type { Album, Archive, Lang, Mix, Playable } from '../content/types';
+import { artistName } from '../content/artists';
 import { isTime, pathOf, timedTracks, toSeconds } from '../content/util';
 import type { PlayerItem } from './PlayerContext';
 
@@ -13,6 +14,17 @@ export function toItem(e: Playable, lang: Lang): PlayerItem {
     path: pathOf(e),
     tracks: e.kind === 'song' ? undefined : timedTracks(e),
   };
+}
+
+/** An item's second line in the page's language. A queued track's was written when it was queued, so it's
+ *  rebuilt here: artist (their EN or JA name) · mix title. Anything else keeps its own. */
+export function shownSubtitle(item: PlayerItem, a: Archive, lang: Lang): string {
+  if (item.start == null) return item.subtitle;
+  const [path, n] = item.path.split('#t');
+  const m = [...a.mixes, ...(a.albums ?? [])].find((e) => pathOf(e) === path);
+  const tr = m?.tracks.find((x) => String(x.n) === n);
+  if (!m || !tr) return item.subtitle;
+  return [tr.title ? artistName(a, tr.artist, lang) : '', (lang === 'ja' && m.title_ja) || m.title].filter(Boolean).join(' · ');
 }
 
 /** Every timed track of a mix as its own player item (plays just that stretch of the file). */

@@ -1,3 +1,4 @@
+import { artistName } from '../content/artists';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
 import { CloseIcon, GripIcon, VolumeIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
@@ -9,7 +10,7 @@ import { useArchive } from '../content/ArchiveContext';
 import { fmtTime, isTime, showTime, thumb, toSeconds } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { baseId, usePlayer, type PlayerItem } from './PlayerContext';
-import { toItem, trackItems } from './toItem';
+import { toItem, trackItems, shownSubtitle } from './toItem';
 
 export type ShuffleMode = 'songs' | 'mixes' | 'tracks';
 
@@ -136,21 +137,29 @@ function Volume({ variant }: { variant: 'row' | 'bar' }) {
   );
 }
 
+/** Names as this page's language shows them (artists' EN / JA names, queued tracks' second lines) */
+function useShown() {
+  const a = useArchive();
+  const lang = useLang();
+  return { artist: (name: string) => artistName(a, name, lang), sub: (item: PlayerItem) => shownSubtitle(item, a, lang) };
+}
+
 function NowLine() {
   const p = usePlayer();
+  const shown = useShown();
   const c = p.current!;
   return p.currentTrack ? (
     <>
-      <span className="acc">{String(p.currentTrack.n).padStart(2, '0')}</span> {p.currentTrack.artist} — {p.currentTrack.title}
+      <span className="acc">{String(p.currentTrack.n).padStart(2, '0')}</span> {shown.artist(p.currentTrack.artist)} — {p.currentTrack.title}
     </>
   ) : (
-    <>{c.subtitle}</>
+    <>{shown.sub(c)}</>
   );
 }
 
 /** Second line for a queued item: artist · mix for a track, kind · date otherwise. */
-function queueSub(q: PlayerItem, t: ReturnType<typeof useT>) {
-  if (q.start != null) return q.subtitle;
+function queueSub(q: PlayerItem, t: ReturnType<typeof useT>, sub: string) {
+  if (q.start != null) return sub;
   const date = q.subtitle.split(' · ')[1] ?? '';
   return [q.kind === 'mix' ? t.kindMix : q.kind === 'album' ? t.kindAlbum : t.kindSong, date].filter(Boolean).join(' · ');
 }
@@ -160,6 +169,7 @@ function queueSub(q: PlayerItem, t: ReturnType<typeof useT>) {
  *  current item (scroll up for History); where it doesn't (phone sheet), a History toggle shows them. */
 function QueueList({ onPick, head }: { onPick?: () => void; head?: boolean }) {
   const p = usePlayer();
+  const names = useShown();
   const t = useT();
   const list = useRef<HTMLOListElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
@@ -325,7 +335,7 @@ function QueueList({ onPick, head }: { onPick?: () => void; head?: boolean }) {
                 {q.image ? <Art className="q-art" src={q.image} alt="" loading="lazy" /> : <span className="q-art noart" />}
                 <span className="q-text">
                   <span className="q-title">{q.title}</span>
-                  <span className="q-sub">{queueSub(q, t)}</span>
+                  <span className="q-sub">{queueSub(q, t, names.sub(q))}</span>
                 </span>
               </button>
               <button className="linkish dim q-remove" aria-label="remove" onClick={() => p.remove(i)}>
@@ -655,6 +665,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const shuffle = useShuffle();
   const modes = useShuffleModes();
   const a = useArchive();
+  const shown = useShown();
   const { pane, setPane } = p;
   const root = useRef<HTMLDivElement>(null);
   const sheet = variant === 'sheet';
@@ -743,7 +754,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
             <ShareButton
               className="icon-btn"
               url={href(c.path) + (p.currentTrack ? `?t=${p.currentTrack.n}` : '')}
-              title={p.currentTrack ? [p.currentTrack.title, p.currentTrack.artist].filter(Boolean).join(' — ') : c.title}
+              title={p.currentTrack ? [p.currentTrack.title, shown.artist(p.currentTrack.artist)].filter(Boolean).join(' — ') : c.title}
               label={p.currentTrack ? t.shareTrack : t.share}
             />
           )}
@@ -847,7 +858,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                       <button className="linkish" onClick={() => isTime(tr.time) && p.seek(toSeconds(tr.time))} disabled={!isTime(tr.time)}>
                         <span className="acc">{String(tr.n).padStart(2, '0')}</span>
                         <span className="ft-main">
-                          <span className="ft-artist">{tr.artist}</span>
+                          <span className="ft-artist">{shown.artist(tr.artist)}</span>
                           <span className="ft-title">{tr.title}</span>
                         </span>
                         <span className="acc">{showTime(tr.time)}</span>
