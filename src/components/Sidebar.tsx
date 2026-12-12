@@ -143,7 +143,8 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
           {(a.went?.length ?? 0) > 0 && <Branch id="went" label={t.wentTo} to="/went-to" count={a.went!.length} />}
           <Branch id="reads" label={t.reads} to="/reads" count={a.reads.length} />
           <Branch id="life" label={t.lifeExperiments} to="/life-experiments" />
-          {(a.heroes?.length ?? 0) > 0 && <Branch id="heroes" label={t.heroWall} to="/heroes" count={a.heroes!.length} />}
+          {/* always listed: the page has the 2012 collage even before anyone is published */}
+          <Branch id="heroes" label={t.heroWall} to="/heroes" count={a.heroes?.length || undefined} />
           {(plays?.counts.size ?? 0) > 0 && <Branch id="plays" label={t.mostPlayed} to="/plays" />}
           <Branch id="tags" label={t.tags} to="/tags" count={tags.length}>
             {tags

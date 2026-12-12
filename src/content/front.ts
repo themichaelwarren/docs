@@ -56,7 +56,7 @@ export function frontLinks(a: Archive, ja: boolean) {
   const names = pageNames(a);
   return list
     .filter((l) => l.on !== false && l.to.trim())
-    .filter((l) => !(l.to === '/shows' && !a.shows?.length) && !(l.to === '/went-to' && !a.went?.length) && !(l.to === '/albums' && !a.albums?.length) && !(l.to === '/heroes' && !a.heroes?.length) && !(l.to === '/projects' && !a.projects?.length))
+    .filter((l) => !(l.to === '/shows' && !a.shows?.length) && !(l.to === '/went-to' && !a.went?.length) && !(l.to === '/albums' && !a.albums?.length) && !(l.to === '/projects' && !a.projects?.length))
     .map((l) => {
       const to = l.to === 'instagram' ? a.site.instagram || 'https://instagram.com/themichaelwarren' : l.to.trim();
       const own = (ja && l.label_ja?.trim()) || l.label?.trim();
