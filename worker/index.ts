@@ -532,18 +532,21 @@ async function artistRows(env: Env) {
 type ArtistFields = { artist: string; name_en?: string; name_ja?: string; blurb?: string; blurb_ja?: string; links?: string; not_same?: string[] };
 
 /** Save what's written about one artist (only the fields given), and any spellings marked as someone else */
-export async function saveArtist(env: Env, body: ArtistFields) {
-  const name = String(body?.artist ?? '').trim();
-  if (!name) throw new HttpError(400, 'Which artist?');
+export async function saveArtist(env: Env, body: ArtistFields | { many: ArtistFields[] }) {
+  const list = 'many' in body ? body.many : [body];
+  if (!list?.length || list.some((x) => !String(x?.artist ?? '').trim())) throw new HttpError(400, 'Which artist?');
   const rows = await artistRows(env);
-  let row = rows.find((r) => r.artist === name);
-  if (!row) rows.push((row = { artist: name }));
-  for (const k of ['name_en', 'name_ja', 'blurb', 'blurb_ja', 'links'] as const) if (body[k] !== undefined) row[k] = String(body[k]).trim();
-  if (body.not_same?.length) row.not_same = [...new Set([...(row.not_same ?? '').split('|'), ...body.not_same].map((x) => x.trim()).filter(Boolean))].join('|');
-  row.updated = new Date().toISOString();
+  for (const x of list) {
+    const name = String(x.artist).trim();
+    let row = rows.find((r) => r.artist === name);
+    if (!row) rows.push((row = { artist: name }));
+    for (const k of ['name_en', 'name_ja', 'blurb', 'blurb_ja', 'links'] as const) if (x[k] !== undefined) row[k] = String(x[k]).trim();
+    if (x.not_same?.length) row.not_same = [...new Set([...(row.not_same ?? '').split('|'), ...x.not_same].map((y) => y.trim()).filter(Boolean))].join('|');
+    row.updated = new Date().toISOString();
+  }
   await writeTabs(creds(env), env.SHEET_ID, { artists: rowsToGrid('artists', rows) });
   await clearCaches();
-  return row;
+  return { saved: list.length };
 }
 
 /** Make several spellings one: rewrite the tracklists, fold the artists' notes together, move the play counts */
@@ -620,7 +623,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/renumber' && req.method === 'POST') return json(await renumber(env, ((await req.json()) as { tab: 'mixes' | 'songs' }).tab));
   if (path === '/shows/number' && req.method === 'POST') return json({ numbered: await numberShowsTab(env) });
   if (path === '/site' && req.method === 'POST') return json({ saved: await saveSite(env, (await req.json()) as { values: Record<string, string> }) });
-  if (path === '/artist' && req.method === 'POST') return json({ saved: await saveArtist(env, (await req.json()) as ArtistFields) });
+  if (path === '/artist' && req.method === 'POST') return json(await saveArtist(env, (await req.json()) as ArtistFields));
   if (path === '/artists/merge' && req.method === 'POST') return json(await mergeArtists(env, (await req.json()) as Parameters<typeof mergeArtists>[1]));
   if (path === '/plays' && req.method === 'GET') return json(await playsByDay(env));
   if (path === '/messages' && req.method === 'GET') return json({ messages: (await readMessages(env)).sort((a, b) => b.received.localeCompare(a.received)) });

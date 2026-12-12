@@ -61,7 +61,7 @@ export default function ArtistsAdmin({ archive, onSaved }: Props) {
               Write
             </button>
           </span>
-          {tab === 'cleanup' ? <Cleanup todo={todo} artists={artists} busy={busy} run={run} /> : <All archive={archive} artists={artists} />}
+          {tab === 'cleanup' ? <Cleanup todo={todo} artists={artists} busy={busy} run={run} /> : <All archive={archive} artists={artists} busy={busy} run={run} />}
         </>
       )}
     </div>
@@ -181,7 +181,7 @@ const SORTS = [
   ['za', 'Z–A'],
 ] as const;
 
-function All({ archive, artists }: { archive: Archive; artists: Map<string, ArtistTracks> }) {
+function All({ archive, artists, busy, run }: { archive: Archive; artists: Map<string, ArtistTracks>; busy: boolean; run: Run }) {
   // Sort, letter and search live in the address, so coming back from an artist keeps your place
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
@@ -189,6 +189,12 @@ function All({ archive, artists }: { archive: Archive; artists: Map<string, Arti
   const sort = params.get('sort') ?? 'tracks';
   const unwritten = params.get('unwritten') !== '0';
   const [max, setMax] = useState(60);
+  const [typed, setTyped] = useState<Record<string, string>>({}); // EN names being filled in
+  const fill = Object.entries(typed).filter(([, v]) => v.trim());
+  const saveNames = async () => {
+    if (await run(() => post('/artist', { many: fill.map(([artist, name_en]) => ({ artist, name_en })) }), `Saved ${fill.length === 1 ? 'the name' : `${fill.length} names`}.`)) setTyped({});
+  };
+  const filling = letter === '日';
   const set = (k: string, v: string) => {
     setMax(60);
     setParams(
@@ -203,7 +209,7 @@ function All({ archive, artists }: { archive: Archive; artists: Map<string, Arti
   };
   const pool = [...artists.values()].filter((x) => {
     const i = artistInfo(archive, x.name);
-    if (unwritten && !q && (i?.blurb || i?.blurb_ja)) return false;
+    if (unwritten && !filling && !q && (i?.blurb || i?.blurb_ja)) return false;
     return !q || [x.name, i?.name_en, i?.name_ja].join(' ').toLowerCase().includes(q.toLowerCase());
   });
   const have = new Set(pool.map((x) => letterOf(sortName(archive, x.name))));
@@ -236,22 +242,47 @@ function All({ archive, artists }: { archive: Archive; artists: Map<string, Arti
           All
         </button>
         {LETTERS.map((l) => (
-          <button key={l} className={letter === l ? 'is-on' : ''} disabled={!have.has(l)} onClick={() => set('letter', letter === l ? '' : l)} title={l === '日' ? 'Japanese names' : undefined}>
-            {l}
+          <button key={l} className={letter === l ? 'is-on' : ''} disabled={!have.has(l)} onClick={() => set('letter', letter === l ? '' : l)} title={l === '日' ? 'Japanese names still without an EN name' : undefined}>
+            {l === '日' ? '日 · no EN name' : l}
           </button>
         ))}
       </p>
-      <p className="dim small">{list.length === 1 ? '1 artist' : `${list.length} artists`}</p>
+      <p className="dim small">
+        {list.length === 1 ? '1 artist' : `${list.length} artists`}
+        {filling && ' without an EN name: type as many as you like, then Save (or press Enter).'}
+      </p>
       <ul className="artists-list">
-        {list.slice(0, max).map((x) => (
-          <li key={x.name}>
-            <Link to={back(x.name)}>{x.name}</Link>
-            <span className="dim small">
-              {plural(x.count)} · {x.mixes.length} {x.mixes.length === 1 ? 'mix' : 'mixes'}
-            </span>
-          </li>
-        ))}
+        {list.slice(0, max).map((x) => {
+          const en = artistInfo(archive, x.name)?.name_en;
+          return (
+            <li key={x.name} className={filling ? 'is-filling' : undefined}>
+              <span>
+                <Link to={back(x.name)}>{en || x.name}</Link>
+                {en && en !== x.name && <span className="dim small"> {x.name}</span>}
+              </span>
+              {filling && (
+                <input
+                  value={typed[x.name] ?? ''}
+                  onChange={(e) => setTyped((t) => ({ ...t, [x.name]: e.target.value }))}
+                  onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && fill.length && !busy && saveNames()}
+                  placeholder="EN name"
+                  aria-label={`EN name for ${x.name}`}
+                />
+              )}
+              <span className="dim small">
+                {plural(x.count)} · {x.mixes.length} {x.mixes.length === 1 ? 'mix' : 'mixes'}
+              </span>
+            </li>
+          );
+        })}
       </ul>
+      {filling && (
+        <p>
+          <button className="play-btn small" onClick={saveNames} disabled={busy || !fill.length}>
+            Save {fill.length || ''} {fill.length === 1 ? 'name' : 'names'}
+          </button>
+        </p>
+      )}
       {list.length > max && (
         <button className="linkish small" onClick={() => setMax(max + 100)}>
           Show more ({list.length - max} left)
