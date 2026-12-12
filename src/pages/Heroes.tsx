@@ -62,6 +62,16 @@ export default function Heroes() {
         )}
       </header>
 
+      {/* While the wall is still being built: the 2012 printed one, as a collage. Click for it full size. */}
+      {!only && (
+        <figure className="hero-collage">
+          <a href="/img/hero-wall-2012.jpg" target="_blank" rel="noopener">
+            <img src="/img/hero-wall-2012.jpg" alt={t.heroCollage} width={2400} height={1081} />
+          </a>
+          <figcaption className="dim small">{t.heroCollage}</figcaption>
+        </figure>
+      )}
+
       <ul className="hero-wall">
         {shown.map((h) => (
           <li key={h.accession}>

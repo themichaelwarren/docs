@@ -6394,3 +6394,15 @@ span.at-play {
   padding: 0;
   justify-content: center;
 }
+.hero-collage {
+  margin: 0 0 1.5rem;
+}
+.hero-collage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.hero-collage figcaption {
+  margin-top: 0.35rem;
+}
