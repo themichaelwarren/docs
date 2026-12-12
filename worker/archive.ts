@@ -57,6 +57,8 @@ const tags = (s: string) =>
 const isPublished = (r: Row) => !/^(false|no|0|draft)$/i.test((r.published ?? '').trim());
 const nullable = (s: string) => (s ? s : null);
 const byDateDesc = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date);
+/** News: newest day first, and within a day the one filed last (a timestamp, in whatever time zone it was written) */
+const byPosted = <T extends { date: string; added: string | null }>(a: T, b: T) => byDateDesc(a, b) || (Date.parse(b.added ?? '') || 0) - (Date.parse(a.added ?? '') || 0);
 
 /** Sheet tabs → Archive. Drafts (published = FALSE) are left out unless includeDrafts. */
 export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = false): Archive {
@@ -298,7 +300,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
       share_image: site.share_image ?? '',
     },
     about: { timeline, bio: site.about_bio ?? '', bio_ja: site.about_bio_ja ?? '', image: site.about_image ?? '', now: site.about_now ?? '', now_ja: site.about_now_ja ?? '', now_date: site.about_now_date ?? '' },
-    news: news.sort(byDateDesc),
+    news: news.sort(byPosted),
     songs: songs.sort(byDateDesc),
     mixes: mixes.sort(byDateDesc),
     albums,
