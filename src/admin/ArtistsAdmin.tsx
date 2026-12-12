@@ -333,8 +333,7 @@ function Editor({ x, archive, artists, busy, run, go }: { x: ArtistTracks; archi
       </p>
       <h2>{x.name}</h2>
       <p className="dim small">
-        {plural(x.count)} in {x.mixes.length} {x.mixes.length === 1 ? 'mix' : 'mixes'}:{' '}
-        {x.mixes.map(({ m, tracks }) => `${m.title} (${tracks.map((t) => t.title).join(', ')})`).join(' · ')}
+        {plural(x.count)} in {x.mixes.length} {x.mixes.length === 1 ? 'mix' : 'mixes'} · <a href="#in-mixes" onClick={(e) => (e.preventDefault(), document.getElementById('in-mixes')?.scrollIntoView({ behavior: 'smooth' }))}>see them ↓</a>
       </p>
       <label>
         What you know about them
@@ -363,6 +362,37 @@ function Editor({ x, archive, artists, busy, run, go }: { x: ArtistTracks; archi
           Save
         </button>
       </p>
+      <section id="in-mixes">
+        <h3>In the mixes</h3>
+        <ul className="edit-mixes">
+          {[...x.mixes]
+            .sort((a, b) => (!a.m.date !== !b.m.date ? (a.m.date ? -1 : 1) : a.m.date.localeCompare(b.m.date)))
+            .map(({ m, tracks }) => (
+              <li key={m.accession}>
+                <div className="em-head">
+                  {/* a new tab, so a half-written note stays put */}
+                  <a href={`/en/mixes/${m.slug}`} target="_blank" rel="noopener">
+                    {m.title} ↗
+                  </a>
+                  <span className="dim small">{m.date.slice(0, 4)}</span>
+                  <Link className="small" to={`/admin/mixes/${m.accession}`} onClick={(e) => dirty && !confirm('Leave without saving your note?') && e.preventDefault()}>
+                    edit mix
+                  </Link>
+                </div>
+                <ul>
+                  {tracks.map((t) => (
+                    <li key={t.n}>
+                      <span className="dim small">{String(t.n).padStart(2, '0')}</span>
+                      <a href={`/en/mixes/${m.slug}#t${t.n}`} target="_blank" rel="noopener">
+                        {t.title || x.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+        </ul>
+      </section>
       <details>
         <summary className="small">Spelling</summary>
         <datalist id="artist-names">

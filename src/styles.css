@@ -6319,3 +6319,36 @@ span.at-play {
   width: 100%;
   box-sizing: border-box;
 }
+
+.edit-mixes,
+.edit-mixes ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.edit-mixes > li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.em-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.2rem;
+}
+.em-head > :last-child {
+  margin-left: auto;
+}
+.edit-mixes ul li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.1rem 0 0.1rem 0.5rem;
+}
+.edit-mixes ul a {
+  color: var(--head);
+}
+.artist-edit details {
+  margin-top: 1.5rem;
+}
