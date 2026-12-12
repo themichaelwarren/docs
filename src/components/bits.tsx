@@ -11,7 +11,7 @@ import { usePlayer, type PlayerItem } from '../player/PlayerContext';
 import { toItem } from '../player/toItem';
 
 /** The archival record line: accession · released · filed · updated (JST). */
-export function RecordLine({ item, date }: { item: Recorded; date?: string }) {
+export function RecordLine({ item, date, dateLabel }: { item: Recorded; date?: string; /** what the date is, when not a release */ dateLabel?: string }) {
   const t = useT();
   return (
     <dl className="record">
@@ -21,7 +21,7 @@ export function RecordLine({ item, date }: { item: Recorded; date?: string }) {
       </div>
       {date && (
         <div>
-          <dt>{t.released}</dt>
+          <dt>{dateLabel ?? t.released}</dt>
           <dd>{date}</dd>
         </div>
       )}

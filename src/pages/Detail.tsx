@@ -368,7 +368,7 @@ export function NewsDetail() {
         <h1 className="title-with-share">
           {titleOf(n, lang)} <ShareButton url={href(pathOf(n))} title={titleOf(n, lang)} />
         </h1>
-        <RecordLine item={n} date={n.date} />
+        <RecordLine item={n} date={n.date} dateLabel={t.posted} />
       </header>
       <FallbackNote show={body.fallback} />
       <Md md={body.text} />
