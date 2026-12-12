@@ -14,7 +14,7 @@ export interface PlaysEnv {
 
 const REPEAT_S = 30 * 60; // the same entry/track from the same address counts once per 30 minutes
 const HOURLY_MAX = 120; // and an address counts at most this many plays an hour
-const STATS_KEY = 'https://cache.internal/plays/stats-v2';
+const STATS_KEY = 'https://cache.internal/plays/stats-v3';
 
 /** How a track is named in the counts (the same in src/content/plays.ts) */
 export const trackName = (tr: Pick<Track, 'artist' | 'title'>) => [tr.artist, tr.title].map((s) => s.trim()).filter(Boolean).join(' – ');
@@ -115,14 +115,19 @@ export async function playStats(env: PlaysEnv, ctx: ExecutionContext): Promise<R
   if (hit) return forBrowser(hit);
   let rows: [string, string, string, number, number][] = [];
   let since = '';
+  let countries: string[] = []; // codes only, most listens first: no regions or numbers in public
   if (env.PLAYS) {
+    countries = await env.PLAYS.prepare('SELECT country FROM places GROUP BY country ORDER BY SUM(n) DESC, country')
+      .all<{ country: string }>()
+      .then((x) => x.results.map((c) => c.country))
+      .catch(() => []);
     const r = await env.PLAYS.prepare(
       "SELECT kind, slug, track, SUM(n) AS total, SUM(CASE WHEN day >= date('now', '-30 days') THEN n ELSE 0 END) AS recent, MIN(day) AS first FROM listens GROUP BY kind, slug, track",
     ).all<{ kind: string; slug: string; track: string; total: number; recent: number; first: string }>();
     rows = r.results.map((x) => [x.kind, x.slug, x.track, x.total, x.recent]);
     since = r.results.reduce((m, x) => (!m || x.first < m ? x.first : m), '');
   }
-  const res = new Response(JSON.stringify({ since, rows }), {
+  const res = new Response(JSON.stringify({ since, rows, countries }), {
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' },
   });
   ctx.waitUntil(caches.default.put(STATS_KEY, res.clone()));

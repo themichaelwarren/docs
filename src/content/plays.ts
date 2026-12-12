@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
  */
 export interface PlayStats {
   since: string;
+  /** Country codes listeners have been in, most listens first */
+  countries: string[];
   /** entryKey(e) or trackKey(e, tr) → [all time, last 30 days] */
   counts: Map<string, [number, number]>;
 }
@@ -25,10 +27,10 @@ function load(): Promise<PlayStats> {
   pending ??= fetch('/api/plays')
     .then((r) => (r.ok ? r.json() : { since: '', rows: [] }))
     .catch(() => ({ since: '', rows: [] }))
-    .then((j: { since: string; rows: [string, string, string, number, number][] }) => {
+    .then((j: { since: string; rows: [string, string, string, number, number][]; countries?: string[] }) => {
       const counts = new Map<string, [number, number]>();
       for (const [kind, slug, track, total, recent] of j.rows ?? []) counts.set(`${kind}/${slug}${track ? `#${track}` : ''}`, [total, recent]);
-      cache = { since: j.since ?? '', counts };
+      cache = { since: j.since ?? '', counts, countries: j.countries ?? [] };
       fetchedAt = Date.now();
       pending = null;
       return cache;

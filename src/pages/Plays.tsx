@@ -15,6 +15,19 @@ import { trackItems } from '../player/toItem';
 type Strings = ReturnType<typeof useT>;
 export const playsLabel = (t: Strings, n: number) => (n === 1 ? t.playsOne : t.playsCount.replace('{n}', n.toLocaleString()));
 
+/** "🇯🇵 Japan, 🇺🇸 United States and 🇦🇺 Australia", in the page's language */
+function places(codes: string[], lang: Lang) {
+  const name = new Intl.DisplayNames([lang], { type: 'region' });
+  const flag = (c: string) => String.fromCodePoint(...[...c].map((x) => 0x1f1a5 + x.charCodeAt(0)));
+  // English reads "the United States", "the Netherlands"…
+  const article = (n: string) => (lang === 'en' && /^(United |Netherlands|Philippines)/.test(n) ? 'the ' : '');
+  const list = codes.map((c) => {
+    const n = name.of(c) ?? c;
+    return `${flag(c)}\u00a0${article(n)}${n}`;
+  });
+  return new Intl.ListFormat(lang, { type: 'conjunction' }).format(list);
+}
+
 /** A stable shuffle for the day, so "least played" ties change daily but don't jump around on every visit */
 const dayRank = (id: string) => {
   let h = 2166136261;
@@ -200,6 +213,7 @@ export default function Plays() {
           <EntryRows list={least} stats={stats} col={0} t={t} lang={lang} />
         </section>
       )}
+      {stats && stats.countries.length > 0 && <p className="plays-from">{t.playsFrom.replace('{list}', places(stats.countries, lang))}</p>}
       {stats?.since && (
         <p className="dim small plays-note">
           {t.playsSince.replace('{d}', day(stats.since))} {t.playsPrivacy}
