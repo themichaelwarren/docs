@@ -18,6 +18,7 @@ export function adminPathFor(rest: string, entries: Record<string, { slug: strin
   const pages: Record<string, string> = {
     '': '/admin/front',
     about: '/admin/about',
+    start: '/admin/start',
     contact: '/admin/inbox',
     shows: '/admin/shows',
     'went-to': '/admin/went',

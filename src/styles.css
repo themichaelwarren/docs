@@ -6465,3 +6465,41 @@ span.at-play {
 .plays-from {
   margin-top: 2rem;
 }
+
+/* ---------- Admin › Start here ---------- */
+.start-admin {
+  max-width: 40rem;
+}
+.sa-add {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.sa-add input {
+  flex: 1;
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+}
+.sa-list {
+  list-style: none;
+  padding: 0;
+}
+.sa-list li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.sa-list img,
+.sa-list .noart {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.sa-main {
+  display: flex;
+  flex-direction: column;
+}

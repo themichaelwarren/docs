@@ -9,6 +9,7 @@ import ImportMixes from './ImportMixes';
 import AboutAdmin from './AboutAdmin';
 import InboxAdmin, { loadMessages } from './InboxAdmin';
 import PlaysAdmin from './PlaysAdmin';
+import StartAdmin from './StartAdmin';
 import ArtistsAdmin from './ArtistsAdmin';
 import { ADMIN_MARK } from '../components/AdminEdit';
 import ShowsAdmin from './ShowsAdmin';
@@ -367,6 +368,9 @@ export default function AdminApp() {
             <span>Heroes</span>
             {data && <span className="count">{data.archive.heroes?.length ?? 0}</span>}
           </NavLink>
+          <NavLink to="/admin/start" {...keyTip('What’s under “A few to begin with” on Start here')}>
+            Start here
+          </NavLink>
           <NavLink to="/admin/front" {...keyTip('Front page: links and background')}>
             <span>Front page</span>
           </NavLink>
@@ -469,6 +473,7 @@ export default function AdminApp() {
             <Route path="went/:acc" element={<WentAdmin data={data} onSaved={reload} />} />
             <Route path="heroes" element={<HeroesAdmin data={data} onSaved={reload} />} />
             <Route path="front" element={<FrontAdmin data={data} onSaved={reload} />} />
+            <Route path="start" element={<StartAdmin data={data} onSaved={reload} />} />
             <Route path="images" element={<ImagesAdmin data={data} onSaved={reload} />} />
             <Route path="thoughts" element={<ThoughtsAdmin data={data} onSaved={reload} />} />
             <Route path=":tab" element={<List data={data} onSaved={reload} />} />
@@ -1093,6 +1098,7 @@ const COMMANDS: { tag: string; title: string; sub: string; href: string; words: 
   { tag: 'Go', title: 'Tags', sub: 'G T · Japanese names', href: '/admin/tags', words: 'translate japanese' },
   { tag: 'Go', title: 'Inbox', sub: 'G I · Contact form messages', href: '/admin/inbox', words: 'messages contact mail' },
   { tag: 'Go', title: 'Artists', sub: 'Clean up names, write about artists', href: '/admin/artists', words: 'artists bands clean up merge spelling blurb' },
+  { tag: 'Go', title: 'Start here', sub: 'A few to begin with', href: '/admin/start', words: 'start here picks featured' },
   { tag: 'Go', title: 'Plays', sub: 'Play counts and listening', href: '/admin/plays', words: 'plays stats analytics listens most played' },
   { tag: 'Go', title: 'About', sub: 'G A · bio, photo, timeline, site settings', href: '/admin/about', words: 'profile bio settings epigraph instagram プロフィール' },
   { tag: 'New', title: 'Import tracklists', sub: 'many mixes from .txt files (SongShift)', href: '/admin/import', words: 'bulk upload txt songshift playlist mixes add' },
