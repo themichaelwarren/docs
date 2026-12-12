@@ -6451,3 +6451,14 @@ span.at-play {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.places details {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+  max-width: 40rem;
+}
+.places summary {
+  cursor: pointer;
+}
+.places ul {
+  margin: 0.3rem 0 0.2rem;
+}

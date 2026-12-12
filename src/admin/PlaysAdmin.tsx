@@ -7,6 +7,44 @@ import { api } from './api';
 import { clearLog, readLog } from '../player/log';
 
 type Day = [day: string, whole: number, tracks: number];
+type Place = [country: string, region: string, total: number, recent: number];
+const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
+const flag = (c: string) => String.fromCodePoint(...[...c].map((x) => 0x1f1a5 + x.charCodeAt(0)));
+
+/** Where listens came from: countries, each opening to its prefectures or states */
+function Places({ places }: { places: Place[] }) {
+  const by = new Map<string, { total: number; recent: number; regions: [string, number][] }>();
+  for (const [c, region, total, recent] of places) {
+    const x = by.get(c) ?? { total: 0, recent: 0, regions: [] };
+    x.total += total;
+    x.recent += recent;
+    x.regions.push([region || 'not known', total]);
+    by.set(c, x);
+  }
+  const rows = [...by].sort((a, b) => b[1].total - a[1].total);
+  if (!rows.length) return <p className="dim">Nothing yet.</p>;
+  return (
+    <div className="places">
+      {rows.map(([c, x]) => (
+        <details key={c}>
+          <summary>
+            <span aria-hidden="true">{flag(c)}</span> {countryName.of(c)} <b>{x.total.toLocaleString()}</b>
+            <span className="dim small"> · {x.recent.toLocaleString()} in the last 30 days</span>
+          </summary>
+          <ul className="small">
+            {x.regions
+              .sort((a, b) => b[1] - a[1])
+              .map(([r, n]) => (
+                <li key={r}>
+                  {r} <span className="dim">{n.toLocaleString()}</span>
+                </li>
+              ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
 const DAYS = 90;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const short = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -151,11 +189,12 @@ function DeviceLog() {
 export default function PlaysAdmin({ archive, published }: { archive: Archive; published: Record<string, boolean> }) {
   const stats = usePlays();
   const [days, setDays] = useState<Day[] | null>(null);
+  const [places, setPlaces] = useState<Place[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [measure, setMeasure] = useState<1 | 2>(1);
   useEffect(() => {
-    api<{ days: Day[] }>('/plays')
-      .then((r) => setDays(r.days))
+    api<{ days: Day[]; places?: Place[] }>('/plays')
+      .then((r) => (setDays(r.days), setPlaces(r.places ?? [])))
       .catch((e) => setErr((e as Error).message));
   }, []);
 
@@ -226,6 +265,15 @@ export default function PlaysAdmin({ archive, published }: { archive: Archive; p
             <DayChart days={days} measure={measure} />
           </>
         )}
+      </section>
+
+      <section>
+        <h2>Where people listen from</h2>
+        <p className="dim small">
+          Countries and regions, as Cloudflare places each listen (VPNs and phone networks can put people elsewhere). December 9–12, 2026 were filled in afterwards from Cloudflare’s request
+          records, countries only. Not tied to what was played; no addresses are kept.
+        </p>
+        {places ? <Places places={places} /> : <p className="dim">Loading…</p>}
       </section>
 
       <section>

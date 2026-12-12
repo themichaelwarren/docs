@@ -200,7 +200,11 @@ export default function Plays() {
           <EntryRows list={least} stats={stats} col={0} t={t} lang={lang} />
         </section>
       )}
-      {stats?.since && <p className="dim small plays-note">{t.playsSince.replace('{d}', day(stats.since))}</p>}
+      {stats?.since && (
+        <p className="dim small plays-note">
+          {t.playsSince.replace('{d}', day(stats.since))} {t.playsPrivacy}
+        </p>
+      )}
     </article>
   );
 }

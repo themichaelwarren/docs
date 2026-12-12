@@ -4,8 +4,9 @@ import type { Archive, Track } from '../src/content/types';
  * Play counts, kept in D1 (binding PLAYS, table listens): one row per entry, track and day.
  * Rows are keyed by what doesn't get renumbered: the entry's kind and slug, and a track's name
  * ("Artist – Title") rather than its catalogue or track number; the entry's title is kept with it.
- * Nothing about the listener is stored: the address is only used, hashed, in the edge cache to
- * stop one person's repeats and floods from counting.
+ * Nothing that identifies a listener is stored: the address is only used, hashed, in the edge cache to
+ * stop one person's repeats and floods from counting. Apart from the counts, a separate table (places)
+ * tallies the country and region Cloudflare reports, per day, with no link to what was played.
  */
 export interface PlaysEnv {
   PLAYS?: D1Database;
@@ -55,6 +56,14 @@ export async function recordPlay(req: Request, env: PlaysEnv, archive: () => Pro
   )
     .bind(e.kind, e.slug, track, day, e.title)
     .run();
+  // Where from, roughly (Cloudflare's guess; no address is kept)
+  const cf = (req as Request & { cf?: { country?: unknown; region?: unknown } }).cf;
+  const country = String(cf?.country ?? '');
+  if (/^[A-Z]{2}$/.test(country))
+    await env.PLAYS.prepare('INSERT INTO places (day, country, region, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (day, country, region) DO UPDATE SET n = n + 1')
+      .bind(day, country, String(cf?.region ?? '').slice(0, 80))
+      .run()
+      .catch((x) => console.error('places', (x as Error).message)); // never lose a play over this
   await Promise.all([
     caches.default.put(repeat, new Response('1', { headers: { 'cache-control': `max-age=${REPEAT_S}` } })),
     caches.default.put(hourKey, new Response(String(seen + 1), { headers: { 'cache-control': 'max-age=3600' } })),
@@ -120,11 +129,16 @@ export async function playStats(env: PlaysEnv, ctx: ExecutionContext): Promise<R
   return forBrowser(res);
 }
 
-/** GET /api/admin/plays: plays per day for the last year (whole entries, and tracks heard inside mixes and albums), uncached */
-export async function playsByDay(env: PlaysEnv): Promise<{ days: [string, number, number][] }> {
-  if (!env.PLAYS) return { days: [] };
+/** GET /api/admin/plays: plays per day for the last year (whole entries, and tracks heard inside mixes and albums),
+ *  and where they came from: [country, region, all time, last 30 days]. Uncached. */
+export async function playsByDay(env: PlaysEnv): Promise<{ days: [string, number, number][]; places: [string, string, number, number][] }> {
+  if (!env.PLAYS) return { days: [], places: [] };
+  const where = await env.PLAYS.prepare("SELECT country, region, SUM(n) AS total, SUM(CASE WHEN day >= date('now', '-30 days') THEN n ELSE 0 END) AS recent FROM places GROUP BY country, region")
+    .all<{ country: string; region: string; total: number; recent: number }>()
+    .then((x) => x.results.map((p) => [p.country, p.region, p.total, p.recent] as [string, string, number, number]))
+    .catch(() => []);
   const r = await env.PLAYS.prepare(
     "SELECT day, SUM(CASE WHEN track = '' THEN n ELSE 0 END) AS whole, SUM(CASE WHEN track <> '' THEN n ELSE 0 END) AS tracks FROM listens WHERE day >= date('now', '-365 days') GROUP BY day ORDER BY day",
   ).all<{ day: string; whole: number; tracks: number }>();
-  return { days: r.results.map((x) => [x.day, x.whole, x.tracks]) };
+  return { days: r.results.map((x) => [x.day, x.whole, x.tracks]), places: where };
 }
