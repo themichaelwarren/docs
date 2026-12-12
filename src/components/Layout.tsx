@@ -8,6 +8,7 @@ import PlayerBar, { ClosedToast, DockPlayer, FullPlayer, ShuffleMenu, SidePlayer
 import { usePlayer } from '../player/PlayerContext';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import { Logo } from './bits';
+import AdminEdit from './AdminEdit';
 import ShortcutsSheet, { SHORTCUTS, siteGroups, tip } from './Shortcuts';
 import Tooltips from './Tooltips';
 import Sidebar from './Sidebar';
@@ -178,6 +179,7 @@ export default function Layout() {
             <span>{t.archive}</span>
           </Link>
           <span className="side-head-actions">
+            <AdminEdit className="head-edit" />
             <button className="head-search" onClick={() => setSearchOpen(true)} aria-label={t.search}>
               <SearchIcon />
             </button>
@@ -295,6 +297,7 @@ export default function Layout() {
             <button className="linkish" onClick={flipTheme} title={t.theme}>
               {flipIcon} <span className="hide-mobile">{flipLabel}</span>
             </button>
+            <AdminEdit />
           </div>
         </header>
 

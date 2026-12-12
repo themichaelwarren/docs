@@ -9,6 +9,7 @@ import ImportMixes from './ImportMixes';
 import AboutAdmin from './AboutAdmin';
 import InboxAdmin, { loadMessages } from './InboxAdmin';
 import PlaysAdmin from './PlaysAdmin';
+import { ADMIN_MARK } from '../components/AdminEdit';
 import ShowsAdmin from './ShowsAdmin';
 import WentAdmin from './WentAdmin';
 import ImagesAdmin from './ImagesAdmin';
@@ -298,6 +299,7 @@ export default function AdminApp() {
     api<{ email: string }>('/me')
       .then((r) => {
         setMe(r.email);
+        localStorage.setItem(ADMIN_MARK, '1'); // this browser is the admin's: the public pages show the edit pencil
         loadMessages()
           .then((m) => setUnread(m.filter((x) => x.status === 'new').length))
           .catch(() => setUnread(0));
@@ -396,29 +398,34 @@ export default function AdminApp() {
           <div className="admin-me" title={me}>
             {me}
           </div>
-          <div>
+          <button className="linkish dim keys-link" onClick={toggleKeys} {...keyTip('Show every shortcut', '?')}>
+            <kbd>?</kbd> Keyboard shortcuts
+          </button>
+        </div>
+      </aside>
+      <div className="admin-body">
+        <header className="admin-top">
+          {data && <AdminSearch data={data} onTheme={setTheme} />}
+          <div className="top-actions admin-actions">
+            <a className="linkish" href="/en" {...keyTip('Open the public site')}>
+              View site ↗
+            </a>
             <button
               className="linkish"
               onClick={() => {
                 clearToken();
+                localStorage.removeItem(ADMIN_MARK);
                 setTok(null);
                 setMe(null);
               }}
             >
               Sign out
-            </button>{' '}
-            · <a href="/en" {...keyTip('Open the public site')}>View site ↗</a>
+            </button>
+            <button className="linkish theme-link" onClick={() => setTheme(flipTo)} {...keyTip(`Switch to ${flipTo} mode (same setting as the public site)`)}>
+              {flipTo === 'dark' ? '☾' : '☀'} <span className="hide-mobile">{flipTo === 'dark' ? 'Dark' : 'Light'}</span>
+            </button>
           </div>
-          <button className="linkish dim keys-link" onClick={toggleKeys} {...keyTip('Show every shortcut', '?')}>
-            <kbd>?</kbd> Keyboard shortcuts
-          </button>
-          <button className="linkish dim theme-link" onClick={() => setTheme(flipTo)} {...keyTip(`Switch to ${flipTo} mode (same setting as the public site)`)}>
-            {flipTo === 'dark' ? '☾ Dark' : '☀ Light'}
-          </button>
-        </div>
-      </aside>
-      <div className="admin-body">
-        <header className="admin-top">{data && <AdminSearch data={data} onTheme={setTheme} />}</header>
+        </header>
       <Tooltips />
       <ShortcutsSheet
         open={keysOpen}

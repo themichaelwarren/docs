@@ -4,6 +4,7 @@ import { useArchive } from '../content/ArchiveContext';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { Logo } from '../components/bits';
 import { frontLinks } from '../content/front';
+import AdminEdit from '../components/AdminEdit';
 
 /** Until Admin → Thoughts has any lines, this one stands in. */
 const FALLBACK = { accession: '', text: 'it is important to be nice to everyone', text_ja: 'みんなに優しくすることが大切', by: '' };
@@ -69,6 +70,7 @@ export default function Splash() {
           onError={() => setShown(false)}
         />
       )}
+      <AdminEdit className="splash-box is-splash" />
       <main className="splash-col">
         <h1 className="splash-box splash-name" aria-label={t.siteTitle}>
           <Logo />

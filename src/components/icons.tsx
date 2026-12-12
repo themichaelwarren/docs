@@ -9,6 +9,13 @@ export const SearchIcon = ({ size, className }: P) => (
   </svg>
 );
 
+export const EditIcon = ({ size, className }: P) => (
+  <svg {...box(size)} className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 20h4.2L19.4 8.8a2.1 2.1 0 0 0 0-3L18.2 4.6a2.1 2.1 0 0 0-3 0L4 15.8V20Z" />
+    <path d="m13.8 6 4.2 4.2" />
+  </svg>
+);
+
 /** Triangle nudged right of centre so it looks centred in a circle. */
 export const PlayIcon = ({ size, className }: P) => (
   <svg {...box(size)} className={className} fill="currentColor">

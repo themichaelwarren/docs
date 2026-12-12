@@ -3293,8 +3293,7 @@ body.is-col-resizing iframe {
     display: none;
   }
   .admin-side .side-foot {
-    flex-direction: row;
-    justify-content: space-between;
+    display: none; /* only the signed-in address: not worth a row on a phone */
   }
   .admin-shell .admin-top {
     padding: 0 1rem;
@@ -6097,5 +6096,40 @@ img.project-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit
 @media (max-height: 16rem) and (min-width: 40rem) {
   .is-sheet:not(.list-off) .full-side {
     padding-top: 2rem; /* below the header buttons */
+  }
+}
+
+/* Admin top bar: the account controls sit at the right end, as on the public pages */
+.admin-actions {
+  margin-left: auto;
+  align-items: center;
+}
+/* Signed in as admin: a pencil that opens the page you're on in the admin */
+.admin-edit {
+  display: inline-flex;
+  align-items: center;
+  color: var(--link);
+}
+.admin-edit svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.admin-edit.head-edit {
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  justify-content: center;
+}
+.admin-edit.is-splash {
+  position: fixed;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 3;
+  padding: 0.5rem;
+  color: #5a52c9;
+}
+@media (max-width: 52rem) {
+  .admin-edit.head-edit {
+    display: inline-flex;
   }
 }
