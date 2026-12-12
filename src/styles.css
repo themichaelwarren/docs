@@ -6273,3 +6273,33 @@ span.at-play {
 .artist-edit .clean-fields {
   margin-bottom: 0.9rem;
 }
+
+.artist-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  max-width: 48rem;
+}
+.artist-letters button {
+  font: inherit;
+  font-size: 0.85rem;
+  min-width: 1.9rem;
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--link);
+  cursor: pointer;
+}
+.artist-letters button:hover:not(:disabled):not(.is-on) {
+  background: var(--link-soft);
+}
+.artist-letters button.is-on {
+  background: var(--link);
+  color: #fff;
+}
+.artist-letters button:disabled {
+  color: var(--dim);
+  opacity: 0.45;
+  cursor: default;
+}

@@ -167,29 +167,85 @@ function Card({ s, artists, busy, run }: { s: Suggestion; artists: Map<string, A
 }
 const plural = (n: number) => (n === 1 ? '1 track' : `${n} tracks`);
 
+const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#', '日'];
+/** Filed like a record shop: by the EN name when there is one, "The" ignored; Japanese without one under 日 */
+const sortName = (archive: Archive, name: string) => (artistInfo(archive, name)?.name_en || name).replace(/^the\s+/i, '');
+const letterOf = (s: string) => {
+  const c = s.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase();
+  if (c >= 'A' && c <= 'Z') return c;
+  return /[\u3040-\u30ff\u4e00-\u9fff]/.test(c) ? '日' : '#';
+};
+const SORTS = [
+  ['tracks', 'Most tracks'],
+  ['az', 'A–Z'],
+  ['za', 'Z–A'],
+] as const;
+
 function All({ archive, artists }: { archive: Archive; artists: Map<string, ArtistTracks> }) {
-  const [q, setQ] = useState('');
-  const [unwritten, setUnwritten] = useState(true);
+  // Sort, letter and search live in the address, so coming back from an artist keeps your place
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
+  const letter = params.get('letter') ?? '';
+  const sort = params.get('sort') ?? 'tracks';
+  const unwritten = params.get('unwritten') !== '0';
   const [max, setMax] = useState(60);
-  const list = [...artists.values()]
-    .filter((x) => {
-      const i = artistInfo(archive, x.name);
-      if (unwritten && !q && (i?.blurb || i?.blurb_ja)) return false;
-      return !q || [x.name, i?.name_en, i?.name_ja].join(' ').toLowerCase().includes(q.toLowerCase());
-    })
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const set = (k: string, v: string) => {
+    setMax(60);
+    setParams(
+      (p) => {
+        p.set('tab', 'all');
+        if (v) p.set(k, v);
+        else p.delete(k);
+        return p;
+      },
+      { replace: true },
+    );
+  };
+  const pool = [...artists.values()].filter((x) => {
+    const i = artistInfo(archive, x.name);
+    if (unwritten && !q && (i?.blurb || i?.blurb_ja)) return false;
+    return !q || [x.name, i?.name_en, i?.name_ja].join(' ').toLowerCase().includes(q.toLowerCase());
+  });
+  const have = new Set(pool.map((x) => letterOf(sortName(archive, x.name))));
+  const abc = (a: ArtistTracks, b: ArtistTracks) => sortName(archive, a.name).localeCompare(sortName(archive, b.name), 'ja', { sensitivity: 'base', numeric: true });
+  const list = pool
+    .filter((x) => !letter || letterOf(sortName(archive, x.name)) === letter)
+    .sort((a, b) => (sort === 'az' ? abc(a, b) : sort === 'za' ? abc(b, a) : b.count - a.count || abc(a, b)));
+  const back = (name: string) => {
+    const p = new URLSearchParams(params);
+    p.set('name', artistSlug(name));
+    return `/admin/artists?${p}`;
+  };
   return (
     <>
       <p className="artists-filter">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find an artist" aria-label="Find an artist" />
+        <input type="search" value={q} onChange={(e) => set('q', e.target.value)} placeholder="Find an artist" aria-label="Find an artist" />
+        <span className="seg" role="group" aria-label="Sort">
+          {SORTS.map(([k, label]) => (
+            <button key={k} className={sort === k ? 'is-on' : ''} aria-pressed={sort === k} onClick={() => set('sort', k === 'tracks' ? '' : k)}>
+              {label}
+            </button>
+          ))}
+        </span>
         <label className="small">
-          <input type="checkbox" checked={unwritten} onChange={(e) => setUnwritten(e.target.checked)} /> Only those without a note
+          <input type="checkbox" checked={unwritten} onChange={(e) => set('unwritten', e.target.checked ? '' : '0')} /> Only those without a note
         </label>
       </p>
+      <p className="artist-letters" role="group" aria-label="Jump to a letter">
+        <button className={letter ? '' : 'is-on'} onClick={() => set('letter', '')}>
+          All
+        </button>
+        {LETTERS.map((l) => (
+          <button key={l} className={letter === l ? 'is-on' : ''} disabled={!have.has(l)} onClick={() => set('letter', letter === l ? '' : l)} title={l === '日' ? 'Japanese names' : undefined}>
+            {l}
+          </button>
+        ))}
+      </p>
+      <p className="dim small">{list.length === 1 ? '1 artist' : `${list.length} artists`}</p>
       <ul className="artists-list">
         {list.slice(0, max).map((x) => (
           <li key={x.name}>
-            <Link to={`/admin/artists?name=${encodeURIComponent(artistSlug(x.name))}`}>{x.name}</Link>
+            <Link to={back(x.name)}>{x.name}</Link>
             <span className="dim small">
               {plural(x.count)} · {x.mixes.length} {x.mixes.length === 1 ? 'mix' : 'mixes'}
             </span>
@@ -212,6 +268,13 @@ function Editor({ x, archive, artists, busy, run, go }: { x: ArtistTracks; archi
   const [other, setOther] = useState('');
   const [rename, setRename] = useState('');
   const dirty = JSON.stringify(f) !== JSON.stringify(saved);
+  const [params] = useSearchParams();
+  const keep = () => {
+    const p = new URLSearchParams(params);
+    p.delete('name');
+    p.set('tab', 'all');
+    return Object.fromEntries(p);
+  };
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -232,7 +295,7 @@ function Editor({ x, archive, artists, busy, run, go }: { x: ArtistTracks; archi
   return (
     <div className="artist-edit">
       <p className="small">
-        <button className="linkish" onClick={() => go({ tab: 'all' })}>
+        <button className="linkish" onClick={() => go(keep())}>
           ← All artists
         </button>{' '}
         · <a href={`/en${artistPath(x.name)}`}>View page ↗</a>
