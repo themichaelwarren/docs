@@ -138,6 +138,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const pendingSeek = useRef<number | null>(restored.current.time || null);
   const autoplay = useRef(false);
   const endedRef = useRef<string | null>(null);
+  // The item the audio element was actually loaded for (set where the element is told what to play),
+  // which can differ from what the rendered queue says while a locked phone holds renders back
+  const loaded = useRef<PlayerItem | null>(null);
+  const placedAt = useRef(0);
+  const offQueueSince = useRef<number | null>(null);
   const [state, setState] = useState<PlayerState>({
     ...restored.current,
     playing: false,
@@ -200,6 +205,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!el) return;
     const part = partAt(audioParts(item.src), t);
     if (!part) return;
+    loaded.current = item;
+    placedAt.current = Date.now();
+    if (endedRef.current === item.id) endedRef.current = null; // a fresh start of this item
     el.dataset.id = item.id;
     if (el.getAttribute('src') !== part.src) {
       offset.current = part.start;
@@ -352,22 +360,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Step to another queue item, starting it on the element right here, inside the event that
   // asked (a song ending, ⏭ on the lock screen), not after React re-renders: with the screen
   // locked iOS may hold that render until the phone wakes, and refuses a play() made later.
-  const stepTo = useCallback((d: 1 | -1) => {
+  const stepTo = useCallback((d: 1 | -1, fromAudio = false) => {
     const s = stateRef.current;
-    const i = s.index + d;
+    // An item ending by itself steps on from the item the audio was really on; ⏭ / ⏮ from the queue's own place
+    const at = fromAudio && loaded.current ? s.queue.findIndex((q) => q.id === loaded.current!.id) : -1;
+    const i = (at >= 0 ? at : s.index) + d;
     const item = s.queue[i];
-    if (!item) return;
+    if (!item) return false;
     autoplay.current = true;
     const el = audio.current;
     if (el && item.src) {
       place(item, item.start ?? 0, true);
+      currentRef.current = item; // the listen counter and lock screen follow at once, not after the next render
       pushMeta(item, trackAt(item, item.start ?? 0));
-      plog('step', `${d > 0 ? 'next' : 'previous'} → ${item.id}`);
+      plog('step', `${d > 0 ? 'next' : 'previous'} ${s.queue[s.index]?.id ?? ''} (audio ${loaded.current?.id === item.id ? 'moved' : 'on ' + (at >= 0 ? s.queue[at]?.id : '?')}) → ${item.id}${document.hidden ? ' · locked' : ''}`);
     } else {
       pendingSeek.current = null;
     }
     stateRef.current = { ...s, index: i, time: 0 };
-    setState((x) => (x.index === s.index ? { ...x, index: i, time: 0 } : x));
+    setState((x) => ({ ...x, index: i, time: 0 }));
+    return true;
   }, []);
   const nextItem = useCallback(() => stepTo(1), [stepTo]);
   const prevItem = useCallback(() => stepTo(-1), [stepTo]);
@@ -670,15 +682,33 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           // not 4× a second, so the whole page isn't re-rendering in the background
           if (!document.hidden || Math.floor(t / 5) !== Math.floor(stateRef.current.time / 5)) set({ time: t });
           // The lock screen / CarPlay title follows the audio itself, not a (possibly held) render
-          const cur = currentRef.current;
-          if (cur && cur.id === e.currentTarget.dataset.id) pushMeta(cur, trackAt(cur, t));
-          // A track inside a mix ends where the next one starts
+          const shown = currentRef.current;
+          if (shown && shown.id === e.currentTarget.dataset.id) pushMeta(shown, trackAt(shown, t));
+          // A track inside a mix ends where the next one starts. Judged by the item the audio is really
+          // on: the rendered "current" can lag it (a locked phone holds renders back), and then a track
+          // end would be missed or counted twice and the audio would run on through the mix by itself.
+          const cur = loaded.current && loaded.current.id === e.currentTarget.dataset.id ? loaded.current : shown;
           if (cur?.end != null && endedRef.current === cur.id && t < cur.end - 1) endedRef.current = null;
           if (cur?.end != null && t >= cur.end && endedRef.current !== cur.id) {
             endedRef.current = cur.id;
-            if (stateRef.current.index + 1 < stateRef.current.queue.length) nextItem();
-            else e.currentTarget.pause();
+            plog('track-end', `${cur.id} at ${clock(t)}${document.hidden ? ' · locked' : ''}`);
+            if (!stepTo(1, true)) e.currentTarget.pause();
+          } else if (cur?.start != null && !e.currentTarget.paused && t < cur.start - 2 && Date.now() - placedAt.current > 3000) {
+            // Before the start of the track it should be playing (something moved the playhead): back to its start
+            plog('resync', `${cur.id} at ${clock(t)}, before its start ${clock(cur.start)}`);
+            place(cur, cur.start, true);
           }
+          // The audio should be on the queue's current item. If it has been on another for a few seconds
+          // (the queue moved on and the audio didn't follow), put it back in line with the queue.
+          const want = stateRef.current.queue[stateRef.current.index];
+          if (want?.src && loaded.current && want.id !== loaded.current.id && autoplay.current && !e.currentTarget.paused) {
+            offQueueSince.current ??= Date.now();
+            if (Date.now() - offQueueSince.current > 3000) {
+              offQueueSince.current = null;
+              plog('resync', `audio on ${loaded.current.id}, queue says ${want.id}`);
+              place(want, want.start ?? 0, true);
+            }
+          } else offQueueSince.current = null;
         }}
         // The lock screen's play/pause button follows the element itself, straight away
         onPlay={(e) => {
@@ -722,7 +752,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           const after = parts.find((p) => p.start > offset.current + 0.5);
           if (cur && after && (cur.end == null || after.start < cur.end)) return place(cur, after.start, true);
           set({ playing: false });
-          nextItem();
+          stepTo(1, true);
         }}
       />
     </Ctx.Provider>
