@@ -1,35 +1,35 @@
-/** Admin session (Google ID token in sessionStorage) and API helpers. */
+/** Admin session (a Google access token in localStorage) and API helpers. */
 import { THUMB_SIZES, thumbKey } from '../content/util';
 export const GOOGLE_CLIENT_ID = '971402021916-kegdmiinb2thu5ujr1fftotg8er0h8h0.apps.googleusercontent.com';
-const KEY = 'tmw.admin.token';
+/** The sign-in, kept across tabs and reloads until Google's one-hour token runs out */
+const KEY = 'tmw.admin.session';
+/** Last admin signed in here: Google skips the account picker for them */
+const HINT = 'tmw.admin.email';
 
-export function getToken(): string | null {
-  const raw = sessionStorage.getItem(KEY);
-  if (!raw) return null;
+interface Session {
+  token: string;
+  exp: number; // ms epoch
+}
+function session(): Session | null {
   try {
-    const payload = JSON.parse(atob(raw.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (payload.exp * 1000 < Date.now() + 30_000) {
-      sessionStorage.removeItem(KEY);
-      return null;
-    }
-    return raw;
+    const x = JSON.parse(localStorage.getItem(KEY) || 'null') as Session | null;
+    return x?.token && x.exp > Date.now() + 30_000 ? x : null;
   } catch {
     return null;
   }
 }
-export const setToken = (t: string) => {
-  sessionStorage.setItem(KEY, t);
-};
-export const clearToken = () => sessionStorage.removeItem(KEY);
-
-/** When the saved sign-in runs out (ms epoch), from the Google ID token's exp. */
-export function tokenExpiry(t: string | null = sessionStorage.getItem(KEY)): number | null {
-  if (!t) return null;
-  try {
-    return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000;
-  } catch {
-    return null;
-  }
+export const getToken = (): string | null => session()?.token ?? null;
+export const setToken = (token: string, expiresIn: number) => localStorage.setItem(KEY, JSON.stringify({ token, exp: Date.now() + expiresIn * 1000 }));
+export const clearToken = () => localStorage.removeItem(KEY);
+/** When the saved sign-in runs out (ms epoch) */
+export const tokenExpiry = (): number | null => session()?.exp ?? null;
+export const signInHint = () => localStorage.getItem(HINT) ?? undefined;
+export const rememberEmail = (email: string) => localStorage.setItem(HINT, email);
+/** Sign out: forget the session and have Google cancel the token */
+export function signOut() {
+  const t = getToken();
+  if (t) fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ token: t }) }).catch(() => undefined);
+  clearToken();
 }
 
 // The server said our sign-in is no good (any more): the admin shows a "Sign in again" banner.

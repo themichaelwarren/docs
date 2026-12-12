@@ -32,7 +32,7 @@
  */
 import { moveListens, playsByDay, playStats, recordPlay, renameArtistListens } from './plays.ts';
 import { CORE_TABS, OPTIONAL_TABS, gridsToArchive, gridToRows, renumberByDate, rowsToGrid, type TabName } from './archive.ts';
-import { appendRows, batchUpdate, listTabs, readTabs, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
+import { appendRows, batchUpdate, listTabs, readTabs, verifyAccessToken, verifyIdToken, writeTabs, type GoogleCreds } from './google.ts';
 import { newsFeed } from './feeds.ts';
 import { pageMeta, withMeta } from './meta.ts';
 import { sitemap } from './sitemap.ts';
@@ -193,7 +193,8 @@ async function requireAdmin(req: Request, env: Env): Promise<string> {
   if (!token) throw new HttpError(401, 'Sign in first');
   let email: string;
   try {
-    email = await verifyIdToken(token, env.GOOGLE_CLIENT_ID);
+    // An ID token is a JWT (starts "eyJ", base64 for {"); an access token isn't, though it may have dots too
+    email = await (token.startsWith('eyJ') ? verifyIdToken : verifyAccessToken)(token, env.GOOGLE_CLIENT_ID);
   } catch (e) {
     throw new HttpError(401, `Sign-in expired or invalid (${(e as Error).message})`);
   }

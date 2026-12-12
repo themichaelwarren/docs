@@ -130,6 +130,26 @@ async function googleKeys(): Promise<Jwk[]> {
   return json.keys;
 }
 
+/** Checked access tokens, until they run out (an upload makes many requests with one) */
+const checked = new Map<string, { email: string; until: number }>();
+/** Verify a Google access token with Google: it must be live, issued to this site, for a verified email. */
+export async function verifyAccessToken(token: string, clientId: string): Promise<string> {
+  const hit = checked.get(token);
+  if (hit && hit.until > Date.now()) return hit.email;
+  const res = await fetch('https://oauth2.googleapis.com/tokeninfo', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ access_token: token }) });
+  if (!res.ok) throw new Error('token expired or unknown');
+  const info = (await res.json()) as { aud?: string; expires_in?: string; email?: string; email_verified?: string | boolean };
+  // Without this, a token any other app got for an admin's account would open the admin
+  if (info.aud !== clientId) throw new Error('wrong audience');
+  const left = Number(info.expires_in ?? 0);
+  if (left <= 0) throw new Error('token expired');
+  if (!info.email || String(info.email_verified) !== 'true') throw new Error('no verified email');
+  if (checked.size > 50) checked.clear();
+  const email = info.email.toLowerCase();
+  checked.set(token, { email, until: Date.now() + Math.min(left, 300) * 1000 });
+  return email;
+}
+
 /** Verify a Google ID token; returns the verified email or throws. */
 export async function verifyIdToken(token: string, clientId: string): Promise<string> {
   const [h, p, s] = token.split('.');

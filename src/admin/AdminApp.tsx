@@ -22,7 +22,7 @@ import ShortcutsSheet, { keyTip, MOD, type ShortcutGroup } from '../components/S
 import Tooltips from '../components/Tooltips';
 import { Logo } from '../components/bits';
 import { useTheme, type Theme } from '../components/theme';
-import { api, clearToken, getToken, GOOGLE_CLIENT_ID, onAuthExpired, parseTracklist, setToken, tokenExpiry, upload, uploadThumbs } from './api';
+import { api, clearToken, getToken, GOOGLE_CLIENT_ID, onAuthExpired, parseTracklist, rememberEmail, setToken, signInHint, signOut, tokenExpiry, upload, uploadThumbs } from './api';
 
 type Tab = 'news' | 'songs' | 'albums' | 'mixes' | 'bands' | 'projects' | 'reads';
 /** Tabs whose entries carry a tracklist (in the sheet's tracks tab). */
@@ -161,10 +161,13 @@ declare global {
   interface Window {
     google?: {
       accounts: {
-        id: {
-          initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; auto_select?: boolean; login_hint?: string }) => void;
-          renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
-          prompt: () => void;
+        oauth2: {
+          initTokenClient: (o: {
+            client_id: string;
+            scope: string;
+            callback: (r: { access_token?: string; expires_in?: number | string; error?: string; error_description?: string }) => void;
+            error_callback?: (e: { type?: string }) => void;
+          }) => { requestAccessToken: (o?: { prompt?: string; login_hint?: string }) => void };
         };
       };
     };
@@ -182,57 +185,65 @@ function loadGis(): Promise<void> {
   });
 }
 
-function SignIn({ onToken, error }: { onToken: (t: string) => void; error?: string }) {
-  const btn = useRef<HTMLDivElement>(null);
+type OnToken = (token: string, expiresIn: number) => void;
+/**
+ * A click that signs in with Google. No prompt and a hint of who was last here, so for an admin who has
+ * signed in before, the window opens and closes by itself: no account picker.
+ */
+function useGoogleSignIn(onToken: OnToken) {
+  const [ready, setReady] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const client = useRef<{ requestAccessToken: (o?: { prompt?: string; login_hint?: string }) => void } | null>(null);
   useEffect(() => {
-    loadGis().then(() => {
-      window.google!.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: (r) => onToken(r.credential),
-        auto_select: true,
-      });
-      if (btn.current)
-        window.google!.accounts.id.renderButton(btn.current, {
-          theme: 'outline',
-          size: 'large',
-          text: 'signin_with',
+    loadGis()
+      .then(() => {
+        client.current = window.google!.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: 'openid email',
+          callback: (r) => (r.access_token ? onToken(r.access_token, Number(r.expires_in ?? 3600)) : setProblem(r.error_description || r.error || 'Sign-in didn’t finish')),
+          error_callback: (e) => setProblem(e.type === 'popup_failed_to_open' ? 'The browser blocked Google’s window: allow pop-ups for this site and try again.' : 'Sign-in didn’t finish: try again.'),
         });
-      window.google!.accounts.id.prompt();
-    });
+        setReady(true);
+      })
+      .catch((e) => setProblem((e as Error).message));
   }, [onToken]);
+  const signIn = () => {
+    setProblem(undefined);
+    client.current?.requestAccessToken({ prompt: '', login_hint: signInHint() });
+  };
+  return { ready, problem, signIn };
+}
+
+function SignIn({ onToken, error }: { onToken: OnToken; error?: string }) {
+  const g = useGoogleSignIn(onToken);
   return (
     <div className="admin-signin">
       <h1>Archive admin</h1>
       <p className="dim">Sign in with an admin Google account.</p>
-      <div ref={btn} />
-      {error && <p className="admin-error">{error}</p>}
+      <button className="play-btn" onClick={g.signIn} disabled={!g.ready}>
+        Sign in with Google
+      </button>
+      {(g.problem || error) && <p className="admin-error">{g.problem || error}</p>}
     </div>
   );
 }
 
 /**
  * Google sign-ins last an hour. When ours runs out, this sits above the page instead of
- * swapping it for the sign-in screen, so whatever is open in an editor stays put: one click
- * (or Google's automatic sign-in, when it can) and Save works again.
+ * swapping it for the sign-in screen, so whatever is open in an editor stays put: one click and Save
+ * works again.
  */
-function ReauthBanner({ email, onToken, error }: { email: string; onToken: (t: string) => void; error?: string }) {
-  const btn = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    loadGis()
-      .then(() => {
-        window.google!.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (r) => onToken(r.credential), auto_select: true, login_hint: email });
-        if (btn.current) window.google!.accounts.id.renderButton(btn.current, { theme: 'outline', size: 'medium', text: 'signin_with' });
-        window.google!.accounts.id.prompt();
-      })
-      .catch(() => undefined);
-  }, [email, onToken]);
+function ReauthBanner({ onToken, error }: { onToken: OnToken; error?: string }) {
+  const g = useGoogleSignIn(onToken);
   return (
     <div className="admin-banner" role="alert">
       <span>
         Your sign-in ran out (Google sign-ins last an hour). Nothing you typed is lost: sign in again, then save.
-        {error && <span className="admin-error"> {error}</span>}
+        {(g.problem || error) && <span className="admin-error"> {g.problem || error}</span>}
       </span>
-      <div ref={btn} className="admin-banner-btn" />
+      <button className="play-btn small" onClick={g.signIn} disabled={!g.ready}>
+        Sign in again
+      </button>
     </div>
   );
 }
@@ -253,8 +264,8 @@ export default function AdminApp() {
   const closeKeys = useCallback(() => setKeysOpen(false), []);
   useAdminKeys(toggleKeys);
 
-  const onToken = useCallback((t: string) => {
-    setToken(t);
+  const onToken = useCallback((t: string, expiresIn: number) => {
+    setToken(t, expiresIn);
     setTok(t);
     setError(undefined);
   }, []);
@@ -269,7 +280,7 @@ export default function AdminApp() {
   useEffect(() => onAuthExpired(() => setExpired(true)), []);
   useEffect(() => {
     if (!me) return;
-    const check = () => !getToken() && setExpired(true);
+    const check = () => setExpired(!getToken());
     const exp = tokenExpiry();
     const t = exp ? window.setTimeout(check, Math.max(0, exp - Date.now() - 30_000)) : undefined;
     document.addEventListener('visibilitychange', check);
@@ -280,8 +291,8 @@ export default function AdminApp() {
       window.removeEventListener('focus', check);
     };
   }, [me, signedAt]);
-  const onReauth = useCallback((t: string) => {
-    setToken(t);
+  const onReauth = useCallback((t: string, expiresIn: number) => {
+    setToken(t, expiresIn);
     api<{ email: string }>('/me')
       .then(() => {
         setExpired(false);
@@ -300,6 +311,7 @@ export default function AdminApp() {
     api<{ email: string }>('/me')
       .then((r) => {
         setMe(r.email);
+        rememberEmail(r.email);
         localStorage.setItem(ADMIN_MARK, '1'); // this browser is the admin's: the public pages show the edit pencil
         loadMessages()
           .then((m) => setUnread(m.filter((x) => x.status === 'new').length))
@@ -417,7 +429,7 @@ export default function AdminApp() {
             <button
               className="linkish"
               onClick={() => {
-                clearToken();
+                signOut();
                 localStorage.removeItem(ADMIN_MARK);
                 setTok(null);
                 setMe(null);
@@ -438,7 +450,7 @@ export default function AdminApp() {
         groups={ADMIN_KEYS}
         note="Single keys work whenever you’re not typing in a field; ⌘ ones work anywhere."
       />
-      {expired && <ReauthBanner email={me} onToken={onReauth} error={reauthError} />}
+      {expired && <ReauthBanner onToken={onReauth} error={reauthError} />}
       <main className="admin-main">
         {!data ? (
           <p className="dim">Loading the archive…</p>
