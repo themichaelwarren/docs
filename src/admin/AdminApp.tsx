@@ -328,6 +328,12 @@ export default function AdminApp() {
 
   if (!token || !me) return token && !error ? <div className="admin-signin dim">Checking…</div> : <SignIn onToken={onToken} error={error} />;
 
+  const tabLink = (t: Tab) => (
+    <NavLink to={`/admin/${t}`} {...keyTip(TAB_LABEL[t], GO[t[0]] === `/admin/${t}` ? `G ${t[0].toUpperCase()}` : undefined)}>
+      <span>{TAB_LABEL[t]}</span>
+      {data && <span className="count">{entries(data, t).length}</span>}
+    </NavLink>
+  );
   return (
     <div className="admin admin-shell">
       <aside className="admin-side">
@@ -348,18 +354,26 @@ export default function AdminApp() {
           <NavLink to="/admin/plays" {...keyTip('Play counts: over time, how far people get, never played')}>
             Plays
           </NavLink>
+          <span className="admin-nav-head">Music</span>
+          {tabLink('mixes')}
           <NavLink to="/admin/series" {...keyTip('Mix series: blurbs, and which mixes are in them')}>
             Series
           </NavLink>
           <NavLink to="/admin/artists" {...keyTip('Artists in the mixes: clean up spellings, write about them')}>
             Artists
           </NavLink>
-          {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
-            <NavLink key={t} to={`/admin/${t}`} {...keyTip(TAB_LABEL[t], GO[t[0]] === `/admin/${t}` ? `G ${t[0].toUpperCase()}` : undefined)}>
-              <span>{TAB_LABEL[t]}</span>
-              {data && <span className="count">{entries(data, t).length}</span>}
-            </NavLink>
-          ))}
+          {tabLink('songs')}
+          {tabLink('albums')}
+          {tabLink('bands')}
+          <NavLink to="/admin/tags" {...keyTip('Japanese tag names', 'G T')}>
+            <span>Tags</span>
+            {data && (
+              <span className="count" title="have a Japanese name">
+                {Object.keys(data.archive.tags_ja ?? {}).length}/{allTags(data.archive).length}
+              </span>
+            )}
+          </NavLink>
+          <span className="admin-nav-head">Shows</span>
           <NavLink to="/admin/shows" {...keyTip('Every show played')}>
             <span>Shows</span>
             {data && <span className="count">{data.archive.shows?.length ?? 0}</span>}
@@ -368,15 +382,23 @@ export default function AdminApp() {
             <span>Went to</span>
             {data && <span className="count">{data.archive.went?.length ?? 0}</span>}
           </NavLink>
+          <span className="admin-nav-head">Writing</span>
+          {tabLink('news')}
+          {tabLink('projects')}
+          {tabLink('reads')}
           <NavLink to="/admin/heroes" {...keyTip('The Hero Wall, teachers included')}>
             <span>Heroes</span>
             {data && <span className="count">{data.archive.heroes?.length ?? 0}</span>}
           </NavLink>
-          <NavLink to="/admin/start" {...keyTip('What’s under “A few to begin with” on Start here')}>
-            Start here
+          <NavLink to="/admin/about" {...keyTip('About page and site settings', 'G A')}>
+            <span>About</span>
           </NavLink>
+          <span className="admin-nav-head">Front door</span>
           <NavLink to="/admin/front" {...keyTip('Front page: links and background')}>
             <span>Front page</span>
+          </NavLink>
+          <NavLink to="/admin/start" {...keyTip('What’s under “A few to begin with” on Start here')}>
+            Start here
           </NavLink>
           <NavLink to="/admin/images" {...keyTip('Front-page backgrounds')}>
             <span>Images</span>
@@ -385,17 +407,6 @@ export default function AdminApp() {
           <NavLink to="/admin/thoughts" {...keyTip('Front-page lines: quotes, ideals, thoughts')}>
             <span>Thoughts</span>
             {data && <span className="count">{data.archive.thoughts?.length ?? 0}</span>}
-          </NavLink>
-          <NavLink to="/admin/about" {...keyTip('About page and site settings', 'G A')}>
-            <span>About</span>
-          </NavLink>
-          <NavLink to="/admin/tags" {...keyTip('Japanese tag names', 'G T')}>
-            <span>Tags</span>
-            {data && (
-              <span className="count" title="have a Japanese name">
-                {Object.keys(data.archive.tags_ja ?? {}).length}/{allTags(data.archive).length}
-              </span>
-            )}
           </NavLink>
           <div className="admin-nav-new">
             {(

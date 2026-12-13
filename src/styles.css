@@ -6510,3 +6510,25 @@ span.at-play {
 .series-admin {
   max-width: 40rem;
 }
+
+/* The admin sidebar in sections */
+.admin-nav-head {
+  flex: none;
+  margin: 0.55rem 0 0.05rem;
+  padding: 0 0.6rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.admin-nav > a {
+  padding-top: 0.17rem;
+  padding-bottom: 0.17rem;
+  flex: none;
+}
+@media (max-width: 52rem) {
+  .admin-nav-head {
+    width: 100%;
+    margin: 0.3rem 0 0;
+  }
+}
