@@ -37,7 +37,7 @@ export function adminPathFor(rest: string, entries: Record<string, { slug: strin
 export default function AdminEdit({ className = '' }: { className?: string }) {
   const a = useArchive();
   const lang = useLang();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const read = () => typeof localStorage !== 'undefined' && !!localStorage.getItem(ADMIN_MARK);
   const [show, setShow] = useState(read);
   // Signing in or out in another tab updates this one too
@@ -48,7 +48,9 @@ export default function AdminEdit({ className = '' }: { className?: string }) {
   }, []);
   if (!show) return null;
   const rest = pathname.replace(/^\/(en|ja)(?=\/|$)/, '').replace(/\/+$/, '');
-  const to = adminPathFor(rest, { news: a.news, songs: a.songs, mixes: a.mixes, albums: a.albums ?? [], bands: a.bands, projects: a.projects ?? [] });
+  // Mixes filtered to a series: the pencil edits that series
+  const series = rest === '/mixes' ? new URLSearchParams(search).get('series') : null;
+  const to = series ? `/admin/series?name=${encodeURIComponent(series)}` : adminPathFor(rest, { news: a.news, songs: a.songs, mixes: a.mixes, albums: a.albums ?? [], bands: a.bands, projects: a.projects ?? [] });
   const label = lang === 'ja' ? 'このページを編集' : 'Edit this page';
   return (
     <Link to={to} className={`admin-edit ${className}`.trim()} title={label} aria-label={label}>

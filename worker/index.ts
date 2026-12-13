@@ -13,6 +13,7 @@
  *   POST /api/admin/shows/number      give SHOW numbers to rows added straight into the sheet
  *   POST /api/admin/site              About + site settings {values: {about_bio: …}} (known keys only)
  *   GET  /api/admin/messages          Contact form messages, newest first
+ *   POST /api/admin/series            {name, rename?, blurb?, blurb_ja?, add?: [acc], remove?: [acc]}
  *   POST /api/admin/artist            notes on one artist in the mixes {artist, name_en?, name_ja?, blurb?, …, not_same?}
  *   POST /api/admin/artists/merge     {merges: [{keep, from[]}]}: one spelling in the tracklists; play counts follow
  *   GET  /api/admin/plays             plays per day, last year: {days: [day, whole entries, tracks]}
@@ -518,6 +519,49 @@ async function setMessageStatus(env: Env, body: { id: string; status: string }) 
   return r;
 }
 
+// ---------- mix series ----------
+
+type SeriesBody = { name: string; rename?: string; blurb?: string; blurb_ja?: string; add?: string[]; remove?: string[] };
+
+/** One change to a series: its blurb (the series tab) and which mixes carry its name (the mixes tab) */
+export async function saveSeries(env: Env, body: SeriesBody) {
+  const name = String(body?.name ?? '').trim();
+  const to = String(body?.rename ?? '').trim() || name;
+  if (!name) throw new HttpError(400, 'Which series?');
+  const c = creds(env);
+  if (!(await listTabs(c, env.SHEET_ID)).some((t) => t.title === 'series')) {
+    await batchUpdate(c, env.SHEET_ID, [{ addSheet: { properties: { title: 'series', gridProperties: { frozenRowCount: 1 } } } }]);
+    await writeTabs(c, env.SHEET_ID, { series: rowsToGrid('series', []) });
+    knownTabs = null;
+  }
+  const grids = await readTabs(c, env.SHEET_ID, ['mixes', 'series']);
+  const mixes = gridToRows(grids.mixes ?? []);
+  const rows = gridToRows(grids.series ?? []);
+  const now = new Date().toISOString();
+  if (to !== name && (mixes.some((m) => m.series === to) || rows.some((r) => r.name === to))) throw new HttpError(409, `There is already a series called “${to}”`);
+  let changed = 0;
+  for (const m of mixes) {
+    let next = m.series ?? '';
+    if (body.add?.includes(m.accession)) next = name;
+    else if (body.remove?.includes(m.accession) && next === name) next = '';
+    if (next === name) next = to;
+    if (next !== (m.series ?? '')) {
+      m.series = next;
+      m.updated = now;
+      changed++;
+    }
+  }
+  let row = rows.find((r) => r.name === name);
+  if (!row) rows.push((row = { name }));
+  row.name = to;
+  if (body.blurb !== undefined) row.blurb = String(body.blurb).trim();
+  if (body.blurb_ja !== undefined) row.blurb_ja = String(body.blurb_ja).trim();
+  row.updated = now;
+  await writeTabs(c, env.SHEET_ID, { ...(changed ? { mixes: rowsToGrid('mixes', mixes) } : {}), series: rowsToGrid('series', rows) });
+  await clearCaches();
+  return { changed };
+}
+
 // ---------- artists in the mixes ----------
 
 async function artistRows(env: Env) {
@@ -624,6 +668,7 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/renumber' && req.method === 'POST') return json(await renumber(env, ((await req.json()) as { tab: 'mixes' | 'songs' }).tab));
   if (path === '/shows/number' && req.method === 'POST') return json({ numbered: await numberShowsTab(env) });
   if (path === '/site' && req.method === 'POST') return json({ saved: await saveSite(env, (await req.json()) as { values: Record<string, string> }) });
+  if (path === '/series' && req.method === 'POST') return json(await saveSeries(env, (await req.json()) as SeriesBody));
   if (path === '/artist' && req.method === 'POST') return json(await saveArtist(env, (await req.json()) as ArtistFields));
   if (path === '/artists/merge' && req.method === 'POST') return json(await mergeArtists(env, (await req.json()) as Parameters<typeof mergeArtists>[1]));
   if (path === '/plays' && req.method === 'GET') return json(await playsByDay(env));

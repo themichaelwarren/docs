@@ -6503,3 +6503,10 @@ span.at-play {
   display: flex;
   flex-direction: column;
 }
+.series-blurb {
+  max-width: 40rem;
+  margin-bottom: 0.75rem;
+}
+.series-admin {
+  max-width: 40rem;
+}

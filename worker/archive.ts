@@ -23,6 +23,7 @@ export const TABS = {
   projects: ['accession', 'slug', 'title', 'title_ja', 'years', 'role', 'role_ja', 'summary', 'summary_ja', 'image', 'link', 'band', 'tags', 'body', 'body_ja', 'gallery', 'order', 'published', 'added', 'updated'], // case studies; optional
   heroes: ['accession', 'name', 'name_ja', 'group', 'years', 'image', 'note', 'note_ja', 'credit', 'credit_url', 'order', 'published', 'added', 'updated'], // the Hero Wall; optional
   artists: ['artist', 'name_en', 'name_ja', 'blurb', 'blurb_ja', 'links', 'not_same', 'updated'], // notes on artists in the mixes; optional, added on first save
+  series: ['name', 'blurb', 'blurb_ja', 'updated'], // what there is to say about each mix series; optional, added on first save
   tags: ['tag', 'ja'], // Japanese names for tags; optional, added by the admin on first save
   messages: ['id', 'received', 'name', 'email', 'topic', 'message', 'lang', 'page', 'status'], // the Contact form; private, created on the first message
 } as const;
@@ -30,7 +31,7 @@ export const TABS = {
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
 /** Tabs a sheet may not have yet: read one by one, so a missing one doesn't break the rest. */
-export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes', 'projects', 'artists'];
+export const OPTIONAL_TABS: TabName[] = ['tags', 'shows', 'went', 'images', 'thoughts', 'albums', 'heroes', 'projects', 'artists', 'series'];
 /** Tabs every sheet has. Messages are private and never go into the public archive. */
 export const CORE_TABS = TAB_NAMES.filter((t) => !OPTIONAL_TABS.includes(t) && t !== 'messages');
 
@@ -279,6 +280,9 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     generated: new Date().toISOString(),
     source: 'sheet',
     tags_ja,
+    series: gridToRows(grids.series ?? [])
+      .filter((r) => r.name)
+      .map((r) => ({ name: r.name, blurb: r.blurb ?? '', blurb_ja: r.blurb_ja ?? '' })),
     artists: gridToRows(grids.artists ?? [])
       .filter((r) => r.artist)
       .map((r) => ({
@@ -316,7 +320,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
 }
 
 /** Archive → sheet tabs (used once, to seed the sheet from seed.json). */
-export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums' | 'heroes' | 'projects' | 'artists'>, Grid> {
+export function archiveToGrids(a: Archive): Record<Exclude<TabName, 'messages' | 'shows' | 'went' | 'images' | 'thoughts' | 'albums' | 'heroes' | 'projects' | 'artists' | 'series'>, Grid> {
   const j = (t: string[]) => t.join(', ');
   return {
     songs: rowsToGrid(

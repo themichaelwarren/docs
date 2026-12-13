@@ -11,7 +11,7 @@ import { usePlayer } from '../player/PlayerContext';
 import { ShuffleMenu } from '../player/PlayerBar';
 import { ShuffleIcon } from '../components/icons';
 import { toItem, trackItems } from '../player/toItem';
-import { Crumbs, FallbackNote, PlayButton, Tags, titleOf } from '../components/bits';
+import { Crumbs, FallbackNote, Md, PlayButton, Tags, titleOf } from '../components/bits';
 
 const VIEWS = ['wall', 'years', 'list'] as const;
 const SORTS = ['new', 'old', 'title', 'plays'] as const;
@@ -226,6 +226,8 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
       (!season || seasonOf(e).includes(season)) &&
       (!words.length || hits.has(e.accession)),
   );
+  const note = series ? (a.series ?? []).find((x) => x.name === series) : undefined;
+  const seriesNote = (note && ((lang === 'ja' ? note.blurb_ja || note.blurb : note.blurb || note.blurb_ja) || '').trim()) || '';
   const seasonName = season ? t[season] : '';
   const group = [year || letter, series, seasonName].filter(Boolean).join(' · ');
   const filtered = !!(group || audioOnly || words.length);
@@ -283,6 +285,11 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
           {group && <span className="dim"> / {group}</span>}
         </h1>
         <p className="dim">{blurb}</p>
+        {seriesNote && (
+          <div className="series-blurb">
+            <Md md={seriesNote} />
+          </div>
+        )}
         <div className="actions">
           <button className="play-btn" onClick={() => player.playList(playable.map((e) => toItem(e, lang)))} disabled={!playable.length} title={t.playAllHint}>
             ▶ {t.playAll}

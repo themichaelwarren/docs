@@ -214,7 +214,15 @@ export interface Artist {
   not_same: string[];
 }
 
+/** What I've written about a mix series (the sheet's series tab) */
+export interface SeriesNote {
+  name: string;
+  blurb: string;
+  blurb_ja: string;
+}
+
 export interface Archive {
+  series?: SeriesNote[];
   artists?: Artist[];
   generated: string;
   source: string;
