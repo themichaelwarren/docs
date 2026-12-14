@@ -11,6 +11,8 @@ import type { PlayerItem } from './PlayerContext';
 const KEY = 'tmw.blind';
 export interface Blind {
   on: boolean;
+  /** mixes opened from a blind link (?blind): covered for this visitor even with the switch off */
+  links?: string[];
   /** mix path (/mixes/slug) → uncovered track numbers, or 'all' */
   seen: Record<string, number[] | 'all'>;
 }
@@ -34,7 +36,13 @@ const subscribe = (f: () => void) => (listeners.add(f), () => void listeners.del
 export const useBlind = () => useSyncExternalStore(subscribe, () => state);
 export const blindNow = () => state;
 
-export const setBlind = (on: boolean) => set({ ...state, on });
+/** Is this mix being listened to blind? */
+export const isBlind = (b: Blind, path: string) => b.on || !!b.links?.includes(path);
+export const openedBlind = (path: string) => {
+  if (!state.links?.includes(path)) set({ ...state, links: [...(state.links ?? []), path].slice(-50) });
+};
+/** The button: on covers every mix; off also forgets that this one came from a blind link */
+export const setBlind = (on: boolean, path: string) => set({ ...state, on, links: on ? state.links : state.links?.filter((x) => x !== path) });
 export const uncover = (path: string, n: number) => {
   const have = state.seen[path];
   if (have === 'all' || have?.includes(n)) return;
@@ -51,11 +59,11 @@ export const coverAgain = (path: string) => {
 export function canBlind(m: { kind: string; audio: string; tracks: { artist: string; title: string; time: string }[] }): boolean {
   return m.kind === 'mix' && !!m.audio && m.tracks.length > 0 && m.tracks.every((t) => isTime(t.time));
 }
-export const covered = (b: Blind, path: string, n: number) => b.on && b.seen[path] !== 'all' && !(b.seen[path] as number[] | undefined)?.includes(n);
+export const covered = (b: Blind, path: string, n: number) => isBlind(b, path) && b.seen[path] !== 'all' && !(b.seen[path] as number[] | undefined)?.includes(n);
 
 /** For the player: is this track of the playing item covered? (Tracks queued on their own never are.) */
 export function coveredIn(b: Blind, a: Archive, item: PlayerItem | null, n: number): boolean {
-  if (!b.on || !item || item.kind !== 'mix' || item.start != null) return false;
+  if (!item || item.kind !== 'mix' || item.start != null || !isBlind(b, item.path)) return false;
   const m = a.mixes.find((x) => pathOf(x) === item.path);
   return !!m && canBlind(m) && covered(b, item.path, n);
 }

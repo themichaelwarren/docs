@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useLayoutEffect, useRef } from 'react';
 import { entryKey, playsOf, trackKey, usePlays } from '../content/plays';
 import { playsLabel } from './Plays';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import type { Album, Mix, Playable, Track } from '../content/types';
 import { fmtMark, isTime, pathOf, shuffled, showTime, timedTracks, toSeconds } from '../content/util';
@@ -10,8 +10,9 @@ import { usePlayer } from '../player/PlayerContext';
 import { toItem, trackItems } from '../player/toItem';
 import { ShuffleIcon } from '../components/icons';
 import { tip } from '../components/Shortcuts';
+import { copyText } from '../components/bits';
 import { artistName, artistPath } from '../content/artists';
-import { canBlind, coverAgain, covered, setBlind, uncover, uncoverAll, useBlind } from '../player/blind';
+import { canBlind, coverAgain, covered, isBlind, openedBlind, setBlind, uncover, uncoverAll, useBlind } from '../player/blind';
 import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf, TrackMenu } from '../components/bits';
 import NotFound from './NotFound';
 import ShowList from '../components/ShowList';
@@ -97,12 +98,12 @@ function SeriesLine({ m }: { m: Mix }) {
 }
 
 /** Listen blind: on or off for every mix, remembered */
-function BlindButton() {
+function BlindButton({ path }: { path: string }) {
   const t = useT();
-  const b = useBlind();
+  const on = isBlind(useBlind(), path);
   return (
-    <button className={`tool-btn blind-btn${b.on ? ' is-on' : ''}`} aria-pressed={b.on} onClick={() => setBlind(!b.on)} data-tip={t.blindHint}>
-      {b.on ? t.blindOn : t.listenBlind}
+    <button className={`tool-btn blind-btn${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => setBlind(!on, path)} data-tip={t.blindHint}>
+      {on ? t.blindOn : t.listenBlind}
     </button>
   );
 }
@@ -130,7 +131,7 @@ function AudioHeader({ e, label, base, children }: { e: Playable; label: string;
           )}
           <div className="actions">
             <PlayButton entry={e} noQueue={e.kind !== 'song'} />
-            {e.kind === 'mix' && canBlind(e) && <BlindButton />}
+            {e.kind === 'mix' && canBlind(e) && <BlindButton path={pathOf(e)} />}
             {e.kind !== 'song' && <MixShuffle mix={e} />}
             <ShareButton url={href(pathOf(e))} title={title} />
             {plays > 0 && (
@@ -201,9 +202,26 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   // Listening blind: names stay covered until each song has played (or is peeked at)
   const blind = useBlind();
   const path = pathOf(m);
-  const game = blind.on && canBlind(m);
-  const hide = (n: number) => game && covered(blind, path, n);
+  // A blind link (?blind): covered from the very first render, before the store has heard of it
+  const [query] = useSearchParams();
+  const invited = query.has('blind') && canBlind(m);
+  const registered = useRef('');
+  useLayoutEffect(() => {
+    if (!invited) return;
+    registered.current = path;
+    openedBlind(path);
+  }, [path, invited]);
+  const view = invited && registered.current !== path ? { ...blind, links: [...(blind.links ?? []), path] } : blind;
+  const game = isBlind(view, path) && canBlind(m);
+  const hide = (n: number) => game && covered(view, path, n);
   const anyCovered = game && m.tracks.some((tr) => hide(tr.n));
+  const href2 = useHref();
+  const [sent, setSent] = useState(false);
+  const copyBlindLink = () =>
+    copyText(new URL(href2(`${path}?blind`), location.origin).href).then(() => {
+      setSent(true);
+      setTimeout(() => setSent(false), 1800);
+    });
   // A mix's times are where each track starts; an album's are each song's length (start points are added up)
   const starts = new Map(timedTracks(m).map((x) => [x.n, x.time]));
   // A mix is other people's songs: each one's menu searches YouTube, Apple Music and song.link, and the list copies as text, so the mix can be found and rebuilt
@@ -229,6 +247,11 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
             {game && (
               <button className="linkish small copy-tracklist" onClick={() => (anyCovered ? uncoverAll(path) : coverAgain(path))}>
                 {anyCovered ? t.revealAll : t.coverAgain}
+              </button>
+            )}
+            {canBlind(m) && (
+              <button className="linkish small copy-tracklist" onClick={copyBlindLink} aria-live="polite" data-tip={t.blindLinkHint}>
+                {sent ? `✓ ${t.linkCopied}` : t.blindLink}
               </button>
             )}
             {findable && !anyCovered && (

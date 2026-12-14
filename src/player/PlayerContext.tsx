@@ -7,7 +7,7 @@ import { shownSubtitle } from './toItem';
 import { artistName } from '../content/artists';
 import { useLang } from '../i18n/lang';
 import { clock, plog } from './log';
-import { blindNow, coveredIn, uncover, useBlind } from './blind';
+import { blindNow, coveredIn, isBlind, uncover, useBlind } from './blind';
 import { STRINGS } from '../i18n/strings';
 
 /**
@@ -404,7 +404,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const now = relNow();
     // Skipping uncovers the song you're leaving (listening blind)
     const cur = currentRef.current;
-    if (cur?.tracks && blindNow().on) {
+    if (cur?.tracks && isBlind(blindNow(), cur.path)) {
       let at: number | null = null;
       for (const x of cur.tracks) if (isTime(x.time) && toSeconds(x.time) <= mixNow() + 0.5) at = x.n;
       if (at != null) uncover(cur.path, at);
@@ -710,7 +710,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             const track = trackAt(shown, t);
             const was = heard.current;
             if (track && !e.currentTarget.paused) {
-              if (was && was.id === shown.id && was.n !== track.n && t > was.t && t - was.t < 3 && blindNow().on) uncover(shown.path, was.n);
+              if (was && was.id === shown.id && was.n !== track.n && t > was.t && t - was.t < 3 && isBlind(blindNow(), shown.path)) uncover(shown.path, was.n);
               heard.current = { id: shown.id, n: track.n, t };
             }
             pushMeta(shown, track);
@@ -779,7 +779,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           plog('ended', `${currentRef.current?.id ?? ''} file at ${clock(mixNow())}`);
           // the last song of a mix has played through
           const done = heard.current;
-          if (done && currentRef.current && done.id === currentRef.current.id && blindNow().on && !audioParts(currentRef.current.src).some((p) => p.start > offset.current + 0.5)) uncover(currentRef.current.path, done.n);
+          if (done && currentRef.current && done.id === currentRef.current.id && isBlind(blindNow(), currentRef.current.path) && !audioParts(currentRef.current.src).some((p) => p.start > offset.current + 0.5)) uncover(currentRef.current.path, done.n);
           // The next file of a mix in several, straight on (in this event: see stepTo)
           const cur = currentRef.current;
           const parts = audioParts(cur?.src);
