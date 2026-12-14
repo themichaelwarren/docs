@@ -6574,3 +6574,35 @@ h2 .copy-tracklist {
 h2:has(.copy-tracklist) > span {
   margin-right: 0.3rem;
 }
+
+/* ---------- Admin › Storage ---------- */
+.storage-admin {
+  max-width: 44rem;
+}
+.storage-total b {
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--head);
+}
+.storage-bar {
+  height: 0.6rem;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.storage-bar span {
+  display: block;
+  height: 100%;
+  background: var(--link);
+}
+.storage-bar.is-over span {
+  background: #c0392b;
+}
+.storage-files a {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+.storage-files li span {
+  flex: none;
+}

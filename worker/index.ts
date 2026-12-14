@@ -16,6 +16,7 @@
  *   POST /api/admin/series            {name, rename?, blurb?, blurb_ja?, add?: [acc], remove?: [acc]}
  *   POST /api/admin/artist            notes on one artist in the mixes {artist, name_en?, name_ja?, blurb?, …, not_same?}
  *   POST /api/admin/artists/merge     {merges: [{keep, from[]}]}: one spelling in the tracklists; play counts follow
+ *   GET  /api/admin/storage           every file in the media bucket: {objects: [key, bytes]}
  *   GET  /api/admin/plays             plays per day, last year: {days: [day, whole entries, tracks]}
  *   POST /api/admin/messages          {id, status: new | read | archived}
  *   POST /api/admin/import            mixes in one go {mixes: [{title, description?, date?, tracks} | {accession, tracks}]}:
@@ -668,6 +669,16 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/renumber' && req.method === 'POST') return json(await renumber(env, ((await req.json()) as { tab: 'mixes' | 'songs' }).tab));
   if (path === '/shows/number' && req.method === 'POST') return json({ numbered: await numberShowsTab(env) });
   if (path === '/site' && req.method === 'POST') return json({ saved: await saveSite(env, (await req.json()) as { values: Record<string, string> }) });
+  if (path === '/storage' && req.method === 'GET') {
+    const objects: [string, number][] = [];
+    let cursor: string | undefined;
+    do {
+      const page: R2Objects = await env.MEDIA.list({ cursor, limit: 1000 });
+      objects.push(...page.objects.map((o) => [o.key, o.size] as [string, number]));
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor && objects.length < 50_000);
+    return json({ objects });
+  }
   if (path === '/series' && req.method === 'POST') return json(await saveSeries(env, (await req.json()) as SeriesBody));
   if (path === '/artist' && req.method === 'POST') return json(await saveArtist(env, (await req.json()) as ArtistFields));
   if (path === '/artists/merge' && req.method === 'POST') return json(await mergeArtists(env, (await req.json()) as Parameters<typeof mergeArtists>[1]));
