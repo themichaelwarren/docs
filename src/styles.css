@@ -560,8 +560,12 @@ td {
   }
 }
 .copy-tracklist {
-  margin-left: 0.8rem;
+  margin-left: 0.6rem;
+  font-family: inherit;
   font-weight: normal;
+  vertical-align: middle;
+  white-space: nowrap;
+  cursor: pointer;
 }
 /* The artist keeps a fair share of the row, so a long title can't squeeze it to one word a line */
 .tracks .tr-artist {
@@ -6554,4 +6558,19 @@ span.at-play {
 .ft-title.is-covered {
   color: var(--dim);
   letter-spacing: 0.15em;
+}
+/* A heading with small buttons beside it: they sit in a row, and wrap together when there's no room */
+h2:has(.copy-tracklist) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+h2 .copy-tracklist {
+  margin: 0;
+  min-height: 0;
+  padding: 0.2rem 0.55rem;
+}
+h2:has(.copy-tracklist) > span {
+  margin-right: 0.3rem;
 }

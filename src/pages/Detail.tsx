@@ -245,17 +245,17 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
           <h2>
             {t.tracklist} <span className="dim small">· {m.tracks.length}{total && ` · ${showTime(total)}`}</span>
             {game && (
-              <button className="linkish small copy-tracklist" onClick={() => (anyCovered ? uncoverAll(path) : coverAgain(path))}>
+              <button className="tool-btn copy-tracklist" onClick={() => (anyCovered ? uncoverAll(path) : coverAgain(path))}>
                 {anyCovered ? t.revealAll : t.coverAgain}
               </button>
             )}
             {canBlind(m) && (
-              <button className="linkish small copy-tracklist" onClick={copyBlindLink} aria-live="polite" data-tip={t.blindLinkHint}>
+              <button className="tool-btn copy-tracklist" onClick={copyBlindLink} aria-live="polite" data-tip={t.blindLinkHint}>
                 {sent ? `✓ ${t.linkCopied}` : t.blindLink}
               </button>
             )}
             {findable && !anyCovered && (
-              <button className="linkish small copy-tracklist" onClick={copy} aria-live="polite">
+              <button className="tool-btn copy-tracklist" onClick={copy} aria-live="polite">
                 {copied ? `✓ ${t.tracklistCopied}` : t.copyTracklist}
               </button>
             )}

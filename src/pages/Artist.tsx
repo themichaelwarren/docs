@@ -81,7 +81,7 @@ export default function ArtistPage() {
         <h2>
           {t.inTheMixes} <span className="dim small">· {count}</span>
           {playable.length > 1 && (
-            <button className="linkish small copy-tracklist" onClick={() => player.playList(playable)}>
+            <button className="tool-btn copy-tracklist" onClick={() => player.playList(playable)}>
               ▶ {t.playAll}
             </button>
           )}
