@@ -1,3 +1,4 @@
+import { coveredIn, useBlind } from './blind';
 import { artistName } from '../content/artists';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
@@ -141,7 +142,17 @@ function Volume({ variant }: { variant: 'row' | 'bar' }) {
 function useShown() {
   const a = useArchive();
   const lang = useLang();
-  return { artist: (name: string) => artistName(a, name, lang), sub: (item: PlayerItem) => shownSubtitle(item, a, lang) };
+  const t = useT();
+  const blind = useBlind();
+  const hidden = (item: PlayerItem | null, n: number) => coveredIn(blind, a, item, n);
+  return {
+    artist: (name: string) => artistName(a, name, lang),
+    sub: (item: PlayerItem) => shownSubtitle(item, a, lang),
+    hidden,
+    /** "Artist — Title", or "Track n" while it's covered */
+    track: (item: PlayerItem | null, tr: { n: number; artist: string; title: string }) =>
+      hidden(item, tr.n) ? t.trackN.replace('{n}', String(tr.n)) : `${artistName(a, tr.artist, lang)} — ${tr.title}`,
+  };
 }
 
 function NowLine() {
@@ -150,7 +161,7 @@ function NowLine() {
   const c = p.current!;
   return p.currentTrack ? (
     <>
-      <span className="acc">{String(p.currentTrack.n).padStart(2, '0')}</span> {shown.artist(p.currentTrack.artist)} — {p.currentTrack.title}
+      {!shown.hidden(c, p.currentTrack.n) && <span className="acc">{String(p.currentTrack.n).padStart(2, '0')}</span>} {shown.track(c, p.currentTrack)}
     </>
   ) : (
     <>{shown.sub(c)}</>
@@ -754,7 +765,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
             <ShareButton
               className="icon-btn"
               url={href(c.path) + (p.currentTrack ? `?t=${p.currentTrack.n}` : '')}
-              title={p.currentTrack ? [p.currentTrack.title, shown.artist(p.currentTrack.artist)].filter(Boolean).join(' — ') : c.title}
+              title={p.currentTrack ? (shown.hidden(c, p.currentTrack.n) ? c.title : [p.currentTrack.title, shown.artist(p.currentTrack.artist)].filter(Boolean).join(' — ')) : c.title}
               label={p.currentTrack ? t.shareTrack : t.share}
             />
           )}
@@ -858,8 +869,14 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                       <button className="linkish" onClick={() => isTime(tr.time) && p.seek(toSeconds(tr.time))} disabled={!isTime(tr.time)}>
                         <span className="acc">{String(tr.n).padStart(2, '0')}</span>
                         <span className="ft-main">
-                          <span className="ft-artist">{shown.artist(tr.artist)}</span>
-                          <span className="ft-title">{tr.title}</span>
+                          {shown.hidden(c, tr.n) ? (
+                            <span className="ft-title is-covered">• • •</span>
+                          ) : (
+                            <>
+                              <span className="ft-artist">{shown.artist(tr.artist)}</span>
+                              <span className="ft-title">{tr.title}</span>
+                            </>
+                          )}
                         </span>
                         <span className="acc">{showTime(tr.time)}</span>
                       </button>

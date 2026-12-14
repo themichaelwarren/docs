@@ -11,6 +11,7 @@ import { toItem, trackItems } from '../player/toItem';
 import { ShuffleIcon } from '../components/icons';
 import { tip } from '../components/Shortcuts';
 import { artistName, artistPath } from '../content/artists';
+import { canBlind, coverAgain, covered, setBlind, uncover, uncoverAll, useBlind } from '../player/blind';
 import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf, TrackMenu } from '../components/bits';
 import NotFound from './NotFound';
 import ShowList from '../components/ShowList';
@@ -95,6 +96,17 @@ function SeriesLine({ m }: { m: Mix }) {
   );
 }
 
+/** Listen blind: on or off for every mix, remembered */
+function BlindButton() {
+  const t = useT();
+  const b = useBlind();
+  return (
+    <button className={`tool-btn blind-btn${b.on ? ' is-on' : ''}`} aria-pressed={b.on} onClick={() => setBlind(!b.on)} data-tip={t.blindHint}>
+      {b.on ? t.blindOn : t.listenBlind}
+    </button>
+  );
+}
+
 function AudioHeader({ e, label, base, children }: { e: Playable; label: string; base: string; children?: React.ReactNode }) {
   const lang = useLang();
   const t = useT();
@@ -118,6 +130,7 @@ function AudioHeader({ e, label, base, children }: { e: Playable; label: string;
           )}
           <div className="actions">
             <PlayButton entry={e} noQueue={e.kind !== 'song'} />
+            {e.kind === 'mix' && canBlind(e) && <BlindButton />}
             {e.kind !== 'song' && <MixShuffle mix={e} />}
             <ShareButton url={href(pathOf(e))} title={title} />
             {plays > 0 && (
@@ -185,6 +198,12 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   const singles = new Map(trackItems(m, lang).map((it) => [it.id, it]));
   const artists = m.tracks.some((tr) => tr.artist);
   const archive = useArchive();
+  // Listening blind: names stay covered until each song has played (or is peeked at)
+  const blind = useBlind();
+  const path = pathOf(m);
+  const game = blind.on && canBlind(m);
+  const hide = (n: number) => game && covered(blind, path, n);
+  const anyCovered = game && m.tracks.some((tr) => hide(tr.n));
   // A mix's times are where each track starts; an album's are each song's length (start points are added up)
   const starts = new Map(timedTracks(m).map((x) => [x.n, x.time]));
   // A mix is other people's songs: each one's menu searches YouTube, Apple Music and song.link, and the list copies as text, so the mix can be found and rebuilt
@@ -207,7 +226,12 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
         <section>
           <h2>
             {t.tracklist} <span className="dim small">· {m.tracks.length}{total && ` · ${showTime(total)}`}</span>
-            {findable && (
+            {game && (
+              <button className="linkish small copy-tracklist" onClick={() => (anyCovered ? uncoverAll(path) : coverAgain(path))}>
+                {anyCovered ? t.revealAll : t.coverAgain}
+              </button>
+            )}
+            {findable && !anyCovered && (
               <button className="linkish small copy-tracklist" onClick={copy} aria-live="polite">
                 {copied ? `✓ ${t.tracklistCopied}` : t.copyTracklist}
               </button>
@@ -235,16 +259,28 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
               {m.tracks.map((tr) => {
                 const single = singles.get(`${m.accession}#${tr.n}`) ?? null;
                 const playing = isCur && player.currentTrack?.n === tr.n;
+                const hidden = hide(tr.n);
                 return (
-                  <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}`}>
+                  <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}${hidden ? ' is-covered' : ''}`}>
                     <td className="acc">{String(tr.n).padStart(2, '0')}</td>
-                    {artists && (
-                      <td className="tr-artist">{findable && tr.artist ? <Link to={href(artistPath(tr.artist))}>{artistName(archive, tr.artist, lang)}</Link> : tr.artist}</td>
+                    {hidden ? (
+                      // the names aren't in the page at all until uncovered
+                      <td colSpan={artists ? 2 : 1}>
+                        <button className="peek" onClick={() => uncover(path, tr.n)} title={t.peek} aria-label={`${t.trackN.replace('{n}', String(tr.n))}: ${t.peek}`}>
+                          • • • • •
+                        </button>
+                      </td>
+                    ) : (
+                      <>
+                        {artists && (
+                          <td className="tr-artist">{findable && tr.artist ? <Link to={href(artistPath(tr.artist))}>{artistName(archive, tr.artist, lang)}</Link> : tr.artist}</td>
+                        )}
+                        <td>{tr.title}</td>
+                      </>
                     )}
-                    <td>{tr.title}</td>
                     {showPlays && (
-                      <td className="tr-plays" title={trackPlays(tr) ? playsLabel(t, trackPlays(tr)) : undefined}>
-                        {trackPlays(tr) > 0 && trackPlays(tr).toLocaleString()}
+                      <td className="tr-plays" title={!hidden && trackPlays(tr) ? playsLabel(t, trackPlays(tr)) : undefined}>
+                        {!hidden && trackPlays(tr) > 0 && trackPlays(tr).toLocaleString()}
                       </td>
                     )}
                     <td className="time">
@@ -258,7 +294,7 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                       )}
                     </td>
                     <td className="track-more">
-                      <TrackMenu item={single} link={href(`${pathOf(m)}?t=${tr.n}`)} find={findable ? line(tr).replace(' – ', ' ') || undefined : undefined} />
+                      {!hidden && <TrackMenu item={single} link={href(`${pathOf(m)}?t=${tr.n}`)} find={findable ? line(tr).replace(' – ', ' ') || undefined : undefined} />}
                     </td>
                   </tr>
                 );

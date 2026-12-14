@@ -7,6 +7,8 @@ import { shownSubtitle } from './toItem';
 import { artistName } from '../content/artists';
 import { useLang } from '../i18n/lang';
 import { clock, plog } from './log';
+import { blindNow, coveredIn, uncover, useBlind } from './blind';
+import { STRINGS } from '../i18n/strings';
 
 /**
  * One <audio> element lives here, above the router, so playback keeps going
@@ -400,6 +402,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const next = useCallback(() => {
     const now = relNow();
+    // Skipping uncovers the song you're leaving (listening blind)
+    const cur = currentRef.current;
+    if (cur?.tracks && blindNow().on) {
+      let at: number | null = null;
+      for (const x of cur.tracks) if (isTime(x.time) && toSeconds(x.time) <= mixNow() + 0.5) at = x.n;
+      if (at != null) uncover(cur.path, at);
+    }
     const nextStart = trackStarts().find((t) => t > now + 0.5);
     if (nextStart != null) seek(nextStart);
     else nextItem();
@@ -519,21 +528,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const pushMeta = (item: PlayerItem | null, track: Track | null) => {
     if (!('mediaSession' in navigator) || !item) return;
     const { archive, lang } = names.current;
+    const hide = !!track && coveredIn(blindNow(), archive, item, track.n); // listening blind: no names yet
     const artist = track ? artistName(archive, track.artist, lang) : '';
     const sub = shownSubtitle(item, archive, lang);
-    const key = `${item.id}|${track?.n ?? ''}|${item.image}|${lang}|${artist}|${sub}`;
+    const shownTitle = track ? (hide ? STRINGS[lang].trackN.replace('{n}', String(track.n)) : `${artist} — ${track.title}`) : item.title;
+    const key = `${item.id}|${track?.n ?? ''}|${item.image}|${lang}|${shownTitle}|${sub}`;
     if (key === metaKey.current) return;
     metaKey.current = key;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: track ? `${artist} — ${track.title}` : item.title,
+      title: shownTitle,
       artist: track ? item.title : sub,
       album: '(the) Michael Warren Archive',
       artwork: item.image ? [{ src: thumb(item.image, 480), sizes: '480x480' }, { src: thumb(item.image, 1200), sizes: '1200x1200' }] : [],
     });
-    plog('title', `${item.id} ${track ? `${track.n}. ${track.artist} — ${track.title}` : item.title}`);
+    plog('title', `${item.id} ${track ? `${track.n}. ${shownTitle}` : item.title}`);
   };
 
   // Which track of a mix is playing, from the tracklist's timestamps
+  // Listening blind: which track of the playing mix the audio was last in, to uncover it once it's played
+  const heard = useRef<{ id: string; n: number; t: number } | null>(null);
+  const blind = useBlind();
   const currentTrack = useMemo(() => {
     const tracks = current?.tracks;
     if (!tracks?.length) return null;
@@ -572,7 +586,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     set('seekforward', (d) => seek(relNow() + (d.seekOffset ?? 15)));
     set('seekbackward', (d) => seek(Math.max(0, relNow() - (d.seekOffset ?? 15))));
     set('seekto', (d) => d.seekTime != null && seek(d.seekTime));
-  }, [current, currentTrack, resume, next, prev, seek, lang, archive]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, currentTrack, resume, next, prev, seek, lang, archive, blind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Tell the system whether we're playing, so its controls show the right button
   useEffect(() => {
@@ -692,7 +706,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           if (!document.hidden || Math.floor(t / 5) !== Math.floor(stateRef.current.time / 5)) set({ time: t });
           // The lock screen / CarPlay title follows the audio itself, not a (possibly held) render
           const shown = currentRef.current;
-          if (shown && shown.id === e.currentTarget.dataset.id) pushMeta(shown, trackAt(shown, t));
+          if (shown && shown.id === e.currentTarget.dataset.id) {
+            const track = trackAt(shown, t);
+            const was = heard.current;
+            if (track && !e.currentTarget.paused) {
+              if (was && was.id === shown.id && was.n !== track.n && t > was.t && t - was.t < 3 && blindNow().on) uncover(shown.path, was.n);
+              heard.current = { id: shown.id, n: track.n, t };
+            }
+            pushMeta(shown, track);
+          }
           // A track inside a mix ends where the next one starts. Judged by the item the audio is really
           // on: the rendered "current" can lag it (a locked phone holds renders back), and then a track
           // end would be missed or counted twice and the audio would run on through the mix by itself.
@@ -755,6 +777,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }}
         onEnded={() => {
           plog('ended', `${currentRef.current?.id ?? ''} file at ${clock(mixNow())}`);
+          // the last song of a mix has played through
+          const done = heard.current;
+          if (done && currentRef.current && done.id === currentRef.current.id && blindNow().on && !audioParts(currentRef.current.src).some((p) => p.start > offset.current + 0.5)) uncover(currentRef.current.path, done.n);
           // The next file of a mix in several, straight on (in this event: see stepTo)
           const cur = currentRef.current;
           const parts = audioParts(cur?.src);

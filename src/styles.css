@@ -6532,3 +6532,26 @@ span.at-play {
     margin: 0.3rem 0 0;
   }
 }
+
+/* Listen blind */
+.blind-btn.is-on {
+  color: var(--link);
+  background: var(--link-soft);
+  border-color: var(--link);
+}
+.tracks .peek {
+  font: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--dim);
+  letter-spacing: 0.15em;
+  cursor: pointer;
+}
+.tracks .peek:hover {
+  color: var(--link);
+}
+.ft-title.is-covered {
+  color: var(--dim);
+  letter-spacing: 0.15em;
+}
