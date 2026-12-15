@@ -728,6 +728,13 @@ export default {
       if (url.pathname === '/api/contact' && req.method === 'POST') return json(await contact(req, env));
       if (url.pathname === '/api/play' && req.method === 'POST') return await recordPlay(req, env, () => archive(env, ctx));
       if (url.pathname === '/api/plays' && req.method === 'GET') return await playStats(env, ctx);
+      if (url.pathname === '/api/art' && req.method === 'GET') {
+        // A cover's small thumbnail from the site's own address, so a page may read its colour. Nothing else.
+        const key = url.searchParams.get('k') ?? '';
+        const art = /^thumbs\/480\/[^?#]+\.jpg$/.test(key) && !key.includes('..') ? await env.MEDIA.get(key) : null;
+        if (!art) return json({ error: 'Not found' }, 404);
+        return new Response(art.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=604800' } });
+      }
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       if (url.pathname === '/sitemap.xml') return await feed('sitemap.xml', env, ctx);
       if (url.pathname.startsWith('/feeds/')) return await feed(url.pathname.slice('/feeds/'.length), env, ctx);

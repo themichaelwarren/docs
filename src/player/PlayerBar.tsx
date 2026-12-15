@@ -1,3 +1,4 @@
+import { useArtTone } from './artTone';
 import { coveredIn, useBlind } from './blind';
 import { artistName } from '../content/artists';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -731,6 +732,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
     });
   const drag = useDockResize();
   const [poster, setPoster] = useState(false);
+  const tone = useArtTone(sheet ? p.current?.image : undefined); // full screen: a solid colour from the cover
   const posterRef = useRef(poster);
   posterRef.current = poster;
 
@@ -775,10 +777,10 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   return (
     <div
       ref={root}
-      className={`full-player is-${variant}${sheet && !listOn ? ' list-off' : ''}${!sheet && drag.state ? ` is-resizing${drag.state === 'full' ? ' will-full' : ''}` : ''}`}
+      className={`full-player is-${variant}${sheet && !listOn ? ' list-off' : ''}${!sheet && drag.state ? ` is-resizing${drag.state === 'full' ? ' will-full' : ''}` : ''}${tone ? ' has-tone' : ''}`}
       role={sheet ? 'dialog' : 'region'}
       aria-label={sheet ? t.fullPlayer : t.nowPlaying}
-      style={sheet ? undefined : ({ '--dock-w': `${drag.width}px` } as React.CSSProperties)}
+      style={(sheet ? (tone ? { '--art-h': tone.h, '--art-s': `${tone.s}%` } : undefined) : { '--dock-w': `${drag.width}px` }) as React.CSSProperties | undefined}
     >
       {!sheet && (
         <div
@@ -797,7 +799,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
       {!sheet && drag.state === 'full' && <div className="dock-full-hint" data-label={t.releaseFull} role="status">
           {t.releaseFull}
         </div>}
-      {c?.image && <div key={c.image} className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
+      {!sheet && c?.image && <div className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
       {sheet && poster && c?.image ? (
         <Poster src={c.image} title={c.title} onExit={() => setPoster(false)} />
       ) : (
