@@ -669,6 +669,48 @@ function useDockResize() {
  * The big player: art, controls, then the mix's tracklist following along or
  * the queue. One layout, shown as a full-screen sheet or a docked column.
  */
+/** Just the art: the cover as big as the window, like a poster. Moving the pointer (or a tap) brings the
+ *  controls back for a moment; a click on the picture, or Esc, returns to the full player. */
+function Poster({ src, title, onExit }: { src: string; title: string; onExit: () => void }) {
+  const t = useT();
+  const [awake, setAwake] = useState(true);
+  const timer = useRef<number | undefined>(undefined);
+  const wake = () => {
+    setAwake(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setAwake(false), 2500);
+  };
+  useEffect(() => {
+    wake();
+    return () => window.clearTimeout(timer.current);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className={`poster${awake ? '' : ' is-idle'}`} onPointerMove={wake} onPointerDown={wake} onKeyDown={wake}>
+      <Art
+        className="poster-art"
+        src={src}
+        size={1200}
+        srcSet={`${encodeURI(decodeURI(thumb(src, 1200)))} 1200w, ${encodeURI(decodeURI(src))} 2400w`}
+        sizes="96vmin"
+        alt={title}
+        role="button"
+        tabIndex={0}
+        aria-label={t.leaveArt}
+        onClick={onExit}
+        onKeyDown={(e) => e.key === 'Enter' && onExit()}
+      />
+      <div className="poster-bar">
+        <div className="poster-title">
+          <NowLine />
+        </div>
+        <div className="full-sub">{title}</div>
+        <Seek />
+        <Controls size="md" />
+      </div>
+    </div>
+  );
+}
+
 function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
   const p = usePlayer();
   const t = useT();
@@ -688,12 +730,17 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
       return !on;
     });
   const drag = useDockResize();
+  const [poster, setPoster] = useState(false);
+  const posterRef = useRef(poster);
+  posterRef.current = poster;
 
   useEffect(() => {
     if (!sheet) return;
     // Space, arrows, F and M are handled site-wide (Layout); the sheet just closes on Esc
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') p.setFullOpen(false);
+      if (e.key !== 'Escape') return;
+      if (posterRef.current) setPoster(false);
+      else p.setFullOpen(false);
     };
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -751,6 +798,10 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
           {t.releaseFull}
         </div>}
       {c?.image && <div className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
+      {sheet && poster && c?.image ? (
+        <Poster src={c.image} title={c.title} onExit={() => setPoster(false)} />
+      ) : (
+        <>
       <header className="full-head">
         {sheet ? (
           <Link to={href('/')} className="site-title full-brand" aria-label={t.siteTitle} onClick={() => p.setFullOpen(false)}>
@@ -832,20 +883,33 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
           <div className="full-now">
             {c.image ? (
               // Full screen, the art is huge: a sharp screen takes the original over the 1200 thumbnail
-              <Art className="full-art" src={c.image} size={sheet ? 1200 : 480} {...(sheet ? { srcSet: `${encodeURI(decodeURI(thumb(c.image, 1200)))} 1200w, ${encodeURI(decodeURI(c.image))} 2400w`, sizes: '(max-width: 52rem) 92vw, 70vh' } : {})} alt="" />
+              <Art className="full-art" src={c.image} size={sheet ? 1200 : 480} {...(sheet ? { role: 'button', tabIndex: 0, 'data-tip': t.justArt, onClick: () => setPoster(true), onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && setPoster(true), srcSet: `${encodeURI(decodeURI(thumb(c.image, 1200)))} 1200w, ${encodeURI(decodeURI(c.image))} 2400w`, sizes: '(max-width: 52rem) 92vw, 70vh' } : {})} alt="" />
             ) : (
               <div className="full-art noart" />
             )}
-            <div className="full-meta">
-              <Link to={href(c.path)} className="full-title" onClick={() => p.setFullOpen(false)}>
-                <Marquee>{c.title}</Marquee>
-              </Link>
-              <div className="full-sub">
-                <Marquee>
-                  <NowLine />
-                </Marquee>
+            {sheet && p.currentTrack ? (
+              <div className="full-meta has-track">
+                <div className="full-title">
+                  <Marquee>
+                    <NowLine />
+                  </Marquee>
+                </div>
+                <Link to={href(c.path)} className="full-sub full-from" onClick={() => p.setFullOpen(false)}>
+                  <Marquee>{c.title}</Marquee>
+                </Link>
               </div>
-            </div>
+            ) : (
+              <div className="full-meta">
+                <Link to={href(c.path)} className="full-title" onClick={() => p.setFullOpen(false)}>
+                  <Marquee>{c.title}</Marquee>
+                </Link>
+                <div className="full-sub">
+                  <Marquee>
+                    <NowLine />
+                  </Marquee>
+                </div>
+              </div>
+            )}
             <Seek />
             <Controls size={sheet ? 'lg' : 'md'} />
             <Volume variant="row" />
@@ -894,6 +958,8 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

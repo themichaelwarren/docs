@@ -6650,17 +6650,23 @@ h2:has(.copy-tracklist) > span {
   .full-player.is-sheet .full-now {
     gap: 0.9rem;
   }
+  /* the art's top lines up with the top of the list box, under its tabs */
+  .full-player.is-sheet .full-now {
+    align-self: start;
+    margin-top: 2.9rem;
+  }
   .full-player.is-sheet .full-art {
-    width: min(100%, max(calc(100dvh - 22rem), min(28rem, 55vh)));
+    width: min(100%, max(calc(100dvh - 26rem), min(24rem, 48vh)));
+    cursor: zoom-in;
   }
   .full-player.is-sheet .full-meta {
     max-width: min(100%, 48rem);
   }
   .full-player.is-sheet .full-title {
-    font-size: clamp(1.5rem, 3.2vh, 2.4rem);
+    font-size: clamp(1.2rem, 2.1vh, 1.6rem);
   }
   .full-player.is-sheet .full-sub {
-    font-size: clamp(0.85rem, 1.8vh, 1.15rem);
+    font-size: clamp(0.85rem, 1.5vh, 1rem);
   }
   .full-player.is-sheet .full-now .player-seek {
     width: min(100%, 44rem);
@@ -6671,4 +6677,82 @@ h2:has(.copy-tracklist) > span {
   .full-player.is-sheet .full-art {
     width: min(100%, 46dvh);
   }
+}
+
+/* Just the art (full screen): the cover alone; controls float over it while the pointer moves */
+.full-player.is-sheet .full-art[role='button'] {
+  cursor: zoom-in;
+}
+.poster {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.poster-art {
+  width: min(96vw, calc(100dvh - 2rem));
+  aspect-ratio: 1;
+  object-fit: cover;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.3);
+  cursor: zoom-out;
+}
+.poster-bar {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(30rem, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  text-align: center;
+  transition: opacity 0.35s;
+}
+.poster-bar .player-seek {
+  width: 100%;
+  display: flex;
+}
+.poster-title {
+  color: var(--head);
+  font-weight: 500;
+}
+.poster.is-idle {
+  cursor: none;
+}
+.poster.is-idle .poster-art {
+  cursor: none;
+}
+.poster.is-idle .poster-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Full screen, a mix playing: artist and song are the headline (the track number a quiet prefix),
+   the mix's name small underneath */
+.full-meta.has-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  width: 100%;
+}
+.full-meta.has-track .full-title,
+.full-meta.has-track .full-from {
+  width: 100%;
+}
+.full-meta.has-track .full-title .acc,
+.poster-title .acc {
+  font-size: 0.65em;
+  margin-right: 0.35em;
+}
+.full-from:hover {
+  color: var(--link);
 }
