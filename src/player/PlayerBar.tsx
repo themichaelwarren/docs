@@ -706,7 +706,7 @@ function Poster({ src, title, onExit }: { src: string; title: string; onExit: ()
         </div>
         <div className="full-sub">{title}</div>
         <Seek />
-        <Controls size="md" />
+        <Controls size="sm" />
       </div>
     </div>
   );

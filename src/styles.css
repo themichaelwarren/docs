@@ -6698,26 +6698,52 @@ h2:has(.copy-tracklist) > span {
   box-shadow: 0 20px 70px rgba(0, 0, 0, 0.3);
   cursor: zoom-out;
 }
+/* A low, wide strip: buttons at the left; the song and the mix on one line over the seek bar */
 .poster-bar {
   position: absolute;
-  bottom: 1.5rem;
+  bottom: 0.75rem;
   left: 50%;
   transform: translateX(-50%);
-  width: min(30rem, calc(100vw - 2rem));
-  display: flex;
-  flex-direction: column;
+  width: min(62rem, calc(100vw - 1.5rem));
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr);
+  grid-template-areas:
+    'ctrl title from'
+    'ctrl seek seek';
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.9rem 1.2rem;
-  border-radius: 12px;
+  column-gap: 0.8rem;
+  row-gap: 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   border: 1px solid var(--border);
   backdrop-filter: blur(12px);
-  text-align: center;
   transition: opacity 0.35s;
 }
+.poster-bar .player-controls {
+  grid-area: ctrl;
+  gap: 0.2rem;
+}
+.poster-bar .poster-title {
+  grid-area: title;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.poster-bar .full-sub {
+  grid-area: from;
+  font-size: 0.75rem;
+  min-height: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .poster-bar .player-seek {
+  grid-area: seek;
   width: 100%;
+  min-width: 0;
   display: flex;
 }
 .poster-title {
@@ -6775,4 +6801,7 @@ h2:has(.copy-tracklist) > span {
 }
 .full-player.is-sheet .full-list {
   background: color-mix(in srgb, var(--bg) 80%, transparent);
+}
+.full-player.is-sheet .poster-bar .full-sub {
+  font-size: 0.75rem;
 }
