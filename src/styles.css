@@ -6805,3 +6805,21 @@ h2:has(.copy-tracklist) > span {
 .full-player.is-sheet .poster-bar .full-sub {
   font-size: 0.75rem;
 }
+/* Just the art: the strip sits under the picture, which leaves it room (it fades in place, so nothing jumps) */
+.poster {
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 0.75rem 0.75rem;
+  box-sizing: border-box;
+}
+.poster-art {
+  width: min(94vw, calc(100dvh - 9.5rem));
+}
+.poster-bar {
+  position: static;
+  transform: none;
+  flex: none;
+}
+.poster-bar {
+  width: min(94vw, max(calc(100dvh - 9.5rem), 22rem)); /* as wide as the picture */
+}
