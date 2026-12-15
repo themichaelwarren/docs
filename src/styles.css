@@ -3208,7 +3208,7 @@ body.is-col-resizing iframe {
   gap: 0.1rem;
   font-size: 0.85rem;
 }
-.admin-nav > a {
+.admin-nav a {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -3216,11 +3216,11 @@ body.is-col-resizing iframe {
   border-radius: 6px;
   color: var(--text);
 }
-.admin-nav > a:hover {
+.admin-nav a:hover {
   background: var(--hover);
   text-decoration: none;
 }
-.admin-nav > a.active {
+.admin-nav a.active {
   background: var(--link-soft);
   color: var(--link);
 }
@@ -3289,7 +3289,7 @@ body.is-col-resizing iframe {
     overflow: visible;
     padding: 0.4rem 0.6rem;
   }
-  .admin-nav > a {
+  .admin-nav a {
     gap: 0.4rem;
   }
   .admin-nav-new,
@@ -6530,25 +6530,75 @@ span.at-play {
   max-width: 40rem;
 }
 
-/* The admin sidebar in sections */
-.admin-nav-head {
-  flex: none;
-  margin: 0.55rem 0 0.05rem;
-  padding: 0 0.6rem;
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dim);
+/* The admin sidebar in sections: a big heading with an icon, its pages indented under a rule */
+.admin-nav-section {
+  margin-top: 0.7rem;
 }
-.admin-nav > a {
-  padding-top: 0.17rem;
-  padding-bottom: 0.17rem;
+.admin-nav-head {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--head);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.admin-nav-head:hover {
+  background: var(--hover);
+}
+.admin-nav-head:focus-visible {
+  outline: 2px solid var(--link);
+}
+.nh-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 6px;
+  background: var(--link-soft);
+  color: var(--link);
+}
+.nh-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.nh-chev {
+  margin-left: auto;
+  color: var(--dim);
+  transition: transform 0.15s;
+}
+.admin-nav-section.is-open .nh-chev {
+  transform: rotate(90deg);
+}
+.admin-nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  margin: 0.15rem 0 0 1.45rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--border);
+}
+.admin-nav-items > a {
+  padding-top: 0.22rem;
+  padding-bottom: 0.22rem;
+}
+.admin-nav a {
   flex: none;
 }
 @media (max-width: 52rem) {
-  .admin-nav-head {
+  .admin-nav-section {
     width: 100%;
-    margin: 0.3rem 0 0;
+    margin-top: 0.3rem;
+  }
+  .admin-nav-items {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-left: 0.4rem;
   }
 }
 

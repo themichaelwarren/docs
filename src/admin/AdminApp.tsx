@@ -1,3 +1,4 @@
+import { ChartIcon, LayoutIcon, NoteIcon, PenIcon, TicketIcon } from '../components/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Archive, Track } from '../content/types';
@@ -254,6 +255,40 @@ function ReauthBanner({ onToken, error }: { onToken: OnToken; error?: string }) 
 
 // ---------- shell ----------
 
+/** A group in the admin sidebar: an icon and a big heading, folds away (remembered), and is open whenever the page you're on is inside it */
+function NavSection({ id, label, icon, paths, children }: { id: string; label: string; icon: React.ReactNode; paths: string[]; children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const key = 'tmw.admin.folded';
+  const [folded, setFolded] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key) || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const inside = paths.some((x) => pathname === `/admin/${x}` || pathname.startsWith(`/admin/${x}/`));
+  const open = !folded.includes(id) || inside;
+  const toggle = () => {
+    const next = open ? [...folded.filter((x) => x !== id), id] : folded.filter((x) => x !== id);
+    setFolded(next);
+    localStorage.setItem(key, JSON.stringify(next));
+  };
+  return (
+    <div className={`admin-nav-section${open ? ' is-open' : ''}`}>
+      <button className="admin-nav-head" onClick={toggle} aria-expanded={open}>
+        <span className="nh-icon" aria-hidden="true">
+          {icon}
+        </span>
+        <span>{label}</span>
+        <span className="nh-chev" aria-hidden="true">
+          ›
+        </span>
+      </button>
+      {open && <div className="admin-nav-items">{children}</div>}
+    </div>
+  );
+}
+
 export default function AdminApp() {
   const [token, setTok] = useState(getToken());
   const [me, setMe] = useState<string | null>(null);
@@ -353,13 +388,7 @@ export default function AdminApp() {
             <span>Inbox</span>
             {!!unread && <span className="count is-unread">{unread}</span>}
           </NavLink>
-          <NavLink to="/admin/plays" {...keyTip('Play counts: over time, how far people get, never played')}>
-            Plays
-          </NavLink>
-          <NavLink to="/admin/storage" {...keyTip('How full the media bucket is')}>
-            Storage
-          </NavLink>
-          <span className="admin-nav-head">Music</span>
+          <NavSection id="music" label="Music" icon={<NoteIcon />} paths={['mixes', 'series', 'artists', 'songs', 'albums', 'bands', 'tags', 'repeats']}>
           {tabLink('mixes')}
           <NavLink to="/admin/series" {...keyTip('Mix series: blurbs, and which mixes are in them')}>
             Series
@@ -370,6 +399,9 @@ export default function AdminApp() {
           {tabLink('songs')}
           {tabLink('albums')}
           {tabLink('bands')}
+          <NavLink to="/admin/repeats" {...keyTip('The words on the Repeats page')}>
+            Repeats
+          </NavLink>
           <NavLink to="/admin/tags" {...keyTip('Japanese tag names', 'G T')}>
             <span>Tags</span>
             {data && (
@@ -378,10 +410,16 @@ export default function AdminApp() {
               </span>
             )}
           </NavLink>
-          <NavLink to="/admin/repeats" {...keyTip('The words on the Repeats page')}>
-            Repeats
+          </NavSection>
+          <NavSection id="writing" label="Writing" icon={<PenIcon />} paths={['news', 'projects', 'reads', 'about']}>
+          {tabLink('news')}
+          {tabLink('projects')}
+          {tabLink('reads')}
+          <NavLink to="/admin/about" {...keyTip('About page and site settings', 'G A')}>
+            <span>About</span>
           </NavLink>
-          <span className="admin-nav-head">Shows</span>
+          </NavSection>
+          <NavSection id="live" label="Live" icon={<TicketIcon />} paths={['shows', 'went']}>
           <NavLink to="/admin/shows" {...keyTip('Every show played')}>
             <span>Shows</span>
             {data && <span className="count">{data.archive.shows?.length ?? 0}</span>}
@@ -390,23 +428,17 @@ export default function AdminApp() {
             <span>Went to</span>
             {data && <span className="count">{data.archive.went?.length ?? 0}</span>}
           </NavLink>
-          <span className="admin-nav-head">Writing</span>
-          {tabLink('news')}
-          {tabLink('projects')}
-          {tabLink('reads')}
-          <NavLink to="/admin/heroes" {...keyTip('The Hero Wall, teachers included')}>
-            <span>Heroes</span>
-            {data && <span className="count">{data.archive.heroes?.length ?? 0}</span>}
-          </NavLink>
-          <NavLink to="/admin/about" {...keyTip('About page and site settings', 'G A')}>
-            <span>About</span>
-          </NavLink>
-          <span className="admin-nav-head">Front door</span>
+          </NavSection>
+          <NavSection id="site" label="The site" icon={<LayoutIcon />} paths={['front', 'start', 'heroes', 'images', 'thoughts']}>
           <NavLink to="/admin/front" {...keyTip('Front page: links and background')}>
             <span>Front page</span>
           </NavLink>
           <NavLink to="/admin/start" {...keyTip('What’s under “A few to begin with” on Start here')}>
             Start here
+          </NavLink>
+          <NavLink to="/admin/heroes" {...keyTip('The Hero Wall, teachers included')}>
+            <span>Heroes</span>
+            {data && <span className="count">{data.archive.heroes?.length ?? 0}</span>}
           </NavLink>
           <NavLink to="/admin/images" {...keyTip('Front-page backgrounds')}>
             <span>Images</span>
@@ -416,6 +448,15 @@ export default function AdminApp() {
             <span>Thoughts</span>
             {data && <span className="count">{data.archive.thoughts?.length ?? 0}</span>}
           </NavLink>
+          </NavSection>
+          <NavSection id="stats" label="Numbers" icon={<ChartIcon />} paths={['plays', 'storage']}>
+          <NavLink to="/admin/plays" {...keyTip('Play counts: over time, how far people get, never played')}>
+            Plays
+          </NavLink>
+          <NavLink to="/admin/storage" {...keyTip('How full the media bucket is')}>
+            Storage
+          </NavLink>
+          </NavSection>
           <div className="admin-nav-new">
             {(
               [
