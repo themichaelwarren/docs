@@ -6845,8 +6845,12 @@ h2:has(.copy-tracklist) > span {
     'ctrl title from screen'
     'ctrl seek seek screen';
 }
-.poster-bar .icon-btn {
+.poster-bar .poster-btns {
   grid-area: screen;
+  display: flex;
+  gap: 0.15rem;
+}
+.poster-bar .icon-btn {
   width: 2rem;
   height: 2rem;
 }

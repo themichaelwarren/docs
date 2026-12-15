@@ -708,7 +708,12 @@ function Poster({ src, title, onExit }: { src: string; title: string; onExit: ()
         <div className="full-sub">{title}</div>
         <Seek />
         <Controls size="sm" />
-        <ScreenButton />
+        <span className="poster-btns">
+          <ScreenButton />
+          <button className="icon-btn" onClick={onExit} aria-label={t.leaveArt} data-tip={t.leaveArt}>
+            <CloseIcon />
+          </button>
+        </span>
       </div>
     </div>
   );
