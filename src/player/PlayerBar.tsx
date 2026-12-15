@@ -830,7 +830,12 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
       ) : (
         <div className="full-body">
           <div className="full-now">
-            {c.image ? <Art className="full-art" src={c.image} size={sheet ? 1200 : 480} alt="" /> : <div className="full-art noart" />}
+            {c.image ? (
+              // Full screen, the art is huge: a sharp screen takes the original over the 1200 thumbnail
+              <Art className="full-art" src={c.image} size={sheet ? 1200 : 480} {...(sheet ? { srcSet: `${encodeURI(decodeURI(thumb(c.image, 1200)))} 1200w, ${encodeURI(decodeURI(c.image))} 2400w`, sizes: '(max-width: 52rem) 92vw, 70vh' } : {})} alt="" />
+            ) : (
+              <div className="full-art noart" />
+            )}
             <div className="full-meta">
               <Link to={href(c.path)} className="full-title" onClick={() => p.setFullOpen(false)}>
                 <Marquee>{c.title}</Marquee>

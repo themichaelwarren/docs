@@ -6638,3 +6638,37 @@ h2:has(.copy-tracklist) > span {
   max-width: 40rem;
   margin-bottom: 0.75rem;
 }
+
+/* Full screen on a roomy window: the artwork is the point, as big as the height and width allow.
+   Never smaller than it was; the controls below keep their room. */
+@media (min-height: 34.01rem) and (min-width: 52.01rem) {
+  .full-player.is-sheet .full-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
+    gap: 2rem;
+    padding: 0 2rem 1.5rem;
+  }
+  .full-player.is-sheet .full-now {
+    gap: 0.9rem;
+  }
+  .full-player.is-sheet .full-art {
+    width: min(100%, max(calc(100dvh - 22rem), min(28rem, 55vh)));
+  }
+  .full-player.is-sheet .full-meta {
+    max-width: min(100%, 48rem);
+  }
+  .full-player.is-sheet .full-title {
+    font-size: clamp(1.5rem, 3.2vh, 2.4rem);
+  }
+  .full-player.is-sheet .full-sub {
+    font-size: clamp(0.85rem, 1.8vh, 1.15rem);
+  }
+  .full-player.is-sheet .full-now .player-seek {
+    width: min(100%, 44rem);
+  }
+}
+/* Phones: nearly edge to edge (the list scrolls underneath) */
+@media (min-height: 34.01rem) and (max-width: 52rem) {
+  .full-player.is-sheet .full-art {
+    width: min(100%, 46dvh);
+  }
+}
