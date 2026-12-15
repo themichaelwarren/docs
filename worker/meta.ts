@@ -9,8 +9,8 @@ import { audioParts, isTime, pathOf, showTime, START_TAG, thumb } from '../src/c
 export const SITE = 'https://themichaelwarren.com';
 
 const BLURB: Record<Lang, string> = {
-  en: 'Songs, DJ mixes, bands and notes from Michael Warren.',
-  ja: 'マイケル・ウォーレンの曲、DJミックス、バンド、ノート。',
+  en: 'Songs, mixes, bands and notes from Michael Warren.',
+  ja: 'マイケル・ウォーレンの曲、ミックス、バンド、ノート。',
 };
 
 export interface PageMeta {
@@ -94,7 +94,7 @@ export function pageMeta(a: Archive, pathname: string, search: URLSearchParams):
     if (mix) {
       ogTitle = titleOf(mix, lang);
       const tracks = mix.tracks.length ? (lang === 'ja' ? ` · ${mix.tracks.length}曲` : ` · ${mix.tracks.length} tracks`) : '';
-      description = (pick(mix, 'description', lang) || (lang === 'ja' ? 'DJミックス' : 'A DJ mix')) + tracks;
+      description = (pick(mix, 'description', lang) || (lang === 'ja' ? 'マイケル・ウォーレンのミックス' : 'A mix by Michael Warren')) + tracks;
       image = img(mix.image) ?? image;
       type = 'music.playlist';
       audio = audioParts(mix.audio)[0]?.src; // a mix in several files: its first

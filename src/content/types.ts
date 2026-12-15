@@ -146,6 +146,9 @@ export interface SiteSettings {
   front_bg?: import('./front').FrontBg;
   /** The picture shown when the front page is shared (Admin → Front page); empty: the newest mix or song cover */
   share_image?: string;
+  /** The words at the top of Repeats (Admin → Repeats); empty: the built-in line */
+  repeats_blurb?: string;
+  repeats_blurb_ja?: string;
 }
 
 /** A photo for the front page's background (the sheet's images tab). */

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Crumbs, titleOf } from '../components/bits';
+import { Crumbs, Md, titleOf } from '../components/bits';
 import { PlayIcon } from '../components/icons';
 import { useArchive } from '../content/ArchiveContext';
 import { artistKey, artistName, artistPath } from '../content/artists';
@@ -84,7 +84,9 @@ export default function Repeats() {
       <header className="page-head">
         <h1>{t.repeats}</h1>
         <p className="repeats-why">{t.repeatsWhy}</p>
-        <p className="dim">{t.repeatsBlurb}</p>
+        <div className="dim repeats-blurb">
+          <Md md={((lang === 'ja' ? a.site.repeats_blurb_ja : a.site.repeats_blurb) ?? '').trim() || t.repeatsBlurb} />
+        </div>
         <div className="actions">
           <button className="play-btn" disabled={!items.size} onClick={() => player.playList([...items.values()])}>
             ▶ {t.playAll}

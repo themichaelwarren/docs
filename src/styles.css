@@ -6634,3 +6634,7 @@ h2:has(.copy-tracklist) > span {
   display: block;
   margin-top: 0.15rem;
 }
+.repeats-blurb {
+  max-width: 40rem;
+  margin-bottom: 0.75rem;
+}

@@ -10,6 +10,7 @@ import AboutAdmin from './AboutAdmin';
 import InboxAdmin, { loadMessages } from './InboxAdmin';
 import PlaysAdmin from './PlaysAdmin';
 import StartAdmin from './StartAdmin';
+import RepeatsAdmin from './RepeatsAdmin';
 import StorageAdmin from './StorageAdmin';
 import SeriesAdmin from './SeriesAdmin';
 import ArtistsAdmin from './ArtistsAdmin';
@@ -377,6 +378,9 @@ export default function AdminApp() {
               </span>
             )}
           </NavLink>
+          <NavLink to="/admin/repeats" {...keyTip('The words on the Repeats page')}>
+            Repeats
+          </NavLink>
           <span className="admin-nav-head">Shows</span>
           <NavLink to="/admin/shows" {...keyTip('Every show played')}>
             <span>Shows</span>
@@ -493,6 +497,7 @@ export default function AdminApp() {
             <Route path="heroes" element={<HeroesAdmin data={data} onSaved={reload} />} />
             <Route path="front" element={<FrontAdmin data={data} onSaved={reload} />} />
             <Route path="start" element={<StartAdmin data={data} onSaved={reload} />} />
+            <Route path="repeats" element={<RepeatsAdmin archive={data.archive} onSaved={reload} />} />
             <Route path="storage" element={<StorageAdmin archive={data.archive} />} />
             <Route path="series" element={<SeriesAdmin data={data} onSaved={reload} />} />
             <Route path="images" element={<ImagesAdmin data={data} onSaved={reload} />} />
@@ -1122,6 +1127,7 @@ const COMMANDS: { tag: string; title: string; sub: string; href: string; words: 
   { tag: 'Go', title: 'Start here', sub: 'A few to begin with', href: '/admin/start', words: 'start here picks featured' },
   { tag: 'Go', title: 'Series', sub: 'Mix series and their blurbs', href: '/admin/series', words: 'series mixes blurb' },
   { tag: 'Go', title: 'Storage', sub: 'How much the media bucket holds', href: '/admin/storage', words: 'storage space size bucket r2 files' },
+  { tag: 'Go', title: 'Repeats', sub: 'The words on the Repeats page', href: '/admin/repeats', words: 'repeats blurb' },
   { tag: 'Go', title: 'Plays', sub: 'Play counts and listening', href: '/admin/plays', words: 'plays stats analytics listens most played' },
   { tag: 'Go', title: 'About', sub: 'G A · bio, photo, timeline, site settings', href: '/admin/about', words: 'profile bio settings epigraph instagram プロフィール' },
   { tag: 'New', title: 'Import tracklists', sub: 'many mixes from .txt files (SongShift)', href: '/admin/import', words: 'bulk upload txt songshift playlist mixes add' },
