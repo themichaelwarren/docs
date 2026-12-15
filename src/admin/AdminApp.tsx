@@ -389,19 +389,19 @@ export default function AdminApp() {
             {!!unread && <span className="count is-unread">{unread}</span>}
           </NavLink>
           <NavSection id="music" label="Music" icon={<NoteIcon />} paths={['mixes', 'series', 'artists', 'songs', 'albums', 'bands', 'tags', 'repeats']}>
-          {tabLink('mixes')}
-          <NavLink to="/admin/series" {...keyTip('Mix series: blurbs, and which mixes are in them')}>
-            Series
-          </NavLink>
+          {tabLink('albums')}
           <NavLink to="/admin/artists" {...keyTip('Artists in the mixes: clean up spellings, write about them')}>
             Artists
           </NavLink>
-          {tabLink('songs')}
-          {tabLink('albums')}
           {tabLink('bands')}
+          {tabLink('mixes')}
           <NavLink to="/admin/repeats" {...keyTip('The words on the Repeats page')}>
             Repeats
           </NavLink>
+          <NavLink to="/admin/series" {...keyTip('Mix series: blurbs, and which mixes are in them')}>
+            Series
+          </NavLink>
+          {tabLink('songs')}
           <NavLink to="/admin/tags" {...keyTip('Japanese tag names', 'G T')}>
             <span>Tags</span>
             {data && (
@@ -412,12 +412,12 @@ export default function AdminApp() {
           </NavLink>
           </NavSection>
           <NavSection id="writing" label="Writing" icon={<PenIcon />} paths={['news', 'projects', 'reads', 'about']}>
-          {tabLink('news')}
-          {tabLink('projects')}
-          {tabLink('reads')}
           <NavLink to="/admin/about" {...keyTip('About page and site settings', 'G A')}>
             <span>About</span>
           </NavLink>
+          {tabLink('news')}
+          {tabLink('projects')}
+          {tabLink('reads')}
           </NavSection>
           <NavSection id="live" label="Live" icon={<TicketIcon />} paths={['shows', 'went']}>
           <NavLink to="/admin/shows" {...keyTip('Every show played')}>
@@ -433,9 +433,6 @@ export default function AdminApp() {
           <NavLink to="/admin/front" {...keyTip('Front page: links and background')}>
             <span>Front page</span>
           </NavLink>
-          <NavLink to="/admin/start" {...keyTip('What’s under “A few to begin with” on Start here')}>
-            Start here
-          </NavLink>
           <NavLink to="/admin/heroes" {...keyTip('The Hero Wall, teachers included')}>
             <span>Heroes</span>
             {data && <span className="count">{data.archive.heroes?.length ?? 0}</span>}
@@ -443,6 +440,9 @@ export default function AdminApp() {
           <NavLink to="/admin/images" {...keyTip('Front-page backgrounds')}>
             <span>Images</span>
             {data && <span className="count">{data.archive.images?.length ?? 0}</span>}
+          </NavLink>
+          <NavLink to="/admin/start" {...keyTip('What’s under “A few to begin with” on Start here')}>
+            Start here
           </NavLink>
           <NavLink to="/admin/thoughts" {...keyTip('Front-page lines: quotes, ideals, thoughts')}>
             <span>Thoughts</span>
