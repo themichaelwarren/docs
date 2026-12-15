@@ -199,6 +199,7 @@ const PAGES: [path: string, key: keyof typeof STRINGS.en, extra: string][] = [
   ['/news', 'news', 'notes blog'],
   ['/songs', 'songs', 'music'],
   ['/albums', 'albums', 'records releases discography lp ep cd'],
+  ['/repeats', 'repeats', 'why do i like this song so much favourites again twice'],
   ['/mixes', 'mixes', 'dj radio'],
   ['/bands', 'bands', ''],
   ['/reads', 'reads', 'links reading'],

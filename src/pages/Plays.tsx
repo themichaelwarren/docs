@@ -126,6 +126,9 @@ export default function Plays() {
       <header className="page-head">
         <h1>{t.mostPlayed}</h1>
         <p className="dim">{t.mostPlayedBlurb}</p>
+        <p className="small">
+          <Link to={href('/repeats')}>{t.repeats}: {t.repeatsWhy} →</Link>
+        </p>
       </header>
       <div className="shelf-controls">
         <span className="seg" role="group">

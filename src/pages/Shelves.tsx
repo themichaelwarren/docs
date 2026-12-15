@@ -311,6 +311,11 @@ function AudioShelf({ kind }: { kind: 'songs' | 'mixes' | 'albums' }) {
           <span className="dim small">
             {filtered ? t.ofTotal.replace('{n}', String(items.length)).replace('{all}', String(all.length)) : items.length} {t.entries}
           </span>
+          {kind === 'mixes' && !filtered && (
+            <Link className="small" to={href('/repeats')}>
+              {t.repeats} →
+            </Link>
+          )}
           {filtered && (
             <button
               className="linkish small clear-filter"

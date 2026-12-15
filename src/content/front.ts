@@ -30,6 +30,7 @@ export const BUILT_IN: Record<string, [string, string]> = {
   '/mixes/1000': ['1,000 Songs', '1,000曲'],
   '/life-experiments': ['Life Experiments', '生活実験'],
   '/heroes': ['Hero Wall', 'ヒーローの壁'],
+  '/repeats': ['Repeats', 'リピート'],
   '/projects': ['Projects', 'プロジェクト'],
   '/plays': ['Most played', 'よく聴かれている'],
   '/tags': ['Tags', 'タグ'],

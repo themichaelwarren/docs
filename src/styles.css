@@ -6606,3 +6606,31 @@ h2:has(.copy-tracklist) > span {
 .storage-files li span {
   flex: none;
 }
+
+/* Repeats: songs on more than one mix */
+.repeats-why {
+  font-size: 1.1rem;
+  color: var(--head);
+  font-style: italic;
+}
+.repeats-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.repeat-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.repeat-list li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.repeat-on {
+  display: block;
+  margin-top: 0.15rem;
+}
