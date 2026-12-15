@@ -6756,3 +6756,61 @@ h2:has(.copy-tracklist) > span {
 .full-from:hover {
   color: var(--link);
 }
+
+/* Full screen: the whole page takes on the cover's colours, two soft copies drifting past each other.
+   (The side panel keeps the faint tint.) */
+.full-player.is-sheet .full-bg {
+  inset: -35%;
+  filter: blur(70px) saturate(2);
+  opacity: 0.6;
+  animation:
+    bg-in 1.2s ease both,
+    bg-drift 38s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.full-player.is-sheet .full-bg::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  background: inherit;
+  opacity: 0.6;
+  animation: bg-turn 61s linear infinite;
+}
+[data-theme='dark'] .full-player.is-sheet .full-bg {
+  opacity: 0.5;
+}
+@keyframes bg-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bg-drift {
+  from {
+    transform: translate(-6%, -4%) rotate(-8deg) scale(1);
+  }
+  to {
+    transform: translate(6%, 5%) rotate(14deg) scale(1.18);
+  }
+}
+@keyframes bg-turn {
+  from {
+    transform: rotate(180deg);
+  }
+  to {
+    transform: rotate(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .full-player.is-sheet .full-bg,
+  .full-player.is-sheet .full-bg::after {
+    animation: none;
+  }
+}
+/* stronger colour behind: the quiet greys step up so they stay readable */
+.full-player.is-sheet .full-sub,
+.full-player.is-sheet .time {
+  color: color-mix(in srgb, var(--head) 65%, transparent);
+}
+.full-player.is-sheet .full-list {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+}

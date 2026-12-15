@@ -797,7 +797,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
       {!sheet && drag.state === 'full' && <div className="dock-full-hint" data-label={t.releaseFull} role="status">
           {t.releaseFull}
         </div>}
-      {c?.image && <div className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
+      {c?.image && <div key={c.image} className="full-bg" style={{ backgroundImage: `url("${thumb(c.image, 480)}")` }} />}
       {sheet && poster && c?.image ? (
         <Poster src={c.image} title={c.title} onExit={() => setPoster(false)} />
       ) : (
@@ -883,7 +883,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
           <div className="full-now">
             {c.image ? (
               // Full screen, the art is huge: a sharp screen takes the original over the 1200 thumbnail
-              <Art className="full-art" src={c.image} size={sheet ? 1200 : 480} {...(sheet ? { role: 'button', tabIndex: 0, 'data-tip': t.justArt, onClick: () => setPoster(true), onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && setPoster(true), srcSet: `${encodeURI(decodeURI(thumb(c.image, 1200)))} 1200w, ${encodeURI(decodeURI(c.image))} 2400w`, sizes: '(max-width: 52rem) 92vw, 70vh' } : {})} alt="" />
+              <Art className="full-art" src={c.image} size={sheet ? 1200 : 480} {...(sheet ? { role: 'button', tabIndex: 0, 'aria-label': t.justArt, onClick: () => setPoster(true), onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && setPoster(true), srcSet: `${encodeURI(decodeURI(thumb(c.image, 1200)))} 1200w, ${encodeURI(decodeURI(c.image))} 2400w`, sizes: '(max-width: 52rem) 92vw, 70vh' } : {})} alt="" />
             ) : (
               <div className="full-art noart" />
             )}
