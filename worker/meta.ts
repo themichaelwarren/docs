@@ -94,7 +94,7 @@ export function pageMeta(a: Archive, pathname: string, search: URLSearchParams):
     if (mix) {
       ogTitle = titleOf(mix, lang);
       const tracks = mix.tracks.length ? (lang === 'ja' ? ` · ${mix.tracks.length}曲` : ` · ${mix.tracks.length} tracks`) : '';
-      description = (pick(mix, 'description', lang) || (lang === 'ja' ? 'マイケル・ウォーレンのミックス' : 'A mix by Michael Warren')) + tracks;
+      description = (pick(mix, 'description', lang) || (lang === 'ja' ? '選曲：マイケル・ウォーレン' : 'Compiled by Michael Warren')) + tracks;
       image = img(mix.image) ?? image;
       type = 'music.playlist';
       audio = audioParts(mix.audio)[0]?.src; // a mix in several files: its first
