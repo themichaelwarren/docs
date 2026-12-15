@@ -888,7 +888,15 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
       ) : (
         <div className="full-body">
           <div className="full-now">
-            {c.image ? (
+            {c.image && !sheet ? (
+              // The side panel: hover the cover for an expand icon (and the cover itself opens full screen)
+              <span className="art-hover">
+                <Art className="full-art" src={c.image} size={480} role="button" tabIndex={0} aria-label={t.fullPlayer} onClick={() => p.setFullOpen(true)} onKeyDown={(e) => e.key === 'Enter' && p.setFullOpen(true)} alt="" />
+                <button className="art-expand" onClick={() => p.setFullOpen(true)} aria-label={t.fullPlayer} tabIndex={-1}>
+                  <MaximizeIcon />
+                </button>
+              </span>
+            ) : c.image ? (
               // Full screen, the art is huge: a sharp screen takes the original over the 1200 thumbnail
               <Art className="full-art" src={c.image} size={sheet ? 1200 : 480} {...(sheet ? { role: 'button', tabIndex: 0, 'aria-label': t.justArt, onClick: () => setPoster(true), onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && setPoster(true), srcSet: `${encodeURI(decodeURI(thumb(c.image, 1200)))} 1200w, ${encodeURI(decodeURI(c.image))} 2400w`, sizes: '(max-width: 52rem) 92vw, 70vh' } : {})} alt="" />
             ) : (

@@ -6835,3 +6835,55 @@ h2:has(.copy-tracklist) > span {
   width: 2rem;
   height: 2rem;
 }
+
+/* The side panel's cover: a hover icon that opens the full-screen player */
+.is-dock .art-hover {
+  position: relative;
+  display: block;
+  width: min(100%, 32vh);
+}
+@container (min-width: 44rem) {
+  .is-dock .art-hover {
+    width: min(100%, 60vh);
+  }
+}
+.is-dock .art-hover .full-art {
+  width: 100%;
+  cursor: zoom-in;
+}
+.art-expand {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 20, 24, 0.62);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.15s, transform 0.15s;
+  backdrop-filter: blur(6px);
+}
+.art-expand svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.art-hover:hover .art-expand,
+.art-hover:focus-within .art-expand {
+  opacity: 1;
+  transform: none;
+}
+.art-expand:hover {
+  background: var(--link);
+}
+@media (hover: none) {
+  .art-expand {
+    opacity: 1;
+    transform: none;
+  }
+}
