@@ -6823,3 +6823,15 @@ h2:has(.copy-tracklist) > span {
 .poster-bar {
   width: min(94vw, max(calc(100dvh - 9.5rem), 22rem)); /* as wide as the picture */
 }
+/* the strip has a fourth column for the full-screen button */
+.poster-bar {
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'ctrl title from screen'
+    'ctrl seek seek screen';
+}
+.poster-bar .icon-btn {
+  grid-area: screen;
+  width: 2rem;
+  height: 2rem;
+}

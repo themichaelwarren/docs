@@ -9,6 +9,14 @@ export const SearchIcon = ({ size, className }: P) => (
   </svg>
 );
 
+const corners = (d: string, { size, className }: P) => (
+  <svg {...box(size)} className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+export const ScreenIcon = (p: P) => corners('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', p);
+export const ScreenExitIcon = (p: P) => corners('M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5', p);
+
 export const EditIcon = ({ size, className }: P) => (
   <svg {...box(size)} className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 20h4.2L19.4 8.8a2.1 2.1 0 0 0 0-3L18.2 4.6a2.1 2.1 0 0 0-3 0L4 15.8V20Z" />

@@ -1,3 +1,4 @@
+import ScreenButton from './ScreenButton';
 import { useArtTone } from './artTone';
 import { coveredIn, useBlind } from './blind';
 import { artistName } from '../content/artists';
@@ -707,6 +708,7 @@ function Poster({ src, title, onExit }: { src: string; title: string; onExit: ()
         <div className="full-sub">{title}</div>
         <Seek />
         <Controls size="sm" />
+        <ScreenButton />
       </div>
     </div>
   );
@@ -732,6 +734,8 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
     });
   const drag = useDockResize();
   const [poster, setPoster] = useState(false);
+  // leaving the full-screen player leaves the browser's full screen too
+  useEffect(() => (sheet ? () => void (document.fullscreenElement && document.exitFullscreen().catch(() => undefined)) : undefined), [sheet]);
   const tone = useArtTone(sheet ? p.current?.image : undefined); // full screen: a solid colour from the cover
   const posterRef = useRef(poster);
   posterRef.current = poster;
@@ -740,7 +744,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
     if (!sheet) return;
     // Space, arrows, F and M are handled site-wide (Layout); the sheet just closes on Esc
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || document.fullscreenElement) return;
       if (posterRef.current) setPoster(false);
       else p.setFullOpen(false);
     };
@@ -814,6 +818,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
           <span className="dim small">{t.nowPlaying}</span>
         )}
         <span className="full-head-actions">
+          {sheet && <ScreenButton />}
           {c && (
             <ShareButton
               className="icon-btn"
