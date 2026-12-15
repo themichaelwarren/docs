@@ -4615,9 +4615,21 @@ body.is-col-resizing iframe {
   background: var(--link);
   color: #fff;
 }
-.wall-play .queue-menu,
-.wall-play .play-group > :not(.play-btn) {
-  display: none;
+.wall-play .play-group {
+  gap: 0.35rem;
+}
+.wall-play .more-btn {
+  width: 2.4rem;
+  height: 2.4rem;
+  background: rgba(20, 20, 24, 0.72);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(4px);
+}
+.wall-play .more-btn:hover,
+.wall-play .more-btn.is-open {
+  background: var(--link);
+  color: #fff;
 }
 .wall li:hover .wall-play,
 .wall li:focus-within .wall-play,
@@ -4658,7 +4670,7 @@ body.is-col-resizing iframe {
 }
 .tight-list li {
   display: grid;
-  grid-template-columns: 2.25rem 4.5rem minmax(0, 1fr) auto 5rem 6.5rem;
+  grid-template-columns: 4.3rem 4.5rem minmax(0, 1fr) auto 5rem 6.5rem;
   align-items: center;
   gap: 0.75rem;
   padding: 0.35rem 0.25rem;
@@ -4683,9 +4695,12 @@ body.is-col-resizing iframe {
   background: var(--link);
   color: #fff;
 }
-.tight-list .play-group > :not(.play-btn),
 .plays-list .play-group > :not(.play-btn) {
   display: none;
+}
+.tight-list .more-btn {
+  width: 1.6rem;
+  height: 1.6rem;
 }
 .tl-title {
   color: var(--head);
@@ -4706,7 +4721,7 @@ body.is-col-resizing iframe {
 }
 @media (max-width: 640px) {
   .tight-list li {
-    grid-template-columns: 2.25rem minmax(0, 1fr) auto auto;
+    grid-template-columns: 4.3rem minmax(0, 1fr) auto auto;
   }
   .tl-acc,
   .tl-count {

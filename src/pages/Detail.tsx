@@ -130,7 +130,7 @@ function AudioHeader({ e, label, base, children }: { e: Playable; label: string;
             </p>
           )}
           <div className="actions">
-            <PlayButton entry={e} noQueue={e.kind !== 'song'} />
+            <PlayButton entry={e} />
             {e.kind === 'mix' && canBlind(e) && <BlindButton path={pathOf(e)} />}
             {e.kind !== 'song' && <MixShuffle mix={e} />}
             <ShareButton url={href(pathOf(e))} title={title} />
