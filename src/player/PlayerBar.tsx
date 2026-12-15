@@ -818,8 +818,7 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
           <span className="dim small">{t.nowPlaying}</span>
         )}
         <span className="full-head-actions">
-          {sheet && <ScreenButton />}
-          {c && (
+          {c && !sheet && (
             <ShareButton
               className="icon-btn"
               url={href(c.path) + (p.currentTrack ? `?t=${p.currentTrack.n}` : '')}
@@ -926,7 +925,23 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
               </div>
             )}
             <Seek />
-            <Controls size={sheet ? 'lg' : 'md'} />
+            {sheet ? (
+              // Share at the left of the transport, the browser's full screen at the right
+              <div className="full-ctrl-row">
+                {c && (
+                  <ShareButton
+                    className="icon-btn ctrl-share"
+                    url={href(c.path) + (p.currentTrack ? `?t=${p.currentTrack.n}` : '')}
+                    title={p.currentTrack ? (shown.hidden(c, p.currentTrack.n) ? c.title : [p.currentTrack.title, shown.artist(p.currentTrack.artist)].filter(Boolean).join(' — ')) : c.title}
+                    label={p.currentTrack ? t.shareTrack : t.share}
+                  />
+                )}
+                <Controls size="lg" />
+                <ScreenButton className="icon-btn ctrl-screen" />
+              </div>
+            ) : (
+              <Controls size="md" />
+            )}
             <Volume variant="row" />
           </div>
 
