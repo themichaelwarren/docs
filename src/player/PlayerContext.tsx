@@ -324,9 +324,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!el || !el.getAttribute('src')) return;
     stall.current.tries++;
     plog('reload', `${el.dataset.id ?? ''} at ${clock(mixNow())} · try ${stall.current.tries}${document.hidden ? ' · locked' : ''}`);
-    pendingSeek.current = mixNow();
+    // Keep the position this file was loaded for: if it never got as far as seeking there, reloading
+    // from where the audio sits (the start of the file) would restart every retry from the wrong place
+    pendingSeek.current ??= mixNow();
     el.load();
-    el.play().catch(() => undefined);
+    startPlay(el, 'reload');
   }, []);
   const stuck = () => {
     const el = audio.current;
