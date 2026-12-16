@@ -206,6 +206,23 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // one file is several (audioParts), played back to back as one: `offset` is where the
   // loaded file starts in the mix, and pendingSeek is a mix time applied once a file loads.
   const offset = useRef(0);
+  // Playback has been asked for (a new item started) and hasn't begun yet
+  const pendingPlay = useRef(false);
+  /** Ask the element to play. A refusal is not swallowed: it's logged, and the lock screen is told the truth
+   *  (paused), so a play button is there to press instead of a progress bar running over silence. */
+  const startPlay = (el: HTMLAudioElement, why: string) => {
+    pendingPlay.current = true;
+    el.play().then(
+      () => undefined,
+      (err: Error) => {
+        if (err?.name === 'AbortError') return; // a newer load took over: that one will ask again
+        plog('play-refused', `${why} · ${err?.name ?? 'error'} · ${currentRef.current?.id ?? ''}${document.hidden ? ' · locked' : ''}`);
+        pendingPlay.current = false;
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        setState((x) => ({ ...x, playing: false }));
+      },
+    );
+  };
   const mixNow = () => offset.current + (audio.current?.currentTime ?? 0);
   /** Put the playhead at mix time t of item, loading the file that holds it if needed. */
   const place = (item: PlayerItem, t: number, play: boolean) => {
@@ -226,7 +243,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       pendingSeek.current = null;
       el.currentTime = Math.max(0, t - part.start);
     }
-    if (play) el.play().catch(() => undefined);
+    if (play) {
+      startPlay(el, 'next');
+      // Still not playing a few seconds on: ask once more and leave a note (a timer may wait while locked)
+      window.setTimeout(() => {
+        if (pendingPlay.current && el.paused && el.dataset.id === item.id) {
+          plog('slow-start', `${item.id} · ready ${el.readyState}${document.hidden ? ' · locked' : ''}`);
+          startPlay(el, 'retry');
+        }
+      }, 4000);
+    }
   };
 
   // Load a new source when the current item changes
@@ -749,6 +775,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }}
         onPause={(e) => {
           const el = e.currentTarget;
+          if (Date.now() - placedAt.current > 1500) pendingPlay.current = false; // a real pause, not the switch to the next file
           // Who paused is unknown here; the state says whether the file had ended or a stall preceded it
           plog('pause', `${el.dataset.id ?? ''} at ${clock(mixNow())}${el.ended ? ' · ended' : ''}${stall.current.since != null ? ' · was stalled' : ''}${document.hidden ? ' · locked' : ''}`);
           if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
@@ -771,7 +798,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             else window.setTimeout(reloadHere, 1000);
           }
         }}
+        onCanPlay={(e) => {
+          // New file loaded and nothing playing yet: the first ask came too early, so ask again now
+          if (pendingPlay.current && e.currentTarget.paused) startPlay(e.currentTarget, 'ready');
+        }}
         onPlaying={() => {
+          pendingPlay.current = false;
           progressed();
           set({ buffering: false, playing: true });
         }}
