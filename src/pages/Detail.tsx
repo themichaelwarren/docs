@@ -97,14 +97,40 @@ function SeriesLine({ m }: { m: Mix }) {
   );
 }
 
-/** Listen blind: on or off for every mix, remembered */
+/** Listen blind: on or off for every mix, remembered; an ⓘ explains it */
 function BlindButton({ path }: { path: string }) {
   const t = useT();
   const on = isBlind(useBlind(), path);
+  const [info, setInfo] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!info) return;
+    const down = (ev: Event) => !box.current?.contains(ev.target as Node) && setInfo(false);
+    const key = (ev: KeyboardEvent) => ev.key === 'Escape' && setInfo(false);
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('keydown', key);
+    };
+  }, [info]);
   return (
-    <button className={`tool-btn blind-btn${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => setBlind(!on, path)} data-tip={t.blindHint}>
-      {on ? t.blindOn : t.listenBlind}
-    </button>
+    <span className="blind-wrap" ref={box}>
+      <button className={`tool-btn blind-btn${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => setBlind(!on, path)}>
+        {on ? t.blindOn : t.listenBlind}
+      </button>
+      <button className="blind-info" aria-label={t.blindAbout} aria-expanded={info} onClick={() => setInfo(!info)}>
+        i
+      </button>
+      {info && (
+        <div className="blind-pop" role="dialog" aria-label={t.blindAbout}>
+          <strong>{t.blindAbout}</strong>
+          <p>{t.blindP1}</p>
+          <p>{t.blindP2}</p>
+          <p>{t.blindP3}</p>
+        </div>
+      )}
+    </span>
   );
 }
 

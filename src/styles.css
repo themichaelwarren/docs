@@ -7351,3 +7351,57 @@ h2:has(.copy-tracklist) > span {
   color: inherit;
   width: 12rem;
 }
+
+/* Listen blind: the ⓘ and its popup */
+.blind-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.blind-info {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: var(--dim, inherit);
+  font: italic 700 0.8rem/1 Georgia, serif;
+  cursor: pointer;
+  padding: 0;
+}
+.blind-info:hover,
+.blind-info[aria-expanded='true'] {
+  color: var(--accent, #6d4ae8);
+}
+.blind-pop {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg, #fff);
+  color: var(--fg, inherit);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.blind-pop p {
+  margin: 0.5rem 0 0;
+}
+@media (max-width: 640px) {
+  .blind-pop {
+    position: fixed;
+    top: auto;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: auto;
+  }
+}
