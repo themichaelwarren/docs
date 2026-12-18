@@ -123,6 +123,10 @@ export interface About {
   bio: string;
   bio_ja: string;
   image: string;
+  image_source?: string;
+  image_source_url?: string;
+  /** Admin's copy only: the name the photo had when uploaded */
+  image_file?: string;
   /** What I'm up to these days, shown at the top of About, and when it was last written (YYYY-MM-DD). Optional: older caches have none. */
   now?: string;
   now_ja?: string;

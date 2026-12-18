@@ -324,7 +324,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
       repeats_blurb: site.repeats_blurb ?? '',
       repeats_blurb_ja: site.repeats_blurb_ja ?? '',
     },
-    about: { timeline, bio: site.about_bio ?? '', bio_ja: site.about_bio_ja ?? '', image: site.about_image ?? '', now: site.about_now ?? '', now_ja: site.about_now_ja ?? '', now_date: site.about_now_date ?? '' },
+    about: { timeline, bio: site.about_bio ?? '', bio_ja: site.about_bio_ja ?? '', image: site.about_image ?? '', ...credit({ image_source: site.about_image_source ?? '', image_source_url: site.about_image_source_url ?? '' }), ...(includeDrafts && (site.about_image_file ?? '').trim() ? { image_file: site.about_image_file.trim() } : {}), now: site.about_now ?? '', now_ja: site.about_now_ja ?? '', now_date: site.about_now_date ?? '' },
     news: news.sort(byPosted),
     songs: songs.sort(byDateDesc),
     mixes: mixes.sort(byDateDesc),

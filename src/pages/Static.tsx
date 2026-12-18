@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useArchive } from '../content/ArchiveContext';
 import { useLang, useT } from '../i18n/lang';
-import { Crumbs, FallbackNote, Md } from '../components/bits';
+import { Crumbs, FallbackNote, Md, ImageSource } from '../components/bits';
 
 export function About() {
   const a = useArchive();
@@ -22,6 +22,7 @@ export function About() {
       </header>
       <AboutNow />
       {about.image && <img className="profile" src={about.image} alt="Michael Warren" />}
+      {about.image && <ImageSource label={about.image_source} url={about.image_source_url} />}
       <dl className="timeline">
         {about.timeline.map((r) => (
           <div key={r.years}>

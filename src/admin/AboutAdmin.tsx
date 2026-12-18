@@ -11,6 +11,9 @@ interface State {
   bio: string;
   bio_ja: string;
   image: string;
+  image_source: string;
+  image_source_url: string;
+  image_file: string;
   timeline: Stop[];
   epigraph: string;
   epigraph_by: string;
@@ -24,6 +27,9 @@ const fromArchive = (a: Archive): State => ({
   bio: a.about.bio,
   bio_ja: a.about.bio_ja,
   image: a.about.image,
+  image_source: a.about.image_source ?? '',
+  image_source_url: a.about.image_source_url ?? '',
+  image_file: a.about.image_file ?? '',
   timeline: a.about.timeline.map((s) => ({ years: s.years, place: s.place, place_ja: s.place_ja ?? '' })),
   epigraph: a.site.epigraph,
   epigraph_by: a.site.epigraph_by,
@@ -42,7 +48,7 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
   const was = JSON.parse(saved.current) as State;
   const changed = (Object.keys(s) as (keyof State)[]).filter((k) => JSON.stringify(s[k]) !== JSON.stringify(was[k]));
   const dirty = changed.length > 0;
-  const LABEL: Record<keyof State, string> = { now: 'Now (English)', now_ja: 'Now (日本語)', now_date: 'Now date', bio: 'Bio (English)', bio_ja: 'Bio (日本語)', image: 'Photo', timeline: 'Timeline', epigraph: 'Epigraph', epigraph_by: 'Epigraph by', instagram: 'Instagram' };
+  const LABEL: Record<keyof State, string> = { now: 'Now (English)', now_ja: 'Now (日本語)', now_date: 'Now date', bio: 'Bio (English)', bio_ja: 'Bio (日本語)', image: 'Photo', image_source: 'Photo source', image_source_url: 'Photo source link', image_file: 'Photo file', timeline: 'Timeline', epigraph: 'Epigraph', epigraph_by: 'Epigraph by', instagram: 'Instagram' };
   const set = <K extends keyof State>(k: K, v: State[K]) => setS((x) => ({ ...x, [k]: v }));
   const setStop = (i: number, patch: Partial<Stop>) => set('timeline', s.timeline.map((t, k) => (k === i ? { ...t, ...patch } : t)));
   const moveStop = (i: number, d: number) => {
@@ -81,6 +87,9 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
             about_bio: s.bio,
             about_bio_ja: s.bio_ja,
             about_image: s.image,
+            about_image_source: s.image_source.trim(),
+            about_image_source_url: s.image_source_url.trim(),
+            about_image_file: s.image_file,
             about_timeline: JSON.stringify(timeline),
             epigraph: s.epigraph,
             epigraph_by: s.epigraph_by,
@@ -122,6 +131,7 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
       const url = await upload(key, file, () => undefined);
       await uploadThumbs(key, file).catch((e) => console.warn('thumbnails', e));
       set('image', url);
+      set('image_file', file.name);
       setMsg(null);
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
@@ -186,6 +196,16 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
             </button>
           )}
         </div>
+        {s.image_file && <div className="dim small">Uploaded as: {s.image_file}</div>}
+      </div>
+      <div className={dirtyCls('image_source')}>
+        <label htmlFor="f-img-source">Photo source</label>
+        <input id="f-img-source" value={s.image_source} onChange={(e) => set('image_source', e.target.value)} placeholder="Where the photo came from, or who took it" />
+        <div className="dim small">Shows small and muted under the photo, as “Source: …”.</div>
+      </div>
+      <div className={dirtyCls('image_source_url')}>
+        <label htmlFor="f-img-source-url">Photo source link</label>
+        <input id="f-img-source-url" type="url" value={s.image_source_url} onChange={(e) => set('image_source_url', e.target.value)} placeholder="https://…" />
       </div>
 
       <div className={dirtyCls('timeline')}>

@@ -408,7 +408,7 @@ async function importMixes(env: Env, body: ImportBody) {
 
 // ---------- About + site settings ----------
 
-const SITE_KEYS = ['about_bio', 'about_bio_ja', 'about_image', 'about_timeline', 'about_now', 'about_now_ja', 'about_now_date', 'epigraph', 'epigraph_by', 'instagram', 'front_links', 'front_bg', 'share_image', 'repeats_blurb', 'repeats_blurb_ja'] as const;
+const SITE_KEYS = ['about_bio', 'about_bio_ja', 'about_image', 'about_image_source', 'about_image_source_url', 'about_image_file', 'about_timeline', 'about_now', 'about_now_ja', 'about_now_date', 'epigraph', 'epigraph_by', 'instagram', 'front_links', 'front_bg', 'share_image', 'repeats_blurb', 'repeats_blurb_ja'] as const;
 
 /** Upsert known keys in the site tab; other rows (and unknown keys) are kept as they are. */
 async function saveSite(env: Env, body: { values: Record<string, string> }) {
