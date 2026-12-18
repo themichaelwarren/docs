@@ -670,11 +670,11 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === '/shows/number' && req.method === 'POST') return json({ numbered: await numberShowsTab(env) });
   if (path === '/site' && req.method === 'POST') return json({ saved: await saveSite(env, (await req.json()) as { values: Record<string, string> }) });
   if (path === '/storage' && req.method === 'GET') {
-    const objects: [string, number][] = [];
+    const objects: [string, number, string?][] = [];
     let cursor: string | undefined;
     do {
-      const page: R2Objects = await env.MEDIA.list({ cursor, limit: 1000 });
-      objects.push(...page.objects.map((o) => [o.key, o.size] as [string, number]));
+      const page: R2Objects = await env.MEDIA.list({ cursor, limit: 1000, include: ['customMetadata'] });
+      objects.push(...page.objects.map((o) => (o.customMetadata?.original ? ([o.key, o.size, o.customMetadata.original] as [string, number, string]) : ([o.key, o.size] as [string, number]))));
       cursor = page.truncated ? page.cursor : undefined;
     } while (cursor && objects.length < 50_000);
     return json({ objects });
@@ -689,16 +689,21 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
 
   if (path === '/upload' && req.method === 'PUT') {
     const key = mediaKey(url);
+    const original = (url.searchParams.get('name') ?? '').slice(0, 300);
     await env.MEDIA.put(key, req.body, {
       httpMetadata: { contentType: req.headers.get('content-type') ?? 'application/octet-stream', cacheControl: 'public, max-age=31536000' },
+      ...(original ? { customMetadata: { original } } : {}),
     });
     return json({ url: `${MEDIA_BASE}/${key.split('/').map(encodeURIComponent).join('/')}` });
   }
 
   if (path === '/upload/start' && req.method === 'POST') {
-    const { key, type } = (await req.json()) as { key: string; type: string };
+    const { key, type, name } = (await req.json()) as { key: string; type: string; name?: string };
     const k = mediaKey(new URL(`https://x/?key=${encodeURIComponent(key)}`));
-    const mp = await env.MEDIA.createMultipartUpload(k, { httpMetadata: { contentType: type || 'application/octet-stream', cacheControl: 'public, max-age=31536000' } });
+    const mp = await env.MEDIA.createMultipartUpload(k, {
+      httpMetadata: { contentType: type || 'application/octet-stream', cacheControl: 'public, max-age=31536000' },
+      ...(name ? { customMetadata: { original: String(name).slice(0, 300) } } : {}),
+    });
     return json({ uploadId: mp.uploadId, key: k });
   }
 

@@ -86,6 +86,8 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'date', label: 'Release / recording date', type: 'date' },
     { name: 'audio', label: 'Audio', type: 'audio' },
     { name: 'image', label: 'Artwork', type: 'image' },
+    { name: 'image_source', label: 'Image source', hint: 'Where the picture came from. Shows small and muted under it on the site, as “Source: …”.' },
+    { name: 'image_source_url', label: 'Image source link', type: 'url' },
     {
       name: 'description',
       label: 'One-line description',
@@ -97,6 +99,7 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'notes', label: 'Notes', type: 'markdown' },
     { name: 'notes_ja', label: 'メモ', type: 'markdown', ja: true },
     { name: 'lyrics', label: 'Lyrics', type: 'textarea' },
+    { name: 'admin_notes', label: 'Private notes', type: 'textarea', hint: 'Only you see this: where you found it, what it came from. Never shown on the site.' },
   ],
   albums: [
     { name: 'title', label: 'Title' },
@@ -107,12 +110,15 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'role', label: 'My part', hint: 'e.g. guitar, vocals, producer' },
     { name: 'audio', label: 'Audio', type: 'audio', hint: 'One file for the whole record; the tracklist times jump into it.' },
     { name: 'image', label: 'Cover', type: 'image' },
+    { name: 'image_source', label: 'Image source', hint: 'Where the picture came from. Shows small and muted under it on the site, as “Source: …”.' },
+    { name: 'image_source_url', label: 'Image source link', type: 'url' },
     { name: 'link', label: 'Listen / buy link', type: 'url' },
     { name: 'description', label: 'One-line description' },
     { name: 'description_ja', label: '一言', ja: true },
     { name: 'tags', label: 'Tags', type: 'tags' },
     { name: 'notes', label: 'Notes', type: 'markdown' },
     { name: 'notes_ja', label: 'メモ', type: 'markdown', ja: true },
+    { name: 'admin_notes', label: 'Private notes', type: 'textarea', hint: 'Only you see this: where you found it, what it came from. Never shown on the site.' },
   ],
   mixes: [
     { name: 'title', label: 'Title' },
@@ -121,11 +127,14 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'series', label: 'Series', type: 'series', hint: 'Mixes that belong together share a name, e.g. STAY HOME' },
     { name: 'audio', label: 'Audio', type: 'audio' },
     { name: 'image', label: 'Artwork', type: 'image' },
+    { name: 'image_source', label: 'Image source', hint: 'Where the picture came from. Shows small and muted under it on the site, as “Source: …”.' },
+    { name: 'image_source_url', label: 'Image source link', type: 'url' },
     { name: 'description', label: 'One-line description' },
     { name: 'description_ja', label: '一言', ja: true },
     { name: 'tags', label: 'Tags', type: 'tags' },
     { name: 'notes', label: 'Notes', type: 'markdown' },
     { name: 'notes_ja', label: 'メモ', type: 'markdown', ja: true },
+    { name: 'admin_notes', label: 'Private notes', type: 'textarea', hint: 'Only you see this: where you found it, what it came from. Never shown on the site.' },
   ],
   bands: [
     { name: 'title', label: 'Name' },
@@ -143,6 +152,8 @@ const FIELDS: Record<Tab, Field[]> = {
     { name: 'role', label: 'My part', hint: 'e.g. Organiser, Design and build' },
     { name: 'role_ja', label: '担当', ja: true },
     { name: 'image', label: 'Cover', type: 'image' },
+    { name: 'image_source', label: 'Image source', hint: 'Where the picture came from. Shows small and muted under it on the site, as “Source: …”.' },
+    { name: 'image_source_url', label: 'Image source link', type: 'url' },
     { name: 'link', label: 'Its own site', type: 'url' },
     { name: 'band', label: 'Band', type: 'band', hint: 'If it’s about one of the bands: their page links back here.' },
     { name: 'summary', label: 'Summary', type: 'textarea', hint: 'A line or two, for the card and the top of the page.' },
@@ -1533,6 +1544,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
         await uploadThumbs(key, file).catch((e) => console.warn('thumbnails', e));
       }
       set(field, url);
+      set(`${field}_file`, file.name); // the name it had on this computer, for reference
       setUp((u) => u && { ...u, loaded: u.total, phase: 'done' });
     } catch (e) {
       setUp(null);
@@ -1645,6 +1657,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
             />
             {up && up.field === f.name && <UploadPanel up={up} onCancel={cancelUpload} />}
             {f.hint && <div className="dim small">{f.hint}</div>}
+            {(f.type === 'image' || f.type === 'audio') && row[`${f.name}_file`] && <div className="dim small">Uploaded as: {row[`${f.name}_file`]}</div>}
           </div>
         ))}
 

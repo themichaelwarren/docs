@@ -6987,3 +6987,33 @@ h2:has(.copy-tracklist) > span {
     order: 2;
   }
 }
+
+/* Image credits: small, muted, out of the way */
+.img-source {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--dim);
+  opacity: 0.85;
+}
+.img-source a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+.img-source a:hover {
+  color: var(--link);
+}
+.entry-art-col {
+  min-width: 0;
+}
+.splash-source {
+  font-size: 0.7rem;
+  padding: 0.25em 0.5em;
+}
+.splash-source .img-source {
+  margin: 0;
+  color: #777;
+}

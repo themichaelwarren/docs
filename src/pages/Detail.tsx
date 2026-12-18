@@ -10,7 +10,7 @@ import { usePlayer } from '../player/PlayerContext';
 import { toItem, trackItems } from '../player/toItem';
 import { ShuffleIcon } from '../components/icons';
 import { tip } from '../components/Shortcuts';
-import { copyText } from '../components/bits';
+import { copyText, ImageSource } from '../components/bits';
 import { artistName, artistPath } from '../content/artists';
 import { canBlind, coverAgain, covered, isBlind, openedBlind, setBlind, uncover, uncoverAll, useBlind } from '../player/blind';
 import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf, TrackMenu } from '../components/bits';
@@ -120,7 +120,12 @@ function AudioHeader({ e, label, base, children }: { e: Playable; label: string;
     <>
       <Crumbs trail={[{ label, to: base }, { label: e.date.slice(0, 4), to: `${base}?year=${e.date.slice(0, 4)}` }, { label: title }]} />
       <header className="entry-head">
-        {e.image && <ArtLightbox className="entry-art" src={e.image} alt={`${title} artwork`} />}
+        {e.image && (
+          <div className="entry-art-col">
+            <ArtLightbox className="entry-art" src={e.image} alt={`${title} artwork`} />
+            <ImageSource label={e.image_source} url={e.image_source_url} />
+          </div>
+        )}
         <div className="entry-meta">
           <h1>{title}</h1>
           {lang === 'en' && e.title_ja && <div className="dim" lang="ja">{e.title_ja}</div>}

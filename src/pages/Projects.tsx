@@ -5,7 +5,7 @@ import { ArtLightbox } from '../components/Lightbox';
 import { useArchive } from '../content/ArchiveContext';
 import type { Project } from '../content/types';
 import { allEntries, day, pathOf, shownTags } from '../content/util';
-import { Crumbs, FallbackNote, kindLabel, Md, Tags, titleOf } from '../components/bits';
+import { Crumbs, FallbackNote, kindLabel, Md, Tags, titleOf, ImageSource } from '../components/bits';
 import { pick, useHref, useLang, useT } from '../i18n/lang';
 import NotFound from './NotFound';
 
@@ -76,6 +76,7 @@ export function ProjectDetail() {
       <Crumbs trail={[{ label: t.projects, to: '/projects' }, { label: titleOf(p, lang) }]} />
       <header className="project-head">
         {p.image && <ArtLightbox className="project-hero" src={p.image} alt={titleOf(p, lang)} />}
+        {p.image && <ImageSource label={p.image_source} url={p.image_source_url} />}
         <h1>{titleOf(p, lang)}</h1>
         {lang === 'en' && p.title_ja && <div className="dim" lang="ja">{p.title_ja}</div>}
         <p className="project-facts">

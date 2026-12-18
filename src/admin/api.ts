@@ -113,15 +113,16 @@ function putWithProgress<T>(path: string, body: Blob, type: string, onBytes: (lo
  * Upload a file to R2 under `key`, reporting bytes sent as they go. Big files go up in 20 MB parts,
  * three at a time, each retried twice. Returns the public URL. Pass a signal to cancel.
  */
-export async function upload(key: string, file: File, onProgress: (p: UploadProgress) => void, signal?: AbortSignal): Promise<string> {
+/** `original`: the name the file had on the person's computer (kept with the file, for reference) */
+export async function upload(key: string, file: File, onProgress: (p: UploadProgress) => void, signal?: AbortSignal, original = file.name): Promise<string> {
   const type = file.type || 'application/octet-stream';
   const total = file.size;
   onProgress({ loaded: 0, total });
   if (file.size <= SMALL) {
-    const r = await putWithProgress<{ url: string }>(`/upload?key=${encodeURIComponent(key)}`, file, type, (loaded) => onProgress({ loaded, total }), signal);
+    const r = await putWithProgress<{ url: string }>(`/upload?key=${encodeURIComponent(key)}&name=${encodeURIComponent(original)}`, file, type, (loaded) => onProgress({ loaded, total }), signal);
     return r.url;
   }
-  const { uploadId } = await api<{ uploadId: string }>('/upload/start', { method: 'POST', body: JSON.stringify({ key, type }) });
+  const { uploadId } = await api<{ uploadId: string }>('/upload/start', { method: 'POST', body: JSON.stringify({ key, type, name: original }) });
   const count = Math.ceil(file.size / PART);
   const sent = new Array<number>(count).fill(0);
   const report = () => onProgress({ loaded: sent.reduce((a, b) => a + b, 0), total });

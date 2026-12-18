@@ -29,6 +29,13 @@ export interface Song extends Recorded {
   notes_ja: string;
   lyrics: string;
   band: string; // band slug, optional
+  /** Where the artwork came from: a label and, optionally, a link (shown small under the picture) */
+  image_source?: string;
+  image_source_url?: string;
+  /** Only in the admin's copy of the archive, never on the public site: private notes, and the names the files had when uploaded */
+  admin_notes?: string;
+  image_file?: string;
+  audio_file?: string;
 }
 
 export interface Mix extends Recorded {
@@ -47,6 +54,11 @@ export interface Mix extends Recorded {
   notes: string;
   notes_ja: string;
   tracks: Track[];
+  image_source?: string;
+  image_source_url?: string;
+  admin_notes?: string;
+  image_file?: string;
+  audio_file?: string;
 }
 
 /** A record Michael released or worked on (the sheet's albums tab); its tracklist lives in the tracks tab like a mix's. */
@@ -68,6 +80,11 @@ export interface Album extends Recorded {
   notes: string;
   notes_ja: string;
   tracks: Track[];
+  image_source?: string;
+  image_source_url?: string;
+  admin_notes?: string;
+  image_file?: string;
+  audio_file?: string;
 }
 
 export interface Band extends Recorded {
@@ -157,6 +174,9 @@ export interface Picture {
   image: string;
   caption: string;
   caption_ja: string;
+  image_source?: string;
+  image_source_url?: string;
+  image_file?: string;
 }
 
 /** A line for the front page (the sheet's thoughts tab): a quote, an ideal, a thought; one is picked at random. */
@@ -179,6 +199,9 @@ export interface Project {
   summary: string; // one or two lines, for the card and the top of the page
   summary_ja: string;
   image: string; // cover
+  image_source?: string;
+  image_source_url?: string;
+  image_file?: string;
   link: string; // its own site, if it has one
   band: string; // band slug, when it's about one of the bands
   tags: string[]; // shared with songs, mixes, news… to list what's related

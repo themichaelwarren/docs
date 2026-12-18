@@ -33,9 +33,9 @@ export default function ImagesAdmin({ data, onSaved }: { data: Data; onSaved: ()
         const jpeg = new File([await resizeToJpeg(f, MAX_SIDE, 0.85)], 'bg.jpg', { type: 'image/jpeg' });
         const base = f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'photo';
         const key = `images/backgrounds/${new Date().toISOString().slice(0, 10)}-${Date.now().toString(36)}-${base}.jpg`;
-        const url = await upload(key, jpeg, () => undefined);
+        const url = await upload(key, jpeg, () => undefined, undefined, f.name);
         await uploadThumbs(key, jpeg).catch((e) => console.warn('thumbnails', e));
-        await api('/save', { method: 'POST', body: JSON.stringify({ tab: 'images', row: { image: url, caption: '', caption_ja: '', published: 'TRUE' } }) });
+        await api('/save', { method: 'POST', body: JSON.stringify({ tab: 'images', row: { image: url, image_file: f.name, caption: '', caption_ja: '', published: 'TRUE' } }) });
       }
       await onSaved();
     } catch (e) {

@@ -8,9 +8,9 @@ import type { Album, Archive, Hero, Project, Band, Mix, NewsPost, Read, Show, So
 import type { Grid } from './google.ts';
 
 export const TABS = {
-  songs: ['accession', 'slug', 'title', 'title_ja', 'date', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'lyrics', 'band', 'published', 'added', 'updated'],
-  mixes: ['accession', 'slug', 'title', 'title_ja', 'date', 'series', 'description', 'description_ja', 'tags', 'image', 'audio', 'notes', 'notes_ja', 'published', 'added', 'updated'],
-  albums: ['accession', 'slug', 'title', 'title_ja', 'date', 'format', 'band', 'role', 'description', 'description_ja', 'tags', 'image', 'audio', 'link', 'notes', 'notes_ja', 'published', 'added', 'updated'], // records; optional
+  songs: ['accession', 'slug', 'title', 'title_ja', 'date', 'description', 'description_ja', 'tags', 'image', 'image_source', 'image_source_url', 'image_file', 'audio', 'audio_file', 'notes', 'notes_ja', 'lyrics', 'band', 'admin_notes', 'published', 'added', 'updated'],
+  mixes: ['accession', 'slug', 'title', 'title_ja', 'date', 'series', 'description', 'description_ja', 'tags', 'image', 'image_source', 'image_source_url', 'image_file', 'audio', 'audio_file', 'notes', 'notes_ja', 'admin_notes', 'published', 'added', 'updated'],
+  albums: ['accession', 'slug', 'title', 'title_ja', 'date', 'format', 'band', 'role', 'description', 'description_ja', 'tags', 'image', 'image_source', 'image_source_url', 'image_file', 'audio', 'audio_file', 'link', 'notes', 'notes_ja', 'admin_notes', 'published', 'added', 'updated'], // records; optional
   tracks: ['mix', 'n', 'artist', 'title', 'time'], // a mix's or an album's tracklist (mix = its accession)
   news: ['accession', 'slug', 'title', 'title_ja', 'date', 'body', 'body_ja', 'tags', 'published', 'added', 'updated'],
   bands: ['accession', 'slug', 'title', 'title_ja', 'order', 'description', 'description_ja', 'url', 'years', 'published', 'added', 'updated'],
@@ -18,9 +18,9 @@ export const TABS = {
   site: ['key', 'value'],
   shows: ['accession', 'date', 'city', 'venue', 'bands', 'event', 'setlist', 'notes', 'published', 'added', 'updated'], // optional
   went: ['accession', 'date', 'artists', 'venue', 'city', 'link', 'notes', 'published', 'added', 'updated'], // concerts gone to; optional
-  images: ['accession', 'image', 'caption', 'caption_ja', 'published', 'added', 'updated'], // front-page backgrounds; optional
+  images: ['accession', 'image', 'image_source', 'image_source_url', 'image_file', 'caption', 'caption_ja', 'published', 'added', 'updated'], // front-page backgrounds; optional
   thoughts: ['accession', 'text', 'text_ja', 'by', 'published', 'added', 'updated'], // lines for the front page, one at random; optional
-  projects: ['accession', 'slug', 'title', 'title_ja', 'years', 'role', 'role_ja', 'summary', 'summary_ja', 'image', 'link', 'band', 'tags', 'body', 'body_ja', 'gallery', 'order', 'published', 'added', 'updated'], // case studies; optional
+  projects: ['accession', 'slug', 'title', 'title_ja', 'years', 'role', 'role_ja', 'summary', 'summary_ja', 'image', 'image_source', 'image_source_url', 'image_file', 'link', 'band', 'tags', 'body', 'body_ja', 'gallery', 'order', 'published', 'added', 'updated'], // case studies; optional
   heroes: ['accession', 'name', 'name_ja', 'group', 'years', 'image', 'note', 'note_ja', 'credit', 'credit_url', 'order', 'published', 'added', 'updated'], // the Hero Wall; optional
   artists: ['artist', 'name_en', 'name_ja', 'blurb', 'blurb_ja', 'links', 'not_same', 'updated'], // notes on artists in the mixes; optional, added on first save
   series: ['name', 'blurb', 'blurb_ja', 'updated'], // what there is to say about each mix series; optional, added on first save
@@ -62,7 +62,18 @@ const byDateDesc = <T extends { date: string }>(a: T, b: T) => b.date.localeComp
 const byPosted = <T extends { date: string; added: string | null }>(a: T, b: T) => byDateDesc(a, b) || (Date.parse(b.added ?? '') || 0) - (Date.parse(a.added ?? '') || 0);
 
 /** Sheet tabs → Archive. Drafts (published = FALSE) are left out unless includeDrafts. */
+/** A picture's credit (label and link), only the parts that are filled in */
+const credit = (r: Row) => ({
+  ...((r.image_source ?? '').trim() ? { image_source: r.image_source.trim() } : {}),
+  ...((r.image_source_url ?? '').trim() ? { image_source_url: r.image_source_url.trim() } : {}),
+});
+
 export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = false): Archive {
+  // Private notes go out only in the admin's copy (includeDrafts), never in the public archive
+  const notes = (r: Row) =>
+    includeDrafts
+      ? Object.fromEntries((['admin_notes', 'image_file', 'audio_file'] as const).filter((k) => (r[k] ?? '').trim()).map((k) => [k, r[k].trim()]))
+      : {};
   const pick = (tab: TabName) => gridToRows(grids[tab] ?? []).filter((r) => includeDrafts || !('published' in r) || isPublished(r));
 
   const tracksByMix = new Map<string, Track[]>();
@@ -83,6 +94,8 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     description_ja: r.description_ja,
     tags: tags(r.tags),
     image: r.image,
+    ...credit(r),
+    ...notes(r),
     audio: r.audio,
     notes: r.notes,
     notes_ja: r.notes_ja,
@@ -104,6 +117,8 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
     description_ja: r.description_ja,
     tags: tags(r.tags),
     image: r.image,
+    ...credit(r),
+    ...notes(r),
     audio: r.audio,
     notes: r.notes,
     notes_ja: r.notes_ja,
@@ -128,6 +143,8 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
       description_ja: r.description_ja ?? '',
       tags: tags(r.tags ?? ''),
       image: r.image ?? '',
+      ...credit(r),
+      ...notes(r),
       audio: r.audio ?? '',
       link: r.link ?? '',
       notes: r.notes ?? '',
@@ -222,7 +239,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
 
   const images: Picture[] = pick('images')
     .filter((r) => r.image)
-    .map((r) => ({ accession: r.accession, image: r.image.trim(), caption: r.caption ?? '', caption_ja: r.caption_ja ?? '' }));
+    .map((r) => ({ accession: r.accession, image: r.image.trim(), caption: r.caption ?? '', caption_ja: r.caption_ja ?? '', ...credit(r), ...notes(r) }));
 
   const thoughts: Thought[] = pick('thoughts')
     .filter((r) => (r.text ?? '').trim() || (r.text_ja ?? '').trim())
@@ -258,6 +275,8 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
       summary: r.summary ?? '',
       summary_ja: r.summary_ja ?? '',
       image: (r.image ?? '').trim(),
+      ...credit(r),
+      ...notes(r),
       link: (r.link ?? '').trim(),
       band: (r.band ?? '').trim(),
       tags: tags(r.tags ?? ''),

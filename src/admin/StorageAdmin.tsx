@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Archive } from '../content/types';
 import { api } from './api';
 
-type Obj = [key: string, size: number];
+type Obj = [key: string, size: number, original?: string];
 /** R2's free allowance, and what each GB past it costs a month (US dollars, as of 2026) */
 const FREE_GB = 10;
 const PER_GB = 0.015;
@@ -46,12 +46,15 @@ export default function StorageAdmin({ archive }: { archive: Archive }) {
   const biggest = [...objs].sort((a, b) => b[1] - a[1]).slice(0, 15);
   const unused = objs.filter(([k]) => !k.startsWith('thumbs/') && !used.includes(k)).sort((a, b) => b[1] - a[1]);
   const spare = unused.reduce((n, [, s]) => n + s, 0);
-  const file = ([k, s]: Obj) => (
+  const file = ([k, s, was]: Obj) => (
     <li key={k}>
       <a href={MEDIA + k.split('/').map(encodeURIComponent).join('/')} target="_blank" rel="noopener">
         {k}
       </a>
-      <span className="dim small">{gb(s)}</span>
+      <span className="dim small">
+        {was && `was ${was} · `}
+        {gb(s)}
+      </span>
     </li>
   );
 

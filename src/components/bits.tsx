@@ -75,6 +75,27 @@ export function FallbackNote({ show }: { show: boolean }) {
   return show ? <span className="fallback">[{t.englishOnly}]</span> : null;
 }
 
+/** A picture's credit, small and muted: "Source: label" (出典 on the Japanese site), the label a link when there is one.
+ *  With only a link, the site's name stands in for the label; with neither, nothing shows. */
+export function ImageSource({ label, url, className = '' }: { label?: string; url?: string; className?: string }) {
+  const t = useT();
+  const safe = url && /^https?:\/\//i.test(url) ? url : '';
+  const text = label?.trim() || (safe ? new URL(safe).hostname.replace(/^www\./, '') : '');
+  if (!text) return null;
+  return (
+    <span className={`img-source ${className}`.trim()}>
+      {t.imgSource}:{' '}
+      {safe ? (
+        <a href={safe} target="_blank" rel="noopener noreferrer">
+          {text}
+        </a>
+      ) : (
+        text
+      )}
+    </span>
+  );
+}
+
 /** noQueue: leave out the ⋯ Play next / Play later menu. */
 export function PlayButton({ entry, compact, noQueue }: { entry: Playable; compact?: boolean; noQueue?: boolean }) {
   const p = usePlayer();
