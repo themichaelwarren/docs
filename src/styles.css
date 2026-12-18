@@ -7341,3 +7341,13 @@ h2:has(.copy-tracklist) > span {
   display: block;
   margin-top: 0.3rem;
 }
+
+.admin .md-field-tools input:not([type='file']) {
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+  border: 1.5px solid var(--field-line, var(--border));
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  width: 12rem;
+}

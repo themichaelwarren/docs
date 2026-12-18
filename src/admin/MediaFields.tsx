@@ -20,6 +20,8 @@ export function MarkdownField({ id, value, onChange, ja, rows, folder }: { id: s
   const box = useRef<HTMLTextAreaElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [src, setSrc] = useState('');
+  const [srcUrl, setSrcUrl] = useState('');
   const insert = async (files: FileList | null) => {
     const list = [...(files ?? [])].filter((f) => f.type.startsWith('image/'));
     if (!list.length) return;
@@ -29,7 +31,10 @@ export function MarkdownField({ id, value, onChange, ja, rows, folder }: { id: s
     try {
       const urls: string[] = [];
       for (const f of list) urls.push(await uploadPhoto(f, folder));
-      const md = urls.map((u) => `![](${u})`).join('\n\n');
+      const credit = [src.trim(), srcUrl.trim()].filter(Boolean).join(' | ').replace(/"/g, "'");
+      const md = urls.map((u) => `![](${u}${credit ? ` "${credit}"` : ''})`).join('\n\n');
+      setSrc('');
+      setSrcUrl('');
       const before = value.slice(0, at).replace(/\s*$/, '');
       const after = value.slice(at).replace(/^\s*/, '');
       onChange([before, md, after].filter(Boolean).join('\n\n'));
@@ -43,11 +48,13 @@ export function MarkdownField({ id, value, onChange, ja, rows, folder }: { id: s
     <div className="md-field">
       <textarea ref={box} id={id} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} lang={ja ? 'ja' : undefined} />
       <div className="md-field-tools small">
+        <input value={src} onChange={(e) => setSrc(e.target.value)} placeholder="Source (optional)" aria-label="Source of the image to insert" disabled={busy} />
+        <input value={srcUrl} onChange={(e) => setSrcUrl(e.target.value)} placeholder="Source link (optional)" aria-label="Source link of the image to insert" disabled={busy} />
         <label className={`linkish${busy ? ' is-busy' : ''}`}>
           {busy ? 'Uploading…' : '+ Insert image'}
           <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => (insert(e.target.files), (e.target.value = ''))} />
         </label>
-        <span className="dim">goes in where the cursor is. To credit one: ![](link "label | https://source-link")</span>
+        <span className="dim">goes in where the cursor is; the source applies to the images you pick. Edit it later in the title: ![](link "label | link")</span>
         {err && <span className="admin-error">{err}</span>}
       </div>
     </div>
