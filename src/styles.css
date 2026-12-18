@@ -7289,3 +7289,41 @@ h2:has(.copy-tracklist) > span {
   background: var(--bg);
   color: var(--head);
 }
+
+/* Dashboard, Tags, Inbox and Import: the same cards as the other admin pages */
+.dash-cols > section.admin-card,
+#drafts.admin-card {
+  margin-bottom: 1rem;
+}
+.dash-cols {
+  gap: 0 1.25rem;
+}
+.dash-card {
+  border: 1.5px solid var(--card-line, var(--border));
+}
+.admin-tags-page .admin-card .admin-tags-tools {
+  margin-top: 0;
+}
+.admin-tags-page .admin-card table {
+  width: 100%;
+}
+.admin .inbox-list.admin-card {
+  padding: 0;
+  overflow: hidden;
+  border-top-width: 1.5px;
+}
+.admin .inbox-list.admin-card li:last-child {
+  border-bottom: 0;
+}
+.admin .import-drop {
+  border-width: 2px;
+  border-color: var(--card-line, var(--border));
+  background: var(--card-bg, transparent);
+  border-radius: 10px;
+}
+.admin .import-card {
+  overflow-x: auto;
+}
+.admin .import-card table {
+  width: 100%;
+}

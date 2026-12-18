@@ -87,7 +87,7 @@ export default function InboxAdmin({ onCount }: { onCount: (unread: number) => v
       ) : !shown.length ? (
         <p className="dim">{show === 'archived' ? 'Nothing archived.' : 'No messages yet.'}</p>
       ) : (
-        <ul className="inbox-list">
+        <ul className="inbox-list admin-card">
           {shown.map((m) => (
             <li key={m.id} className={`${m.status === 'new' ? 'is-new' : ''}${open === m.id ? ' is-open' : ''}`}>
               <button className="inbox-row" onClick={() => toggle(m)} aria-expanded={open === m.id}>

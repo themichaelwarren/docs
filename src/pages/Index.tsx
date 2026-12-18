@@ -9,6 +9,7 @@ import { ShuffleIcon } from '../components/icons';
 import { allEntries, allTags, day, pathOf, shuffled, tagPath, yearOf } from '../content/util';
 import { useHref, useLang, useT } from '../i18n/lang';
 import { Crumbs, kindLabel, PlayButton, titleOf, useTagName } from '../components/bits';
+import Art from '../components/Art';
 
 const dateOf = (e: Entry) => ('date' in e ? e.date : '');
 
@@ -221,7 +222,28 @@ export function TagPage() {
           <h2>
             {kindLabel(k, t)} <span className="dim small">{list.length}</span>
           </h2>
-          <EntryTable entries={list} />
+          {k === 'news' ? (
+            <EntryTable entries={list} />
+          ) : (
+            <ul className="wall">
+              {list.map((e) => (
+                <li key={e.slug} className={player.isCurrent(e.accession) ? 'is-current' : ''}>
+                  <Link to={href(pathOf(e))} className="wall-art" tabIndex={-1} aria-hidden="true">
+                    {'image' in e && e.image ? <Art src={e.image} alt="" loading="lazy" /> : <span className="noart" />}
+                  </Link>
+                  {'audio' in e && e.audio && (
+                    <span className="wall-play">
+                      <PlayButton entry={e as Song | Mix} compact />
+                    </span>
+                  )}
+                  <Link to={href(pathOf(e))} className="wall-title">
+                    {titleOf(e, lang)}
+                  </Link>
+                  <span className="wall-meta dim">{dateOf(e) ? dateOf(e).slice(0, 4) : t.undated}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ))}
       {related.length > 0 && (

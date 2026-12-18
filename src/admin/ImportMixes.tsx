@@ -253,6 +253,7 @@ export default function ImportMixes({ archive, onSaved }: { archive: Archive; on
               clear
             </button>
           </p>
+          <div className="admin-card import-card">
           <table className="admin-table import-table">
             <thead>
               <tr>
@@ -345,6 +346,7 @@ export default function ImportMixes({ archive, onSaved }: { archive: Archive; on
               })}
             </tbody>
           </table>
+          </div>
           <div className="admin-savebar">
             <button className="play-btn" disabled={busy || !chosen.length} onClick={run}>
               {busy ? 'Importing…' : label ? `Import ${label}` : 'Import'}

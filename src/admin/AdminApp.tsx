@@ -771,7 +771,7 @@ function Dashboard({ data }: { data: AdminData }) {
 
       <div className="dash-cols">
         {untimed.length > 0 && (
-          <section>
+          <section className="admin-card">
             <h2>Mark times next</h2>
             <p className="dim small">Most untimed tracks first. Open one and use Mark while it plays.</p>
             <ul className="dash-list">
@@ -787,7 +787,7 @@ function Dashboard({ data }: { data: AdminData }) {
             </ul>
           </section>
         )}
-        <section>
+        <section className="admin-card">
           <h2>Recently edited</h2>
           <ul className="dash-list">
             {recent.map(({ tab, e }) => (
@@ -802,7 +802,7 @@ function Dashboard({ data }: { data: AdminData }) {
       </div>
 
       {drafts.length > 0 && (
-        <section id="drafts">
+        <section id="drafts" className="admin-card">
           <h2>Drafts</h2>
           <ul className="dash-list">
             {drafts.map(({ tab, e }) => (
@@ -1375,6 +1375,7 @@ function TagsAdmin({ data, onSaved }: { data: AdminData; onSaved: () => Promise<
         The Japanese site shows these names wherever a tag appears; tags left empty stay in English. Links keep using the English tag, so nothing breaks. Rename
         or merge English tags on the entries themselves.
       </p>
+      <div className="admin-card">
       <div className="admin-tags-tools">
         <input type="search" placeholder="Filter…" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <label className="small">
@@ -1430,6 +1431,7 @@ function TagsAdmin({ data, onSaved }: { data: AdminData; onSaved: () => Promise<
           })}
         </tbody>
       </table>
+      </div>
       <div className="admin-savebar">
         <button className="play-btn" onClick={save} disabled={busy || !changed} {...keyTip('Save Japanese names', `${MOD}S`)}>
           {changed ? `Save ${changed} change${changed === 1 ? '' : 's'}` : 'Saved'}
