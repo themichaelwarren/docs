@@ -12,7 +12,7 @@ import { ShuffleIcon } from '../components/icons';
 import { tip } from '../components/Shortcuts';
 import { copyText, ImageSource } from '../components/bits';
 import { artistName, artistPath } from '../content/artists';
-import { canBlind, coverAgain, covered, isBlind, openedBlind, setBlind, uncover, uncoverAll, useBlind } from '../player/blind';
+import { canBlind, coverAgain, covered, isBlind, openedBlind, setBlind, uncoverAll, useBlind } from '../player/blind';
 import { Crumbs, FallbackNote, Md, PlayButton, RecordLine, ShareButton, Tags, titleOf, TrackMenu } from '../components/bits';
 import NotFound from './NotFound';
 import ShowList from '../components/ShowList';
@@ -97,10 +97,8 @@ function SeriesLine({ m }: { m: Mix }) {
   );
 }
 
-/** Listen blind: on or off for every mix, remembered; an ⓘ explains it */
-function BlindButton({ path }: { path: string }) {
-  const t = useT();
-  const on = isBlind(useBlind(), path);
+/** A small ⓘ that opens a popup; closes on a click elsewhere or Escape */
+function InfoPop({ label, text, children }: { label: string; text: string[]; children: React.ReactNode }) {
   const [info, setInfo] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -116,21 +114,77 @@ function BlindButton({ path }: { path: string }) {
   }, [info]);
   return (
     <span className="blind-wrap" ref={box}>
-      <button className={`tool-btn blind-btn${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => setBlind(!on, path)}>
-        {on ? t.blindOn : t.listenBlind}
-      </button>
-      <button className="blind-info" aria-label={t.blindAbout} aria-expanded={info} onClick={() => setInfo(!info)}>
+      {children}
+      <button className="blind-info" aria-label={label} aria-expanded={info} onClick={() => setInfo(!info)}>
         i
       </button>
       {info && (
-        <div className="blind-pop" role="dialog" aria-label={t.blindAbout}>
-          <strong>{t.blindAbout}</strong>
-          <p>{t.blindP1}</p>
-          <p>{t.blindP2}</p>
-          <p>{t.blindP3}</p>
+        <div className="blind-pop" role="dialog" aria-label={label}>
+          <strong>{label}</strong>
+          {text.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </div>
       )}
     </span>
+  );
+}
+
+/** Listen blind: on or off for every mix, remembered; an ⓘ explains it */
+function BlindButton({ path }: { path: string }) {
+  const t = useT();
+  const on = isBlind(useBlind(), path);
+  return (
+    <InfoPop label={t.blindAbout} text={[t.blindP1, t.blindP2, t.blindP3]}>
+      <button className={`tool-btn blind-btn${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => setBlind(!on, path)}>
+        {on ? t.blindOn : t.listenBlind}
+      </button>
+    </InfoPop>
+  );
+}
+
+/** A covered track: hover (or press and hold) for 5 seconds to peek; it covers again when you let go */
+function Peek({ n, onReveal }: { n: number; onReveal: (touch: boolean) => void }) {
+  const t = useT();
+  const [held, setHeld] = useState(false);
+  const timer = useRef(0);
+  const touch = useRef(false);
+  const start = () => {
+    window.clearTimeout(timer.current);
+    setHeld(true);
+    timer.current = window.setTimeout(() => {
+      setHeld(false);
+      onReveal(touch.current);
+    }, 5000);
+  };
+  const stop = () => {
+    window.clearTimeout(timer.current);
+    setHeld(false);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return (
+    <button
+      className={`peek${held ? ' is-held' : ''}`}
+      title={t.peek}
+      aria-label={`${t.trackN.replace('{n}', String(n))}: ${t.peek}`}
+      onPointerEnter={(e) => {
+        touch.current = e.pointerType !== 'mouse';
+        if (e.pointerType === 'mouse') start();
+      }}
+      onPointerLeave={stop}
+      onPointerDown={(e) => {
+        touch.current = e.pointerType !== 'mouse';
+        if (e.pointerType !== 'mouse') start();
+      }}
+      onPointerUp={(e) => e.pointerType !== 'mouse' && stop()}
+      onPointerCancel={stop}
+      onContextMenu={(e) => e.preventDefault()}
+      onFocus={start}
+      onBlur={stop}
+    >
+      <span className="peek-fill" aria-hidden="true" />
+      <span className="peek-dots">• • • • •</span>
+    </button>
   );
 }
 
@@ -244,7 +298,9 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
   }, [path, invited]);
   const view = invited && registered.current !== path ? { ...blind, links: [...(blind.links ?? []), path] } : blind;
   const game = isBlind(view, path) && canBlind(m);
-  const hide = (n: number) => game && covered(view, path, n);
+  const [peeked, setPeeked] = useState<number | null>(null);
+  const peekTimer = useRef(0);
+  const hide = (n: number) => game && covered(view, path, n) && peeked !== n;
   const anyCovered = game && m.tracks.some((tr) => hide(tr.n));
   const href2 = useHref();
   const [sent, setSent] = useState(false);
@@ -281,9 +337,11 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
               </button>
             )}
             {canBlind(m) && (
-              <button className="tool-btn copy-tracklist" onClick={copyBlindLink} aria-live="polite" data-tip={t.blindLinkHint}>
-                {sent ? `✓ ${t.linkCopied}` : t.blindLink}
-              </button>
+              <InfoPop label={t.blindLinkAbout} text={[t.blindLinkP1, t.blindLinkP2]}>
+                <button className="tool-btn copy-tracklist" onClick={copyBlindLink} aria-live="polite">
+                  {sent ? `✓ ${t.linkCopied}` : t.blindLink}
+                </button>
+              </InfoPop>
             )}
             {findable && !anyCovered && (
               <button className="tool-btn copy-tracklist" onClick={copy} aria-live="polite">
@@ -315,14 +373,19 @@ function Tracklist({ m, target }: { m: Mix | Album; target: string | null }) {
                 const playing = isCur && player.currentTrack?.n === tr.n;
                 const hidden = hide(tr.n);
                 return (
-                  <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}${hidden ? ' is-covered' : ''}`}>
+                  <tr key={tr.n} id={`t${tr.n}`} className={`${playing ? 'is-current' : ''}${target === String(tr.n) ? ' is-target' : ''}${hidden ? ' is-covered' : ''}`} onPointerLeave={peeked === tr.n ? (e) => e.pointerType === 'mouse' && setPeeked(null) : undefined}>
                     <td className="acc">{String(tr.n).padStart(2, '0')}</td>
                     {hidden ? (
                       // the names aren't in the page at all until uncovered
                       <td colSpan={artists ? 2 : 1}>
-                        <button className="peek" onClick={() => uncover(path, tr.n)} title={t.peek} aria-label={`${t.trackN.replace('{n}', String(tr.n))}: ${t.peek}`}>
-                          • • • • •
-                        </button>
+                        <Peek
+                          n={tr.n}
+                          onReveal={(touch) => {
+                            setPeeked(tr.n);
+                            window.clearTimeout(peekTimer.current);
+                            if (touch) peekTimer.current = window.setTimeout(() => setPeeked(null), 5000);
+                          }}
+                        />
                       </td>
                     ) : (
                       <>

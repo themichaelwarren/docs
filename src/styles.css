@@ -7405,3 +7405,29 @@ h2:has(.copy-tracklist) > span {
     width: auto;
   }
 }
+
+/* a covered track fills as you hover; after 5 seconds it shows until you move away */
+.tracks .peek {
+  position: relative;
+  overflow: hidden;
+}
+.tracks .peek .peek-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: color-mix(in srgb, var(--accent, #6d4ae8) 22%, transparent);
+  pointer-events: none;
+}
+.tracks .peek.is-held .peek-fill {
+  width: 100%;
+  transition: width 5s linear;
+}
+.tracks .peek .peek-dots {
+  position: relative;
+}
+.blind-pop {
+  font-weight: 400;
+}
+.blind-pop strong {
+  font-weight: 700;
+}
