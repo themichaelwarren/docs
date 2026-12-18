@@ -7177,3 +7177,115 @@ h2:has(.copy-tracklist) > span {
   font-size: 0.85rem;
   color: var(--link);
 }
+
+/* ---------- the other admin pages: the same cards ---------- */
+/* a heading directly in a card is its title, whatever the page called it */
+.admin-card > h2:first-child:not(.admin-card-title) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--card-line);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--head);
+}
+.admin-page-name {
+  margin: 1rem 0 0;
+  font-size: 1.3rem;
+  color: var(--head);
+}
+/* a field's name when the textarea lives inside its label */
+.admin .fl {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--head);
+}
+.artist-edit .admin-card > label {
+  margin-bottom: 1rem;
+}
+.artist-edit .admin-card > label:last-of-type {
+  margin-bottom: 0.5rem;
+}
+.artist-edit .admin-card > p:last-child {
+  margin-bottom: 0;
+}
+/* lists inside cards don't need their own width limit */
+.admin-card .artists-list,
+.admin-card .sa-list,
+.admin-card .edit-mixes,
+.admin-card .places {
+  max-width: none;
+}
+.admin-card .artists-list li:last-child,
+.admin-card .sa-list li:last-child {
+  border-bottom: 0;
+}
+.admin-card .sa-add input {
+  background: var(--bg);
+}
+/* the cleanup suggestions, one card each, nested lightly */
+.admin-card .clean-card {
+  max-width: none;
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+}
+/* Plays */
+.plays-admin section.admin-card {
+  margin-top: 1.25rem;
+}
+.plays-tiles b {
+  color: var(--head);
+}
+/* Heroes and Images: each one is its own card */
+.heroes-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: grid;
+  gap: 1rem;
+}
+.heroes-list > li {
+  padding: 1rem 1.2rem;
+  background: var(--side);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+}
+.images-grid {
+  gap: 1rem;
+}
+.images-grid > li {
+  padding: 0.7rem;
+  background: var(--side);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+}
+.thoughts-list {
+  margin-top: 0;
+}
+.thoughts-row {
+  border-bottom-color: var(--card-line);
+}
+.thoughts-new {
+  padding: 0;
+}
+.admin-card .thoughts-row textarea,
+.heroes-fields textarea,
+.heroes-fields input,
+.images-caption {
+  border: 1.5px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--head);
+}

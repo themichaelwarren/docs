@@ -76,6 +76,8 @@ export default function ThoughtsAdmin({ data, onSaved }: { data: Data; onSaved: 
         ). A line with only one language shows in both.
       </p>
       {err && <p className="admin-error">{err}</p>}
+      <section className="admin-card">
+        <h2 className="admin-card-title">Add a line <span className="dim small">English, Japanese and who said it</span></h2>
       <form className="thoughts-row thoughts-new" onSubmit={add}>
         {box('text', draft.text, (v) => setDraft((d) => ({ ...d, text: v })))}
         {box('text_ja', draft.text_ja, (v) => setDraft((d) => ({ ...d, text_ja: v })))}
@@ -84,6 +86,10 @@ export default function ThoughtsAdmin({ data, onSaved }: { data: Data; onSaved: 
           + Add
         </button>
       </form>
+      </section>
+
+      <section className="admin-card">
+        <h2 className="admin-card-title">The lines <span className="dim small">{on} of {list.length} on the front page</span></h2>
       <ul className="thoughts-list">
         {[...list].reverse().map((p) => {
           const live = data.published[p.accession] !== false;
@@ -120,6 +126,7 @@ export default function ThoughtsAdmin({ data, onSaved }: { data: Data; onSaved: 
           );
         })}
       </ul>
+      </section>
     </div>
   );
 }

@@ -64,6 +64,8 @@ export default function StartAdmin({ data, onSaved }: Props) {
       <p className="dim small">“A few to begin with” on the public page. The three listen buttons and the latest news above it take care of themselves.</p>
       {err && <p className="admin-error">{err}</p>}
 
+      <section className="admin-card">
+        <h2 className="admin-card-title">Add to the list <span className="dim small">a mix, a song or a news post</span></h2>
       <p className="sa-add">
         <input list="start-entries" value={add} onChange={(e) => setAdd(e.target.value)} placeholder="Add a mix, song or news post: type its name" aria-label="Entry to add" />
         <datalist id="start-entries">
@@ -77,7 +79,10 @@ export default function StartAdmin({ data, onSaved }: Props) {
           + Add
         </button>
       </p>
+      </section>
 
+      <section className="admin-card">
+        <h2 className="admin-card-title">On Start here now <span className="dim small">{on.length || 'nothing picked, so the newest are shown'}</span></h2>
       {on.length ? (
         <ul className="sa-list">
           {on.map((e) =>
@@ -95,6 +100,7 @@ export default function StartAdmin({ data, onSaved }: Props) {
           <ul className="sa-list">{[...newest(a.mixes), ...newest(a.songs)].map((e) => row(e))}</ul>
         </>
       )}
+      </section>
     </div>
   );
 }

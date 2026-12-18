@@ -32,12 +32,14 @@ export default function RepeatsAdmin({ archive, onSaved }: { archive: Archive; o
         </a>
       </h1>
       <p className="dim small">The words under “Why do I like this song so much?”. Leave a box empty to use the line that’s there now (shown faintly). Markdown works.</p>
+      <section className="admin-card">
+        <h2 className="admin-card-title">The words on the page</h2>
       <label>
-        English
+        <span className="fl">English</span>
         <textarea rows={6} value={f.repeats_blurb} onChange={(e) => setF({ ...f, repeats_blurb: e.target.value })} placeholder={STRINGS.en.repeatsBlurb} />
       </label>
       <label>
-        日本語 (optional)
+        <span className="fl">日本語 (optional)</span>
         <textarea rows={5} value={f.repeats_blurb_ja} onChange={(e) => setF({ ...f, repeats_blurb_ja: e.target.value })} placeholder={STRINGS.ja.repeatsBlurb} />
       </label>
       <p>
@@ -46,6 +48,7 @@ export default function RepeatsAdmin({ archive, onSaved }: { archive: Archive; o
         </button>{' '}
         {msg && <span className={msg.bad ? 'admin-error' : 'small'}>{msg.text}</span>}
       </p>
+      </section>
     </div>
   );
 }

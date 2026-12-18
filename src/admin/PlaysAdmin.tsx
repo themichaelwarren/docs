@@ -143,7 +143,7 @@ function DeviceLog() {
   const text = lines.map((l) => l.join('  ')).join('\n');
   const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   return (
-    <section>
+    <section className="admin-card">
       <h2>
         This device’s player log
         <span className="seg small">
@@ -230,7 +230,7 @@ export default function PlaysAdmin({ archive, published }: { archive: Archive; p
       </p>
       {err && <p className="admin-error">{err}</p>}
 
-      <section>
+      <section className="admin-card">
         <h2>
           Plays over time
           <span className="seg small">
@@ -267,7 +267,7 @@ export default function PlaysAdmin({ archive, published }: { archive: Archive; p
         )}
       </section>
 
-      <section>
+      <section className="admin-card">
         <h2>Where people listen from</h2>
         <p className="dim small">
           Countries and regions, as Cloudflare places each listen (VPNs and phone networks can put people elsewhere). December 9–12, 2026 were filled in afterwards from Cloudflare’s request
@@ -276,7 +276,7 @@ export default function PlaysAdmin({ archive, published }: { archive: Archive; p
         {places ? <Places places={places} /> : <p className="dim">Loading…</p>}
       </section>
 
-      <section>
+      <section className="admin-card">
         <h2>How far people get into a mix</h2>
         <p className="dim small">
           Each bar is one track, in order; its height is how often that track was heard. A falling line is where listeners stop. Tracks played on their own (from a shuffle or a
@@ -295,7 +295,7 @@ export default function PlaysAdmin({ archive, published }: { archive: Archive; p
         )}
       </section>
 
-      <section>
+      <section className="admin-card">
         <h2>Never played</h2>
         <p className="dim small">Published, with audio, and nobody has listened yet.</p>
         {!stats ? (

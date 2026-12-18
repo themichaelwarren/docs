@@ -61,6 +61,9 @@ export default function StorageAdmin({ archive }: { archive: Archive }) {
   return (
     <div className="storage-admin">
       <h1>Storage</h1>
+      <p className="dim small">The media bucket (audio and pictures), against Cloudflare’s free allowance.</p>
+      <section className="admin-card">
+        <h2 className="admin-card-title">How full it is</h2>
       <p className="storage-total">
         <b>{gb(total)}</b>{' '}
         <span className="dim">
@@ -92,10 +95,15 @@ export default function StorageAdmin({ archive }: { archive: Archive }) {
           ))}
       </ul>
 
-      <h2>Biggest files</h2>
-      <ul className="artists-list storage-files">{biggest.map(file)}</ul>
+      </section>
 
-      <h2>
+      <section className="admin-card">
+      <h2 className="admin-card-title">Biggest files</h2>
+      <ul className="artists-list storage-files">{biggest.map(file)}</ul>
+      </section>
+
+      <section className="admin-card">
+      <h2 className="admin-card-title">
         Not linked from anything{' '}
         <span className="dim small">
           · {unused.length} files, {gb(spare)}
@@ -103,6 +111,7 @@ export default function StorageAdmin({ archive }: { archive: Archive }) {
       </h2>
       <p className="dim small">No entry or setting points at these. Some may be old versions that are safe to delete; check first, since something outside the site could still link to one.</p>
       {unused.length ? <ul className="artists-list storage-files">{unused.slice(0, 100).map(file)}</ul> : <p className="dim small">None.</p>}
+      </section>
     </div>
   );
 }

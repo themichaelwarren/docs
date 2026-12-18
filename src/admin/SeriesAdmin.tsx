@@ -58,12 +58,17 @@ export default function SeriesAdmin({ data, onSaved }: Props) {
         <Editor key={open} name={open} data={data} busy={busy} run={run} back={() => setParams({})} go={(name) => setParams({ name })} />
       ) : (
         <>
+          <section className="admin-card">
+            <h2 className="admin-card-title">New series <span className="dim small">name it, then put mixes in it</span></h2>
           <form className="sa-add" onSubmit={create}>
             <input value={fresh} onChange={(e) => setFresh(e.target.value)} placeholder="Name a new series" aria-label="New series name" />
             <button className="play-btn small" disabled={busy || !fresh.trim()}>
               + New series
             </button>
           </form>
+          </section>
+          <section className="admin-card">
+            <h2 className="admin-card-title">All series <span className="dim small">{names.length}</span></h2>
           <ul className="artists-list">
             {names.map((n) => {
               const count = a.mixes.filter((m) => m.series === n).length;
@@ -78,6 +83,7 @@ export default function SeriesAdmin({ data, onSaved }: Props) {
               );
             })}
           </ul>
+          </section>
         </>
       )}
     </div>
@@ -123,13 +129,15 @@ function Editor({ name, data, busy, run, back, go }: { name: string; data: Props
           View on the site ↗
         </a>
       </p>
-      <h2>{name}</h2>
+      <h2 className="admin-page-name">{name}</h2>
+      <section className="admin-card">
+        <h2 className="admin-card-title">About this series <span className="dim small">shown on the site when Mixes is filtered to it</span></h2>
       <label>
-        About this series
+        <span className="fl">English</span>
         <textarea rows={5} value={f.blurb} onChange={(e) => setF({ ...f, blurb: e.target.value })} placeholder="Where the idea came from, the rules you gave yourself, who they were for…" />
       </label>
       <label>
-        日本語 (optional)
+        <span className="fl">日本語 (optional)</span>
         <textarea rows={4} value={f.blurb_ja} onChange={(e) => setF({ ...f, blurb_ja: e.target.value })} />
       </label>
       <p>
@@ -137,8 +145,10 @@ function Editor({ name, data, busy, run, back, go }: { name: string; data: Props
           Save
         </button>
       </p>
+      </section>
 
-      <h3>Mixes in it · {mine.length}</h3>
+      <section className="admin-card">
+      <h2 className="admin-card-title">Mixes in it <span className="dim small">{mine.length}</span></h2>
       <div className="sa-add">
         <input list="series-mixes" value={add} onChange={(e) => setAdd(e.target.value)} placeholder="Add a mix: type its name" aria-label="Mix to add" />
         <datalist id="series-mixes">
@@ -171,6 +181,9 @@ function Editor({ name, data, busy, run, back, go }: { name: string; data: Props
         ))}
       </ul>
 
+      </section>
+
+      <section className="admin-card">
       <details>
         <summary className="small">Rename the series</summary>
         <p className="artists-filter">
@@ -180,6 +193,7 @@ function Editor({ name, data, busy, run, back, go }: { name: string; data: Props
           </button>
         </p>
       </details>
+      </section>
     </div>
   );
 }

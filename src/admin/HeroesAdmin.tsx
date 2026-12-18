@@ -134,12 +134,16 @@ export default function HeroesAdmin({ data, onSaved }: { data: Data; onSaved: ()
         </p>
       )}
       {err && <p className="admin-error">{err}</p>}
+      <section className="admin-card">
+        <h2 className="admin-card-title">Add a hero <span className="dim small">a name first; the rest after</span></h2>
       <form className="heroes-add" onSubmit={add}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" aria-label="New hero’s name" />
         <button className="play-btn small" disabled={!name.trim() || !!busy}>
           + Add a hero
         </button>
       </form>
+      </section>
+
       <ol className={`heroes-list ${sort.listClass}`} ref={sort.list}>
         {list.map((h, i) => {
           const live = data.published[h.accession] !== false;

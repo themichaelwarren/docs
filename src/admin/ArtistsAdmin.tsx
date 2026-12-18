@@ -85,8 +85,8 @@ function Cleanup({ todo, artists, busy, run }: { todo: Suggestion[]; artists: Ma
         Merging rewrites the name in the tracklists and moves its play counts. The sheet keeps a version history if you need to undo. “Not the same” hides a pair for good.
       </p>
       {sure.length > 0 && (
-        <section>
-          <h2>
+        <section className="admin-card">
+          <h2 className="admin-card-title">
             Likely the same <span className="dim small">· {sure.length}</span>
             <button className="play-btn small" onClick={all} disabled={busy}>
               Merge all
@@ -98,8 +98,8 @@ function Cleanup({ todo, artists, busy, run }: { todo: Suggestion[]; artists: Ma
         </section>
       )}
       {maybe.length > 0 && (
-        <section>
-          <h2>
+        <section className="admin-card">
+          <h2 className="admin-card-title">
             Your call <span className="dim small">· {maybe.length}</span>
           </h2>
           {maybe.map((s) => (
@@ -224,6 +224,8 @@ function All({ archive, artists, busy, run }: { archive: Archive; artists: Map<s
   };
   return (
     <>
+      <section className="admin-card">
+        <h2 className="admin-card-title">Find <span className="dim small">search, sort and jump by letter</span></h2>
       <p className="artists-filter">
         <input type="search" value={q} onChange={(e) => set('q', e.target.value)} placeholder="Find an artist" aria-label="Find an artist" />
         <span className="seg" role="group" aria-label="Sort">
@@ -247,6 +249,9 @@ function All({ archive, artists, busy, run }: { archive: Archive; artists: Map<s
           </button>
         ))}
       </p>
+      </section>
+
+      <section className="admin-card">
       <p className="dim small">
         {list.length === 1 ? '1 artist' : `${list.length} artists`}
         {filling && ' without an EN name: type as many as you like, then Save (or press Enter).'}
@@ -288,6 +293,7 @@ function All({ archive, artists, busy, run }: { archive: Archive; artists: Map<s
           Show more ({list.length - max} left)
         </button>
       )}
+      </section>
     </>
   );
 }
@@ -331,29 +337,36 @@ function Editor({ x, archive, artists, busy, run, go }: { x: ArtistTracks; archi
         </button>{' '}
         · <a href={`/en${artistPath(x.name)}`}>View page ↗</a>
       </p>
-      <h2>{x.name}</h2>
+      <h2 className="admin-page-name">{x.name}</h2>
       <p className="dim small">
         {plural(x.count)} in {x.mixes.length} {x.mixes.length === 1 ? 'mix' : 'mixes'} · <a href="#in-mixes" onClick={(e) => (e.preventDefault(), document.getElementById('in-mixes')?.scrollIntoView({ behavior: 'smooth' }))}>see them ↓</a>
       </p>
+      <section className="admin-card">
+        <h2 className="admin-card-title">Your note <span className="dim small">from memory, in your own words</span></h2>
       <label>
-        What you know about them
+        <span className="fl">What you know about them</span>
         <textarea rows={6} value={f.blurb} onChange={set('blurb')} placeholder="From memory: where you first heard them, a show you saw, why they keep turning up…" />
       </label>
       <label>
-        日本語 (optional)
+        <span className="fl">日本語 (optional)</span>
         <textarea rows={4} value={f.blurb_ja} onChange={set('blurb_ja')} />
       </label>
+      </section>
+
+      <section className="admin-card">
+        <h2 className="admin-card-title">Links and names <span className="dim small">where to support them, and how they’re shown</span></h2>
       <label>
-        Links to support them (one per line: Bandcamp first, then their own site)
+        <span className="fl">Links to support them</span>
+        <span className="dim small">one per line: Bandcamp first, then their own site</span>
         <textarea rows={3} value={f.links} onChange={set('links')} placeholder="https://…bandcamp.com" />
       </label>
       <div className="clean-fields">
         <label>
-          EN name
+          <span className="fl">EN name</span>
           <input value={f.name_en} onChange={set('name_en')} placeholder={x.name} />
         </label>
         <label>
-          JA name
+          <span className="fl">JA name</span>
           <input value={f.name_ja} onChange={set('name_ja')} placeholder={x.name} />
         </label>
       </div>
@@ -362,8 +375,10 @@ function Editor({ x, archive, artists, busy, run, go }: { x: ArtistTracks; archi
           Save
         </button>
       </p>
-      <section id="in-mixes">
-        <h3>In the mixes</h3>
+      </section>
+
+      <section id="in-mixes" className="admin-card">
+        <h2 className="admin-card-title">In the mixes</h2>
         <ul className="edit-mixes">
           {[...x.mixes]
             .sort((a, b) => (!a.m.date !== !b.m.date ? (a.m.date ? -1 : 1) : a.m.date.localeCompare(b.m.date)))
@@ -393,8 +408,9 @@ function Editor({ x, archive, artists, busy, run, go }: { x: ArtistTracks; archi
             ))}
         </ul>
       </section>
+      <section className="admin-card">
       <details>
-        <summary className="small">Spelling</summary>
+        <summary className="small"><b>Spelling</b> <span className="dim">merge another spelling in, or rename this one</span></summary>
         <datalist id="artist-names">
           {[...artists.keys()].filter((n) => n !== x.name).map((n) => (
             <option key={n} value={n} />
@@ -413,6 +429,7 @@ function Editor({ x, archive, artists, busy, run, go }: { x: ArtistTracks; archi
           </button>
         </p>
       </details>
+      </section>
     </div>
   );
 }
