@@ -148,7 +148,7 @@ function AudioHeader({ e, label, base, children }: { e: Playable; label: string;
           {e.kind === 'mix' && <SeriesLine m={e} />}
           {children}
           <Tags tags={e.tags} />
-          <RecordLine item={e} date={e.date} />
+          <RecordLine item={e} date={e.date} dateLabel={e.kind === 'mix' ? t.made : undefined} />
         </div>
       </header>
     </>
