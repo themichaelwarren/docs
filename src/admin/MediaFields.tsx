@@ -47,7 +47,7 @@ export function MarkdownField({ id, value, onChange, ja, rows, folder }: { id: s
           {busy ? 'Uploading…' : '+ Insert image'}
           <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => (insert(e.target.files), (e.target.value = ''))} />
         </label>
-        <span className="dim">goes in where the cursor is</span>
+        <span className="dim">goes in where the cursor is. To credit one: ![](link "label | https://source-link")</span>
         {err && <span className="admin-error">{err}</span>}
       </div>
     </div>

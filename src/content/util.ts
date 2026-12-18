@@ -4,9 +4,29 @@ import type { Archive, Entry, Lang, Track } from './types';
 
 marked.setOptions({ gfm: true, breaks: true }); // a single return is a line break, as typed in the admin
 
+let mdLang: Lang = 'en';
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// An image with a title is credited: ![alt](url "label | https://link"), the link optional.
+// It shows as a small muted "Source: label" (出典: on the Japanese site) under the picture.
+marked.use({
+  renderer: {
+    image({ href, title, text }) {
+      const img = `<img src="${esc(href)}" alt="${esc(text)}" loading="lazy">`;
+      const [label = '', link = ''] = (title ?? '').split('|').map((x) => x.trim());
+      const url = /^https?:\/\//i.test(link) ? link : /^https?:\/\//i.test(label) ? label : '';
+      let name = /^https?:\/\//i.test(label) ? '' : label;
+      if (!name && url) name = new URL(url).hostname.replace(/^www\./, '');
+      if (!name) return img;
+      const who = url ? `<a href="${esc(url)}">${esc(name)}</a>` : esc(name);
+      return `<span class="md-fig">${img}<span class="img-source">${mdLang === 'ja' ? '出典' : 'Source'}: ${who}</span></span>`;
+    },
+  },
+});
+
 /** Markdown → sanitised HTML. Internal links get the current language prefix. */
 export function renderMd(md: string, lang: Lang): string {
   if (!md) return '';
+  mdLang = lang;
   const html = marked.parse(md, { async: false }) as string;
   const clean = DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
   return clean

@@ -7327,3 +7327,17 @@ h2:has(.copy-tracklist) > span {
 .admin .import-card table {
   width: 100%;
 }
+
+/* A credited picture inside written text */
+.md .md-fig {
+  display: block;
+  margin: 1rem 0;
+}
+.md .md-fig img {
+  display: block;
+  max-width: 100%;
+}
+.md .md-fig .img-source {
+  display: block;
+  margin-top: 0.3rem;
+}
