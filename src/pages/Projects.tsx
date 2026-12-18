@@ -117,6 +117,7 @@ export function ProjectDetail() {
             {p.gallery.map((src) => (
               <li key={src}>
                 <ArtLightbox src={src} alt="" />
+                <ImageSource label={p.gallery_credits?.[src]?.label} url={p.gallery_credits?.[src]?.url} />
               </li>
             ))}
           </ul>

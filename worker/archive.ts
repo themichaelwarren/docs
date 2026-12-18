@@ -20,7 +20,7 @@ export const TABS = {
   went: ['accession', 'date', 'artists', 'venue', 'city', 'link', 'notes', 'published', 'added', 'updated'], // concerts gone to; optional
   images: ['accession', 'image', 'image_source', 'image_source_url', 'image_file', 'caption', 'caption_ja', 'published', 'added', 'updated'], // front-page backgrounds; optional
   thoughts: ['accession', 'text', 'text_ja', 'by', 'published', 'added', 'updated'], // lines for the front page, one at random; optional
-  projects: ['accession', 'slug', 'title', 'title_ja', 'years', 'role', 'role_ja', 'summary', 'summary_ja', 'image', 'image_source', 'image_source_url', 'image_file', 'link', 'band', 'tags', 'body', 'body_ja', 'gallery', 'order', 'published', 'added', 'updated'], // case studies; optional
+  projects: ['accession', 'slug', 'title', 'title_ja', 'years', 'role', 'role_ja', 'summary', 'summary_ja', 'image', 'image_source', 'image_source_url', 'image_file', 'link', 'band', 'tags', 'body', 'body_ja', 'gallery', 'gallery_sources', 'order', 'published', 'added', 'updated'], // case studies; optional
   heroes: ['accession', 'name', 'name_ja', 'group', 'years', 'image', 'note', 'note_ja', 'credit', 'credit_url', 'order', 'published', 'added', 'updated'], // the Hero Wall; optional
   artists: ['artist', 'name_en', 'name_ja', 'blurb', 'blurb_ja', 'links', 'not_same', 'updated'], // notes on artists in the mixes; optional, added on first save
   series: ['name', 'blurb', 'blurb_ja', 'updated'], // what there is to say about each mix series; optional, added on first save
@@ -67,6 +67,22 @@ const credit = (r: Row) => ({
   ...((r.image_source ?? '').trim() ? { image_source: r.image_source.trim() } : {}),
   ...((r.image_source_url ?? '').trim() ? { image_source_url: r.image_source_url.trim() } : {}),
 });
+
+/** A project's photo strip credits: {url: {label, url}} as JSON in one cell; only entries with something in them */
+function galleryCredits(cell?: string): { gallery_credits?: Record<string, { label?: string; url?: string }> } {
+  try {
+    const raw = JSON.parse(cell || '{}') as Record<string, { label?: string; url?: string }>;
+    const out: Record<string, { label?: string; url?: string }> = {};
+    for (const [photo, c] of Object.entries(raw)) {
+      const label = (c?.label ?? '').trim();
+      const url = (c?.url ?? '').trim();
+      if (label || url) out[photo] = { ...(label ? { label } : {}), ...(url ? { url } : {}) };
+    }
+    return Object.keys(out).length ? { gallery_credits: out } : {};
+  } catch {
+    return {};
+  }
+}
 
 export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = false): Archive {
   // Private notes go out only in the admin's copy (includeDrafts), never in the public archive
@@ -283,6 +299,7 @@ export function gridsToArchive(grids: Record<string, Grid>, includeDrafts = fals
       body: r.body ?? '',
       body_ja: r.body_ja ?? '',
       gallery: (r.gallery ?? '').split(/\s+/).filter((u) => /^https?:\/\//.test(u)),
+      ...galleryCredits(r.gallery_sources),
       order: (r.order ?? '').trim() !== '' && Number.isFinite(Number(r.order)) ? Number(r.order) : 1000 + i,
       added: nullable(r.added ?? ''),
       updated: nullable(r.updated ?? ''),

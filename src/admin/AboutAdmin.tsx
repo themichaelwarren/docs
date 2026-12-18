@@ -153,7 +153,9 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
         ); if one is empty, that page falls back to the other. Markdown; <code>---</code> draws a divider.
       </p>
 
-      <h2>Now</h2>
+      <section className="admin-card">
+        <h2 className="admin-card-title">Now</h2>
+      
       <p className="dim small">
         What you’re up to these days, at the top of About. Markdown. Saving a change dates it today; set the date by hand to keep an older one. Leave both
         empty to hide it.
@@ -172,8 +174,11 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
         <label htmlFor="f-now-date">As of</label>
         <input id="f-now-date" type="date" value={s.now_date} onChange={(e) => set('now_date', e.target.value)} />
       </div>
+      </section>
 
-      <h2>Bio</h2>
+      <section className="admin-card">
+        <h2 className="admin-card-title">Bio <span className="dim small">English and Japanese, each its own page</span></h2>
+      
       <div className="about-bios">
         <div className={dirtyCls('bio')}>
           <label htmlFor="f-bio">Bio · English</label>
@@ -184,9 +189,11 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
           <textarea id="f-bio-ja" rows={16} lang="ja" value={s.bio_ja} onChange={(e) => set('bio_ja', e.target.value)} />
         </div>
       </div>
+      </section>
 
+      <section className="admin-card">
+        <h2 className="admin-card-title">Photo <span className="dim small">and where it came from</span></h2>
       <div className={dirtyCls('image')}>
-        <label>Photo</label>
         <div className="admin-file">
           {s.image && <img src={s.image} alt="" />}
           <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
@@ -207,9 +214,11 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
         <label htmlFor="f-img-source-url">Photo source link</label>
         <input id="f-img-source-url" type="url" value={s.image_source_url} onChange={(e) => set('image_source_url', e.target.value)} placeholder="https://…" />
       </div>
+      </section>
 
+      <section className="admin-card">
+        <h2 className="admin-card-title">Timeline <span className="dim small">where you lived, by year</span></h2>
       <div className={dirtyCls('timeline')}>
-        <label>Timeline</label>
         <table className="admin-table about-timeline">
           <thead>
             <tr>
@@ -250,8 +259,11 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
           + Add a row
         </button>
       </div>
+      </section>
 
-      <h2>Site</h2>
+      <section className="admin-card">
+        <h2 className="admin-card-title">Site <span className="dim small">home page line and Instagram</span></h2>
+      
       <div className={dirtyCls('epigraph')}>
         <label htmlFor="f-epigraph">Home page epigraph</label>
         <textarea id="f-epigraph" rows={3} value={s.epigraph} onChange={(e) => set('epigraph', e.target.value)} />
@@ -264,6 +276,7 @@ export default function AboutAdmin({ archive, onSaved }: { archive: Archive; onS
         <label htmlFor="f-instagram">Instagram</label>
         <input id="f-instagram" type="url" value={s.instagram} onChange={(e) => set('instagram', e.target.value)} />
       </div>
+      </section>
 
       <div className={`admin-savebar${dirty ? ' is-dirty' : ''}`}>
         <button className="play-btn" onClick={save} disabled={!!busy || !dirty} {...keyTip(dirty ? 'Save to the Sheet' : 'Nothing to save', `${MOD}S`)}>

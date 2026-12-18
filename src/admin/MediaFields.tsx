@@ -10,7 +10,7 @@ async function uploadPhoto(file: File, folder: string) {
   const blob = await resizeToJpeg(file, MAX_SIDE, 0.85);
   const jpeg = new File([blob], 'photo.jpg', { type: 'image/jpeg' });
   const key = `images/${folder}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.jpg`;
-  const url = await upload(key, jpeg, () => undefined);
+  const url = await upload(key, jpeg, () => undefined, undefined, file.name); // kept with the file: the name it had
   await uploadThumbs(key, jpeg).catch((e) => console.warn('thumbnails', e));
   return url;
 }
@@ -55,8 +55,21 @@ export function MarkdownField({ id, value, onChange, ja, rows, folder }: { id: s
 }
 
 /** A row of photos (one URL per line in the sheet): add several at once, × to remove, ←/→ to reorder. */
-export function GalleryField({ value, onChange, folder }: { value: string; onChange: (v: string) => void; folder: string }) {
+export function GalleryField({ value, onChange, folder, credits = '', onCredits }: { value: string; onChange: (v: string) => void; folder: string; credits?: string; onCredits?: (v: string) => void }) {
   const urls = value.split(/\s+/).filter(Boolean);
+  const by: Record<string, { label?: string; url?: string }> = (() => {
+    try {
+      return JSON.parse(credits || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  const setCredit = (photo: string, patch: { label?: string; url?: string }) => {
+    const next = { ...by, [photo]: { ...by[photo], ...patch } };
+    // only photos still in the strip, and only what has something in it
+    const keep = Object.fromEntries(Object.entries(next).filter(([u, c]) => urls.includes(u) && (c.label?.trim() || c.url?.trim())));
+    onCredits?.(Object.keys(keep).length ? JSON.stringify(keep) : '');
+  };
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const set = (xs: string[]) => onChange(xs.join('\n'));
@@ -91,6 +104,12 @@ export function GalleryField({ value, onChange, folder }: { value: string; onCha
           {urls.map((u, i) => (
             <li key={u}>
               <Art src={u} alt="" loading="lazy" />
+              {onCredits && (
+                <>
+                  <input className="gallery-source" value={by[u]?.label ?? ''} onChange={(e) => setCredit(u, { label: e.target.value })} placeholder="Source" aria-label="Photo source" />
+                  <input className="gallery-source" type="url" value={by[u]?.url ?? ''} onChange={(e) => setCredit(u, { url: e.target.value })} placeholder="Source link" aria-label="Photo source link" />
+                </>
+              )}
               <span className="gallery-tools">
                 <button type="button" className="linkish" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move left">
                   ←

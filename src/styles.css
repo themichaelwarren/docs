@@ -7017,3 +7017,163 @@ h2:has(.copy-tracklist) > span {
   margin: 0;
   color: #777;
 }
+
+.gallery-field .gallery-source {
+  font-size: 0.72rem;
+  padding: 0.2rem 0.35rem;
+}
+
+/* ---------- Admin forms: clearer to read, grouped ---------- */
+/* Everything here is for readability: darker lines, stronger labels, hints you can actually read */
+.admin {
+  --field-line: #8f8a9c;
+  --card-line: #cfcad6;
+  --admin-dim: #57535f;
+}
+[data-theme='dark'] .admin {
+  --field-line: #8c8899;
+  --card-line: #4b4955;
+  --admin-dim: #b9b5c2;
+}
+.admin .dim,
+.admin .small.dim,
+.admin .admin-field .small {
+  color: var(--admin-dim);
+}
+/* labels: what a field is, at a glance */
+.admin .admin-field > label,
+.admin .admin-field > label.admin-check {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--head);
+}
+.admin .admin-field > label.admin-check {
+  text-transform: none;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+/* inputs: a real outline, and a clear focus */
+.admin .admin-field input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.admin .admin-field textarea,
+.admin .admin-field select,
+.admin .admin-card input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.admin .admin-card textarea,
+.admin .admin-card select {
+  box-sizing: border-box;
+  border: 1.5px solid var(--field-line);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  background: var(--bg);
+  color: var(--head);
+}
+.admin .admin-field input:focus,
+.admin .admin-field textarea:focus,
+.admin .admin-field select:focus,
+.admin .admin-card input:focus,
+.admin .admin-card textarea:focus,
+.admin .admin-card select:focus {
+  outline: none;
+  border-color: var(--link);
+  box-shadow: 0 0 0 3px var(--link-soft);
+}
+.admin input::placeholder,
+.admin textarea::placeholder {
+  color: var(--admin-dim);
+  opacity: 0.7;
+}
+/* cards: one job each */
+.admin-card {
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.3rem 1.3rem;
+  background: var(--side);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+}
+.admin-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--card-line);
+  font-size: 1.05rem;
+  color: var(--head);
+}
+.admin-card-title .small {
+  font-weight: 400;
+}
+.admin-card .admin-form {
+  margin-top: 0;
+}
+.admin-card.is-private {
+  border-style: dashed;
+  border-color: var(--field-line);
+}
+.admin-card > .admin-field + .admin-field,
+.admin-card > .about-bios + .admin-field {
+  margin-top: 1.1rem;
+}
+/* Shows and Went to keep their flat form, now in one card */
+.admin-editor > .admin-form,
+.admin-page > .admin-form {
+  padding: 1.1rem 1.3rem 1.3rem;
+  background: var(--side);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+}
+/* a bar to jump around a long form */
+.admin-jump {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 9;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem -0.25rem 0;
+  padding: 0.5rem 0.25rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--card-line);
+}
+.admin-jump button {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.8rem;
+  border: 1.5px solid var(--field-line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--head);
+  cursor: pointer;
+}
+.admin-jump button:hover {
+  border-color: var(--link);
+  color: var(--link);
+}
+.admin-card {
+  scroll-margin-top: 7.5rem;
+}
+/* the tracklist card keeps its own table */
+.admin-tracks.admin-card {
+  padding-top: 1.1rem;
+}
+.admin .admin-card-title {
+  margin-top: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.admin .gallery-field label,
+.admin .md-field-tools label {
+  text-transform: none;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+  color: var(--link);
+}

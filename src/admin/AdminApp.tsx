@@ -66,6 +66,21 @@ interface Field {
   ja?: boolean;
 }
 
+/** The editor's groups, in order: what a field belongs to is decided by its name */
+const GROUPS = [
+  { id: 'basics', title: 'The basics', sub: 'name, date and what it belongs to' },
+  { id: 'media', title: 'Media and credit', sub: 'audio, pictures and where they came from' },
+  { id: 'words', title: 'Words', sub: 'descriptions, notes and text' },
+  { id: 'private', title: 'Private notes', sub: 'only you see these' },
+] as const;
+type GroupId = (typeof GROUPS)[number]['id'];
+const groupOf = (f: Field): GroupId => {
+  if (f.name === 'admin_notes') return 'private';
+  if (f.type === 'image' || f.type === 'audio' || f.type === 'gallery' || f.name.startsWith('image_')) return 'media';
+  if (/^(description|summary|notes|body|note)/.test(f.name) || f.name === 'lyrics') return 'words';
+  return 'basics';
+};
+
 const FIELDS: Record<Tab, Field[]> = {
   news: [
     { name: 'title', label: 'Title' },
@@ -1461,6 +1476,11 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
     const r: Row = {};
     for (const [k, v] of Object.entries(existing)) if (typeof v === 'string' || typeof v === 'number') r[k] = String(v);
     if (Array.isArray((existing as Record<string, unknown>).tags)) r.tags = ((existing as Record<string, unknown>).tags as string[]).join(', ');
+    // A project's photo strip: its list of photos, and the credit for each
+    const strip = (existing as unknown as { gallery?: string[]; gallery_credits?: object }).gallery;
+    if (Array.isArray(strip)) r.gallery = strip.join('\n');
+    const credits = (existing as unknown as { gallery_credits?: object }).gallery_credits;
+    if (credits && Object.keys(credits).length) r.gallery_sources = JSON.stringify(credits);
     r.published = data.published[existing.accession] === false ? 'FALSE' : 'TRUE';
     return r;
   });
@@ -1495,7 +1515,7 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
     ? Object.keys({ ...savedState.row, ...row }).filter((k) => (savedState.row[k] ?? '') !== (row[k] ?? ''))
     : [];
   const tracksChanged = dirty && JSON.stringify(savedState.tracks) !== JSON.stringify(tracks);
-  const fieldLabel = (k: string) => (k === 'published' ? 'Published' : FIELDS[tab]?.find((f) => f.name === k)?.label ?? k);
+  const fieldLabel = (k: string) => (k === 'published' ? 'Published' : k === 'gallery_sources' ? 'Photo credits' : k.endsWith('_file') ? 'File name' : FIELDS[tab]?.find((f) => f.name === k)?.label ?? k);
   const changedLabels = [...changedFields.map(fieldLabel), ...(tracksChanged ? ['Tracklist'] : [])];
   const nChanged = changedLabels.length;
   const discard = () => {
@@ -1642,8 +1662,10 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
         <input type="checkbox" checked={!!showJa} onChange={(e) => setShowJa(e.target.checked)} /> Show Japanese fields 日本語
       </label>
 
-      <div className="admin-form">
-        {fields.map((f) => (
+      {(() => {
+        const cards = GROUPS.map((g) => ({ ...g, list: fields.filter((f) => groupOf(f) === g.id) })).filter((g) => g.list.length);
+        const jump = (id: string) => document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const field = (f: Field) => (
           <div key={f.name} className={`admin-field${f.ja ? ' is-ja' : ''}${changedFields.includes(f.name) ? ' is-dirty' : ''}`}>
             <label htmlFor={`f-${f.name}`}>{f.label}</label>
             <FieldInput
@@ -1654,34 +1676,71 @@ function Editor({ data, onSaved, tabIn, accIn, drawer }: { data: AdminData; onSa
               uploading={uploading}
               data={data}
               folder={`${tab}/${slugBase || 'new'}`}
+              extra={row.gallery_sources ?? ''}
+              onExtra={(v) => set('gallery_sources', v)}
             />
             {up && up.field === f.name && <UploadPanel up={up} onCancel={cancelUpload} />}
             {f.hint && <div className="dim small">{f.hint}</div>}
             {(f.type === 'image' || f.type === 'audio') && row[`${f.name}_file`] && <div className="dim small">Uploaded as: {row[`${f.name}_file`]}</div>}
           </div>
-        ))}
-
-        {tab !== 'reads' && (
+        );
+        return (
           <>
-            <div className="admin-field">
-              <label htmlFor="f-slug">URL slug</label>
-              <input id="f-slug" value={row.slug ?? ''} placeholder={slugBase} onChange={(e) => set('slug', slugify(e.target.value))} />
-              <div className="dim small">
-                /{PUBLIC_PATH[tab]}/{row.slug || slugBase}
-              </div>
-            </div>
-            <div className="admin-field">
-              <label>
-                <input type="checkbox" checked={row.published !== 'FALSE'} onChange={(e) => set('published', e.target.checked ? 'TRUE' : 'FALSE')} /> Published
-              </label>
-              <div className="dim small">Untick to keep it as a draft that only shows here.</div>
-            </div>
+            {!drawer && (cards.length > 1 || TRACKED.includes(tab)) && (
+              <nav className="admin-jump" aria-label="Sections of this page">
+                {cards.map((g) => (
+                  <button key={g.id} type="button" onClick={() => jump(g.id)}>
+                    {g.title}
+                  </button>
+                ))}
+                {TRACKED.includes(tab) && (
+                  <button type="button" onClick={() => jump('tracks')}>
+                    Tracklist
+                  </button>
+                )}
+                {tab !== 'reads' && (
+                  <button type="button" onClick={() => jump('publish')}>
+                    Publishing
+                  </button>
+                )}
+              </nav>
+            )}
+            {cards.map((g) => (
+              <section key={g.id} id={`card-${g.id}`} className={`admin-card${g.id === 'private' ? ' is-private' : ''}`}>
+                <h2 className="admin-card-title">
+                  {g.title} <span className="dim small">{g.sub}</span>
+                </h2>
+                <div className="admin-form">{g.list.map(field)}</div>
+              </section>
+            ))}
+            {tab !== 'reads' && (
+              <section id="card-publish" className="admin-card">
+                <h2 className="admin-card-title">
+                  Publishing <span className="dim small">the address, and whether it’s live</span>
+                </h2>
+                <div className="admin-form">
+                  <div className="admin-field">
+                    <label htmlFor="f-slug">URL slug</label>
+                    <input id="f-slug" value={row.slug ?? ''} placeholder={slugBase} onChange={(e) => set('slug', slugify(e.target.value))} />
+                    <div className="dim small">
+                      /{PUBLIC_PATH[tab]}/{row.slug || slugBase}
+                    </div>
+                  </div>
+                  <div className="admin-field">
+                    <label className="admin-check">
+                      <input type="checkbox" checked={row.published !== 'FALSE'} onChange={(e) => set('published', e.target.checked ? 'TRUE' : 'FALSE')} /> Published
+                    </label>
+                    <div className="dim small">Untick to keep it as a draft that only shows here.</div>
+                  </div>
+                </div>
+              </section>
+            )}
           </>
-        )}
-      </div>
+        );
+      })()}
 
       {TRACKED.includes(tab) && (
-        <section className={`admin-tracks${tracksChanged ? ' is-dirty' : ''}`}>
+        <section id="card-tracks" className={`admin-tracks admin-card${tracksChanged ? ' is-dirty' : ''}`}>
           <h2>
             Tracklist <span className="dim small">{tracks.length}</span>
           </h2>
@@ -1808,6 +1867,8 @@ function FieldInput({
   uploading = false,
   data,
   folder = 'misc/photo',
+  extra = '',
+  onExtra,
 }: {
   f: Field;
   value: string;
@@ -1817,6 +1878,9 @@ function FieldInput({
   data: AdminData;
   /** Where photos put into text or a gallery go: images/<folder>-<stamp>.jpg */
   folder?: string;
+  /** A second value that travels with this field (a gallery's credits) */
+  extra?: string;
+  onExtra?: (v: string) => void;
 }) {
   const id = `f-${f.name}`;
   switch (f.type) {
@@ -1829,7 +1893,7 @@ function FieldInput({
     case 'markdown':
       return <MarkdownField id={id} rows={f.name.startsWith('body') ? 16 : 8} value={value} onChange={onChange} ja={f.ja} folder={folder} />;
     case 'gallery':
-      return <GalleryField value={value} onChange={onChange} folder={folder} />;
+      return <GalleryField value={value} onChange={onChange} folder={folder} credits={extra} onCredits={onExtra} />;
     case 'choice':
       return (
         <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>

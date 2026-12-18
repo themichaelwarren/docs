@@ -212,6 +212,8 @@ export interface Project {
   body: string; // the case study, Markdown with pictures
   body_ja: string;
   gallery: string[]; // more photos, shown as a strip under the text
+  /** Credit for a photo in the strip, by its URL */
+  gallery_credits?: Record<string, { label?: string; url?: string }>;
   order: number;
   added: string | null;
   updated: string | null;

@@ -127,7 +127,9 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
         <Link to="/admin/thoughts">Thoughts</Link>.
       </p>
 
-      <h2>Background</h2>
+      <section className="admin-card">
+        <h2 className="admin-card-title">Background</h2>
+      
       <div className="front-bg">
         {(
           [
@@ -143,8 +145,11 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
         ))}
       </div>
       <p className="dim small">A mix cover’s caption links to its mix.</p>
+      </section>
 
-      <h2>Share picture</h2>
+      <section className="admin-card">
+        <h2 className="admin-card-title">Share picture</h2>
+      
       <p className="dim small">What shows when someone shares themichaelwarren.com in a chat or on social media. Wide pictures fit best: square ones may be cropped. Apps that have already seen the link can keep the old picture for a while.</p>
       {shown && <img className="share-preview" src={shown} alt="The chosen share picture" />}
       <div className="share-tiles">
@@ -159,8 +164,11 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
           <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => pickFile(e.target.files?.[0])} />
         </label>
       </p>
+      </section>
 
-      <h2>Links</h2>
+      <section className="admin-card">
+        <h2 className="admin-card-title">Links <span className="dim small">top to bottom on the front page</span></h2>
+      
       <ol className={`front-links ${sort.listClass}`} ref={sort.list}>
         {links.map((l, i) => {
           const own = l.to === 'instagram' ? ['Instagram', 'Instagram'] : names.get(l.to.trim());
@@ -218,6 +226,7 @@ export default function FrontAdmin({ data, onSaved }: { data: Data; onSaved: () 
           Reset to the built-in list
         </button>
       </p>
+      </section>
 
       <p>
         <button className="play-btn" onClick={save} disabled={!dirty || busy}>
