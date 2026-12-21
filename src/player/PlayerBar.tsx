@@ -4,7 +4,7 @@ import { coveredIn, singleOf, useBlind } from './blind';
 import { artistName } from '../content/artists';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
-import { CloseIcon, GripIcon, VolumeIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon } from '../components/icons';
+import { CloseIcon, GripIcon, VolumeIcon, MaximizeIcon, MiniIcon, NextIcon, PanelRightIcon, PauseIcon, PlayIcon, PrevIcon, QueueIcon, RestoreIcon, ShuffleIcon, DiscIcon, NoteIcon, TracksIcon } from '../components/icons';
 import Marquee from '../components/Marquee';
 import { tip } from '../components/Shortcuts';
 import { Logo, ShareButton } from '../components/bits';
@@ -588,7 +588,7 @@ export function ShuffleMenu({ label, className = 'tool-btn', onPicked, options }
               }}
             >
               <span className="mt-icon">
-                <ShuffleIcon />
+                {m.key === 'songs' ? <NoteIcon /> : m.key === 'mixes' || m.key === 'whole' ? <DiscIcon /> : m.key === 'tracks' ? <TracksIcon /> : <ShuffleIcon />}
               </span>
               <span className="sp-text">
                 <span className="sp-label">{m.label}</span>

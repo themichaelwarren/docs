@@ -23,6 +23,10 @@ const draw = (children: React.ReactNode, { size, className }: P) => (
   </svg>
 );
 export const NoteIcon = (p: P) => draw(<><path d="M9 18V6l11-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" /></>, p);
+/** A record: a mix. */
+export const DiscIcon = (p: P) => draw(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.6" /><path d="M12 3.2a8.8 8.8 0 0 1 6.2 2.6" /></>, p);
+/** Bars of different heights: the tracks in a mix. */
+export const TracksIcon = (p: P) => draw(<path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 9v6" />, p);
 export const PenIcon = (p: P) => draw(<><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m14 7 3 3" /></>, p);
 export const TicketIcon = (p: P) => draw(<path d="M4 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h16v-2a2 2 0 0 1 0-4v0a2 2 0 0 0 0-4V6H4v2ZM14 6v12" />, p);
 export const LayoutIcon = (p: P) => draw(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 10v10" /></>, p);
