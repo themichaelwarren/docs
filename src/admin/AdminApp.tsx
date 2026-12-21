@@ -20,6 +20,7 @@ import ShowsAdmin from './ShowsAdmin';
 import WentAdmin from './WentAdmin';
 import ImagesAdmin from './ImagesAdmin';
 import ThoughtsAdmin from './ThoughtsAdmin';
+import ChangelogAdmin from './ChangelogAdmin';
 import FrontAdmin from './FrontAdmin';
 import HeroesAdmin from './HeroesAdmin';
 import { GalleryField, MarkdownField } from './MediaFields';
@@ -455,7 +456,7 @@ export default function AdminApp() {
             {data && <span className="count">{data.archive.went?.length ?? 0}</span>}
           </NavLink>
           </NavSection>
-          <NavSection id="site" label="The site" icon={<LayoutIcon />} paths={['front', 'start', 'heroes', 'images', 'thoughts']}>
+          <NavSection id="site" label="The site" icon={<LayoutIcon />} paths={['front', 'start', 'heroes', 'images', 'thoughts', 'changelog']}>
           <NavLink to="/admin/front" {...keyTip('Front page: links and background')}>
             <span>Front page</span>
           </NavLink>
@@ -473,6 +474,10 @@ export default function AdminApp() {
           <NavLink to="/admin/thoughts" {...keyTip('Front-page lines: quotes, ideals, thoughts')}>
             <span>Thoughts</span>
             {data && <span className="count">{data.archive.thoughts?.length ?? 0}</span>}
+          </NavLink>
+          <NavLink to="/admin/changelog" {...keyTip('What changed on the site, shown on /changelog')}>
+            <span>Changelog</span>
+            {data && <span className="count">{data.archive.changelog?.length ?? 0}</span>}
           </NavLink>
           </NavSection>
           <NavSection id="stats" label="Numbers" icon={<ChartIcon />} paths={['plays', 'storage']}>
@@ -569,6 +574,7 @@ export default function AdminApp() {
             <Route path="series" element={<SeriesAdmin data={data} onSaved={reload} />} />
             <Route path="images" element={<ImagesAdmin data={data} onSaved={reload} />} />
             <Route path="thoughts" element={<ThoughtsAdmin data={data} onSaved={reload} />} />
+            <Route path="changelog" element={<ChangelogAdmin data={data} onSaved={reload} />} />
             <Route path=":tab" element={<List data={data} onSaved={reload} />} />
             <Route path=":tab/new" element={<KeyedEditor data={data} onSaved={reload} />} />
             <Route path=":tab/:acc" element={<KeyedEditor data={data} onSaved={reload} />} />

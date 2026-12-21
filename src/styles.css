@@ -7444,3 +7444,117 @@ h2:has(.copy-tracklist) > span {
   border-radius: 6px;
   padding-inline: 0.4rem;
 }
+
+/* Top bar: Shuffle, Blind, language and theme as buttons */
+.top-actions {
+  gap: 0.4rem;
+  align-items: center;
+}
+.top-actions > button.linkish,
+.top-actions .shuffle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.top-actions > button.linkish:hover,
+.top-actions .shuffle-btn:hover,
+.top-actions .shuffle-btn[aria-expanded='true'] {
+  border-color: var(--link);
+  color: var(--link);
+}
+.top-actions .blind-top.is-on {
+  font-weight: 400;
+  padding-inline: 0.7rem;
+  border-color: var(--link);
+  color: var(--link);
+  background: color-mix(in srgb, var(--link) 12%, var(--bg));
+}
+.top-actions .ico {
+  flex: none;
+}
+@media (max-width: 800px) {
+  .top-actions {
+    gap: 0.3rem;
+  }
+  .top-actions > button.linkish,
+  .top-actions .shuffle-btn {
+    padding: 0.25rem 0.55rem;
+  }
+}
+.menu-tile.is-on {
+  border-color: var(--link);
+  background: color-mix(in srgb, var(--link) 10%, var(--bg));
+}
+
+/* Changelog */
+.changelog-day {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0 1.25rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
+}
+.changelog-day h2 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--dim);
+  padding-top: 0.15rem;
+}
+.changelog-day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.changelog-day li {
+  margin: 0 0 0.6rem;
+}
+.changelog-day li .md p {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .changelog-day {
+    grid-template-columns: 1fr;
+  }
+}
+
+.changelog-admin .changelog-date {
+  font: inherit;
+  width: 8.5rem;
+  padding: 0.4rem 0.5rem;
+  border: 1.5px solid var(--field-line, var(--border));
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  resize: none;
+}
+.changelog-admin .changelog-bulk {
+  width: 100%;
+  font: inherit;
+  padding: 0.5rem;
+  border: 1.5px solid var(--field-line, var(--border));
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.changelog-admin .thoughts-row {
+  grid-template-columns: 8.5rem 1fr 1fr;
+}
+.changelog-admin .thoughts-new {
+  grid-template-columns: 8.5rem 1fr 1fr auto;
+}
+@media (max-width: 700px) {
+  .changelog-admin .thoughts-row,
+  .changelog-admin .thoughts-new {
+    grid-template-columns: 1fr;
+  }
+}

@@ -171,6 +171,7 @@ export default memo(function Sidebar({ onNavigate }: { onNavigate?: () => void }
             <Branch id="years" label={t.years} to="/years" />
           </Branch>
           <Branch id="contact" label={t.contact} to="/contact" />
+          {(a.changelog?.length ?? 0) > 0 && <Branch id="changelog" label={t.changelog} to="/changelog" />}
         </ul>
       </nav>
     </TreeCtx.Provider>

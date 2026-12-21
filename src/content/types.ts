@@ -191,6 +191,14 @@ export interface Thought {
   by: string;
 }
 
+/** One line of the changelog (the sheet's changelog tab): what changed on the site, and when. */
+export interface ChangeEntry {
+  accession: string;
+  date: string;
+  text: string;
+  text_ja: string;
+}
+
 /** A project (the sheet's projects tab): a festival, a website, anything bigger than one record, told as a case study. */
 export interface Project {
   accession: string;
@@ -277,6 +285,8 @@ export interface Archive {
   images?: Picture[];
   /** Lines for the front page, one picked at random. Optional. */
   thoughts?: Thought[];
+  /** What changed on the site, newest first. Optional. */
+  changelog?: ChangeEntry[];
   /** The Hero Wall, in its own order. Optional. */
   heroes?: Hero[];
   /** Projects, as case studies. Optional: older caches and the seed have none. */

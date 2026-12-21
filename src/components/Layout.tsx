@@ -237,6 +237,13 @@ export default function Layout() {
                 </button>
               ))}
             </div>
+            <button className={`menu-tile${blindState.on ? ' is-on' : ''}`} aria-pressed={blindState.on} onClick={() => setBlind(!blindState.on, '')}>
+              <span className="mt-icon">
+                <BlindIcon />
+              </span>
+              <span className="mt-label">{blindState.on ? t.blindOn : t.listenBlind}</span>
+              <span className="mt-hint">{blindState.on ? t.blindTopOn : t.blindTopOff}</span>
+            </button>
             <button className="menu-tile" onClick={sw.go} lang={sw.other}>
               <span className="mt-icon">{sw.other === 'ja' ? 'あ' : 'A'}</span>
               <span className="mt-label">{sw.other === 'ja' ? '日本語' : 'English'}</span>
@@ -321,6 +328,12 @@ export default function Layout() {
           <a href={a.site.instagram} target="_blank" rel="noopener">
             Instagram
           </a>
+          {(a.changelog?.length ?? 0) > 0 && (
+            <>
+              {' '}
+              · <Link to={href('/changelog')}>{t.changelog}</Link>
+            </>
+          )}
         </footer>
       </div>
 
