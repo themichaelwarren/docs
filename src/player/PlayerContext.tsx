@@ -3,7 +3,7 @@ import type { Track } from '../content/types';
 import { audioParts, isTime, partAt, pathOf, thumb, timedTracks, toSeconds } from '../content/util';
 import { useArchive } from '../content/ArchiveContext';
 import { countListen } from './plays';
-import { shownSubtitle } from './toItem';
+import { shownSubtitle, trackItems } from './toItem';
 import { artistName } from '../content/artists';
 import { useLang } from '../i18n/lang';
 import { clock, plog } from './log';
@@ -143,6 +143,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const pendingSeek = useRef<number | null>(restored.current.time || null);
   const autoplay = useRef(false);
   const endedRef = useRef<string | null>(null);
+  const endTimer = useRef(0);
   // The item the audio element was actually loaded for (set where the element is told what to play),
   // which can differ from what the rendered queue says while a locked phone holds renders back
   const loaded = useRef<PlayerItem | null>(null);
@@ -189,9 +190,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const suffix = q.id.includes('#') ? q.id.slice(q.id.indexOf('#')) : '';
         const id = e.accession + suffix;
         if (q.start != null) {
-          if (q.image === e.image && q.src === e.audio && q.id === id) return q;
+          // A track on its own carries where it starts and ends in the mix: take those from the live tracklist too,
+          // so a timestamp fixed in the admin reaches a queue saved before the fix
+          const fresh = e.kind === 'song' ? undefined : trackItems(e, names.current.lang).find((x) => x.path === q.path);
+          const [start, end] = fresh ? [fresh.start, fresh.end] : [q.start, q.end];
+          if (q.image === e.image && q.src === e.audio && q.id === id && q.start === start && q.end === end) return q;
           changed = true;
-          return { ...q, id, image: e.image, src: e.audio };
+          return { ...q, id, image: e.image, src: e.audio, start, end };
         }
         const tracks = e.kind === 'song' ? undefined : timedTracks(e);
         if (q.image === e.image && q.src === e.audio && q.id === id && JSON.stringify(q.tracks) === JSON.stringify(tracks)) return q;
@@ -753,7 +758,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           // end would be missed or counted twice and the audio would run on through the mix by itself.
           const cur = loaded.current && loaded.current.id === e.currentTarget.dataset.id ? loaded.current : shown;
           if (cur?.end != null && endedRef.current === cur.id && t < cur.end - 1) endedRef.current = null;
-          if (cur?.end != null && t >= cur.end && endedRef.current !== cur.id) {
+          // timeupdate only fires about 4 times a second, so on its own the next track's first moments
+          // are heard: close to the end, set a timer for the exact moment instead
+          window.clearTimeout(endTimer.current);
+          if (cur?.end != null && !e.currentTarget.paused && cur.end > t && cur.end - t < 1.3) {
+            const el = e.currentTarget;
+            const id = cur.id;
+            endTimer.current = window.setTimeout(() => {
+              if (el.paused || loaded.current?.id !== id || endedRef.current === id) return;
+              endedRef.current = id;
+              plog('track-end', `${id} at ${clock(offset.current + el.currentTime)} · timer`);
+              if (!stepTo(1, true)) el.pause();
+            }, Math.max(0, ((cur.end - t) / (el.playbackRate || 1)) * 1000 - 40));
+          }
+          if (cur?.end != null && t >= cur.end - 0.05 && endedRef.current !== cur.id) {
             endedRef.current = cur.id;
             plog('track-end', `${cur.id} at ${clock(t)}${document.hidden ? ' · locked' : ''}`);
             if (!stepTo(1, true)) e.currentTarget.pause();
