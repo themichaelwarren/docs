@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BlindIcon, PauseIcon, PlayIcon, SearchIcon, ShuffleIcon, SidebarIcon } from './icons';
+import { BlindIcon, GlobeIcon, MoonIcon, PauseIcon, PlayIcon, SearchIcon, ShuffleIcon, SidebarIcon, SunIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { allEntries, day, SUPPORT_URL } from '../content/util';
@@ -147,7 +147,7 @@ export default function Layout() {
   // (Auto, following the system, is still in search: type "auto".)
   const flipTo = shownTheme === 'dark' ? 'light' : 'dark';
   const flipLabel = flipTo === 'dark' ? t.dark : t.light;
-  const flipIcon = flipTo === 'dark' ? '☾' : '☀';
+  const flipIcon = flipTo === 'dark' ? <MoonIcon className="ico" /> : <SunIcon className="ico" />;
   const flipTheme = () => setTheme(flipTo);
 
   // Search doubles as a command palette: theme, language, shuffle
@@ -245,7 +245,9 @@ export default function Layout() {
               <span className="mt-hint">{blindState.on ? t.blindTopOn : t.blindTopOff}</span>
             </button>
             <button className="menu-tile" onClick={sw.go} lang={sw.other}>
-              <span className="mt-icon">{sw.other === 'ja' ? 'あ' : 'A'}</span>
+              <span className="mt-icon">
+                <GlobeIcon />
+              </span>
               <span className="mt-label">{sw.other === 'ja' ? '日本語' : 'English'}</span>
               <span className="mt-hint">{t.langHint}</span>
             </button>
@@ -309,6 +311,7 @@ export default function Layout() {
               <BlindIcon className="ico" /> <span className="hide-mobile">{t.blindTop}</span>
             </button>
             <button className="linkish" onClick={sw.go} lang={sw.other}>
+              <GlobeIcon className="ico" />{' '}
               {sw.other === 'ja' ? '日本語' : 'English'}
             </button>
             <button className="linkish" onClick={flipTheme} title={t.theme}>

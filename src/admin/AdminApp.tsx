@@ -1,4 +1,4 @@
-import { ChartIcon, LayoutIcon, NoteIcon, PenIcon, TicketIcon } from '../components/icons';
+import { ChartIcon, LayoutIcon, MoonIcon, NoteIcon, PenIcon, SunIcon, TicketIcon } from '../components/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Archive, Track } from '../content/types';
@@ -537,7 +537,7 @@ export default function AdminApp() {
               Sign out
             </button>
             <button className="linkish theme-link" onClick={() => setTheme(flipTo)} {...keyTip(`Switch to ${flipTo} mode (same setting as the public site)`)}>
-              {flipTo === 'dark' ? '☾' : '☀'} <span className="hide-mobile">{flipTo === 'dark' ? 'Dark' : 'Light'}</span>
+              {flipTo === 'dark' ? <MoonIcon className="ico" /> : <SunIcon className="ico" />} <span className="hide-mobile">{flipTo === 'dark' ? 'Dark' : 'Light'}</span>
             </button>
           </div>
         </header>

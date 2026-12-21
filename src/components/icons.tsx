@@ -80,6 +80,29 @@ export const ShuffleIcon = ({ size, className }: P) => (
   </svg>
 );
 
+/** A filled crescent moon: switch to dark. */
+export const MoonIcon = ({ size, className }: P) => (
+  <svg {...box(size)} className={className} fill="currentColor" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round">
+    <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" />
+  </svg>
+);
+
+/** A sun with short thick rays: switch to light. */
+export const SunIcon = ({ size, className }: P) => (
+  <svg {...box(size)} className={className} fill="currentColor" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
+    <circle cx="12" cy="12" r="4.2" stroke="none" />
+    <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" fill="none" />
+  </svg>
+);
+
+/** A globe: language. */
+export const GlobeIcon = ({ size, className }: P) => (
+  <svg {...box(size)} className={className} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3Z" />
+  </svg>
+);
+
 /** An eye with a slash: listen blind. */
 export const BlindIcon = ({ size, className }: P) => (
   <svg {...box(size)} className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

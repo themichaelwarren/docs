@@ -7558,3 +7558,34 @@ h2:has(.copy-tracklist) > span {
     grid-template-columns: 1fr;
   }
 }
+
+/* top-bar icons: bigger and bolder than the 1em line icons */
+.top-actions svg.ico {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: 0;
+}
+.mt-icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* Search box: one line; "Search" alone when the box gets narrow, an ellipsis if even that doesn't fit */
+.search-btn {
+  container-type: inline-size;
+  min-width: 0;
+}
+.search-btn .search-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (max-width: 17rem) {
+  .search-btn .search-label .hide-mobile {
+    display: none;
+  }
+  .search-btn .search-label .show-mobile {
+    display: inline;
+  }
+}
