@@ -324,10 +324,7 @@ export default function Layout() {
               {t.supportFoot}<a href={SUPPORT_URL} target="_blank" rel="noopener">{t.supportFootLink}</a>{t.supportFootEnd}
             </p>
           )}
-          © 2004–{new Date().getFullYear()} Michael Warren ·{' '}
-          <a href={a.site.instagram} target="_blank" rel="noopener">
-            Instagram
-          </a>
+          © 2004–{new Date().getFullYear()} Michael Warren · <Link to={href('/contact')}>{t.contact}</Link>
           {(a.changelog?.length ?? 0) > 0 && (
             <>
               {' '}
