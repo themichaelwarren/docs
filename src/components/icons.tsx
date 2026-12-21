@@ -80,6 +80,15 @@ export const ShuffleIcon = ({ size, className }: P) => (
   </svg>
 );
 
+/** An eye with a slash: listen blind. */
+export const BlindIcon = ({ size, className }: P) => (
+  <svg {...box(size)} className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+    <path d="m4 4 16 16" />
+  </svg>
+);
+
 const line = (size: P['size'], className?: string) => ({ ...box(size), className, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
 
 /** Sidebar: a window with its left column marked. */

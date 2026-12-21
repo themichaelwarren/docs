@@ -61,9 +61,20 @@ export function canBlind(m: { kind: string; audio: string; tracks: { artist: str
 }
 export const covered = (b: Blind, path: string, n: number) => isBlind(b, path) && b.seen[path] !== 'all' && !(b.seen[path] as number[] | undefined)?.includes(n);
 
-/** For the player: is this track of the playing item covered? (Tracks queued on their own never are.) */
+/** A single track queued on its own (shuffle, "Play track"): the mix it is from, and its number */
+export function singleOf(item: PlayerItem | null): { path: string; n: number } | null {
+  if (!item || item.kind !== 'mix' || item.start == null) return null;
+  const [path, n] = item.path.split('#t');
+  return n ? { path, n: Number(n) } : null;
+}
+
+/** For the player: is this track of the playing item covered? A whole mix covers by track number; a track queued on its own by its own. */
 export function coveredIn(b: Blind, a: Archive, item: PlayerItem | null, n: number): boolean {
-  if (!item || item.kind !== 'mix' || item.start != null || !isBlind(b, item.path)) return false;
-  const m = a.mixes.find((x) => pathOf(x) === item.path);
-  return !!m && canBlind(m) && covered(b, item.path, n);
+  if (!item || item.kind !== 'mix') return false;
+  const one = singleOf(item);
+  if (item.start != null && !one) return false;
+  const path = one ? one.path : item.path;
+  if (!isBlind(b, path)) return false;
+  const m = a.mixes.find((x) => pathOf(x) === path);
+  return !!m && canBlind(m) && covered(b, path, one ? one.n : n);
 }

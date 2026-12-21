@@ -7431,3 +7431,16 @@ h2:has(.copy-tracklist) > span {
 .blind-pop strong {
   font-weight: 700;
 }
+
+/* the Blind switch in the top bar */
+.blind-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.blind-top.is-on {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent, #6d4ae8) 16%, transparent);
+  border-radius: 6px;
+  padding-inline: 0.4rem;
+}

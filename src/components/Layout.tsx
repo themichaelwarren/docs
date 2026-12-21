@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PauseIcon, PlayIcon, SearchIcon, ShuffleIcon, SidebarIcon } from './icons';
+import { BlindIcon, PauseIcon, PlayIcon, SearchIcon, ShuffleIcon, SidebarIcon } from './icons';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useArchive, useArchiveLive } from '../content/ArchiveContext';
 import { allEntries, day, SUPPORT_URL } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
 import PlayerBar, { ClosedToast, DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
+import { setBlind, useBlind } from '../player/blind';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import { Logo } from './bits';
 import AdminEdit from './AdminEdit';
@@ -45,6 +46,7 @@ function useCrowded(panelOpen: boolean) {
 
 export default function Layout() {
   const t = useT();
+  const blindState = useBlind();
   const lang = useLang();
   const href = useHref();
   const sw = useSwitchLang();
@@ -291,6 +293,9 @@ export default function Layout() {
           </button>
           <div className="top-actions">
             <ShuffleMenu label={t.shuffle} className="linkish" />
+            <button className={`linkish blind-top${blindState.on ? ' is-on' : ''}`} aria-pressed={blindState.on} data-tip={blindState.on ? t.blindTopOn : t.blindTopOff} onClick={() => setBlind(!blindState.on, '')}>
+              <BlindIcon className="ico" /> <span className="hide-mobile">{t.blindTop}</span>
+            </button>
             <button className="linkish" onClick={sw.go} lang={sw.other}>
               {sw.other === 'ja' ? '日本語' : 'English'}
             </button>

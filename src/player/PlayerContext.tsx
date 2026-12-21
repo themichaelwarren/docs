@@ -7,7 +7,7 @@ import { shownSubtitle } from './toItem';
 import { artistName } from '../content/artists';
 import { useLang } from '../i18n/lang';
 import { clock, plog } from './log';
-import { blindNow, coveredIn, isBlind, uncover, useBlind } from './blind';
+import { blindNow, coveredIn, isBlind, singleOf, uncover, useBlind } from './blind';
 import { STRINGS } from '../i18n/strings';
 
 /**
@@ -403,6 +403,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const i = (at >= 0 ? at : s.index) + d;
     const item = s.queue[i];
     if (!item) return false;
+    // A track queued on its own is uncovered once it's been played or skipped (listening blind)
+    const left = singleOf(at >= 0 ? s.queue[at] : s.queue[s.index]);
+    if (left && isBlind(blindNow(), left.path)) uncover(left.path, left.n);
     autoplay.current = true;
     const el = audio.current;
     if (el && item.src) {
@@ -556,10 +559,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const pushMeta = (item: PlayerItem | null, track: Track | null) => {
     if (!('mediaSession' in navigator) || !item) return;
     const { archive, lang } = names.current;
+    const one = singleOf(item);
     const hide = !!track && coveredIn(blindNow(), archive, item, track.n); // listening blind: no names yet
+    const hideOne = !!one && coveredIn(blindNow(), archive, item, one.n);
     const artist = track ? artistName(archive, track.artist, lang) : '';
-    const sub = shownSubtitle(item, archive, lang);
-    const shownTitle = track ? (hide ? STRINGS[lang].trackN.replace('{n}', String(track.n)) : `${artist} — ${track.title}`) : item.title;
+    const sub = hideOne ? item.subtitle.split(' · ').pop() ?? '' : shownSubtitle(item, archive, lang);
+    const shownTitle = track ? (hide ? STRINGS[lang].trackN.replace('{n}', String(track.n)) : `${artist} — ${track.title}`) : hideOne ? STRINGS[lang].trackN.replace('{n}', String(one!.n)) : item.title;
     const key = `${item.id}|${track?.n ?? ''}|${item.image}|${lang}|${shownTitle}|${sub}`;
     if (key === metaKey.current) return;
     metaKey.current = key;

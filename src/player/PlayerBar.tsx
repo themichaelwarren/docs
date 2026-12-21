@@ -1,6 +1,6 @@
 import ScreenButton from './ScreenButton';
 import { useArtTone } from './artTone';
-import { coveredIn, useBlind } from './blind';
+import { coveredIn, singleOf, useBlind } from './blind';
 import { artistName } from '../content/artists';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Art from '../components/Art';
@@ -149,7 +149,19 @@ function useShown() {
   const hidden = (item: PlayerItem | null, n: number) => coveredIn(blind, a, item, n);
   return {
     artist: (name: string) => artistName(a, name, lang),
-    sub: (item: PlayerItem) => shownSubtitle(item, a, lang),
+    // a track queued on its own stays "Track n · its mix" until it has played (listening blind)
+    cover: (item: PlayerItem | null) => {
+      const one = singleOf(item);
+      return !!one && coveredIn(blind, a, item, one.n);
+    },
+    title: (item: PlayerItem) => {
+      const one = singleOf(item);
+      return one && coveredIn(blind, a, item, one.n) ? t.trackN.replace('{n}', String(one.n)) : item.title;
+    },
+    sub: (item: PlayerItem) => {
+      const one = singleOf(item);
+      return one && coveredIn(blind, a, item, one.n) ? item.subtitle.split(' · ').pop() ?? '' : shownSubtitle(item, a, lang);
+    },
     hidden,
     /** "Artist — Title", or "Track n" while it's covered */
     track: (item: PlayerItem | null, tr: { n: number; artist: string; title: string }) =>
@@ -347,7 +359,7 @@ function QueueList({ onPick, head }: { onPick?: () => void; head?: boolean }) {
               >
                 {q.image ? <Art className="q-art" src={q.image} alt="" loading="lazy" /> : <span className="q-art noart" />}
                 <span className="q-text">
-                  <span className="q-title">{q.title}</span>
+                  <span className="q-title">{names.title(q)}</span>
                   <span className="q-sub">{queueSub(q, t, names.sub(q))}</span>
                 </span>
               </button>
@@ -367,6 +379,7 @@ export default function PlayerBar() {
   const p = usePlayer();
   const t = useT();
   const href = useHref();
+  const shown = useShown();
   const [open, setOpen] = useState(false);
   if (!p.current) return null;
   const c = p.current;
@@ -403,7 +416,7 @@ export default function PlayerBar() {
         )}
         <div className="player-meta">
           <Link to={href(c.path)} className="player-title">
-            <Marquee>{c.title}</Marquee>
+            <Marquee>{shown.title(c)}</Marquee>
           </Link>
           <div className="player-sub">
             <Marquee>
@@ -466,6 +479,7 @@ export function SidePlayer() {
   const p = usePlayer();
   const t = useT();
   const href = useHref();
+  const shown = useShown();
   if (!p.current) return null;
   const c = p.current;
   const pct = p.duration ? (p.time / p.duration) * 100 : 0;
@@ -479,7 +493,7 @@ export function SidePlayer() {
         )}
         <div className="player-meta">
           <Link to={href(c.path)} className="player-title">
-            <Marquee>{c.title}</Marquee>
+            <Marquee>{shown.title(c)}</Marquee>
           </Link>
           <div className="player-sub">
             <Marquee>
@@ -914,13 +928,13 @@ function PlayerPanel({ variant }: { variant: 'sheet' | 'dock' }) {
                   </Marquee>
                 </div>
                 <Link to={href(c.path)} className="full-sub full-from" onClick={() => p.setFullOpen(false)}>
-                  <Marquee>{c.title}</Marquee>
+                  <Marquee>{shown.title(c)}</Marquee>
                 </Link>
               </div>
             ) : (
               <div className="full-meta">
                 <Link to={href(c.path)} className="full-title" onClick={() => p.setFullOpen(false)}>
-                  <Marquee>{c.title}</Marquee>
+                  <Marquee>{shown.title(c)}</Marquee>
                 </Link>
                 <div className="full-sub">
                   <Marquee>
