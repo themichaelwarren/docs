@@ -267,6 +267,11 @@ export default function Layout() {
                 {t.updated} {day(lastChange)}
               </div>
             )}
+            <div>
+              <Link to={href('/changelog')} onClick={closeNav}>
+                {t.changelog}
+              </Link>
+            </div>
             {!live && <div title={lang === 'ja' ? '最新の内容を読み込めず、保存版を表示中' : 'Couldn’t load the latest content; showing the built-in copy'}>○ {lang === 'ja' ? 'オフライン版' : 'offline copy'}</div>}
             <button className="linkish dim keys-link" onClick={() => setKeysOpen(true)}>
               <kbd>?</kbd> {SHORTCUTS.help[lang]}
@@ -325,12 +330,6 @@ export default function Layout() {
             </p>
           )}
           © 2004–{new Date().getFullYear()} Michael Warren · <Link to={href('/contact')}>{t.contact}</Link>
-          {(a.changelog?.length ?? 0) > 0 && (
-            <>
-              {' '}
-              · <Link to={href('/changelog')}>{t.changelog}</Link>
-            </>
-          )}
         </footer>
       </div>
 
