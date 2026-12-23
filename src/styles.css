@@ -7589,3 +7589,14 @@ h2:has(.copy-tracklist) > span {
     display: inline;
   }
 }
+
+/* the "new" dot beside the Changelog link */
+.new-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.4rem;
+  border-radius: 50%;
+  background: var(--link);
+  vertical-align: 0.05em;
+}

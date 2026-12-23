@@ -7,6 +7,7 @@ import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
 import PlayerBar, { ClosedToast, DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
 import { setBlind, useBlind } from '../player/blind';
+import { useChangelogDot } from '../content/changelogSeen';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import { Logo } from './bits';
 import AdminEdit from './AdminEdit';
@@ -53,6 +54,7 @@ export default function Layout() {
   const loc = useLocation();
   const a = useArchive();
   const live = useArchiveLive();
+  const newLog = useChangelogDot(a.changelog, /\/changelog\/?$/.test(loc.pathname));
   // newest edit anywhere in the archive (shows carry no date of their own on the site)
   const lastChange = allEntries(a).reduce((m, e) => ((e.updated ?? '') > m ? (e.updated ?? '') : m), '');
   const player = usePlayer();
@@ -272,6 +274,12 @@ export default function Layout() {
             <div>
               <Link to={href('/changelog')} onClick={closeNav}>
                 {t.changelog}
+                {newLog && (
+                  <>
+                    <span className="new-dot" aria-hidden="true" />
+                    <span className="sr-only"> ({t.changelogNew})</span>
+                  </>
+                )}
               </Link>
             </div>
             {!live && <div title={lang === 'ja' ? '最新の内容を読み込めず、保存版を表示中' : 'Couldn’t load the latest content; showing the built-in copy'}>○ {lang === 'ja' ? 'オフライン版' : 'offline copy'}</div>}
