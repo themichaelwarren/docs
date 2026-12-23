@@ -6,7 +6,7 @@ import { allEntries, day, SUPPORT_URL } from '../content/util';
 import { useHref, useLang, useSwitchLang, useT } from '../i18n/lang';
 import PlayerBar, { ClosedToast, DockPlayer, FullPlayer, ShuffleMenu, SidePlayer, useShuffle, useShuffleModes } from '../player/PlayerBar';
 import { usePlayer } from '../player/PlayerContext';
-import { setBlind, useBlind } from '../player/blind';
+import { setBlindEverywhere, useBlind } from '../player/blind';
 import { useChangelogDot } from '../content/changelogSeen';
 import SearchDialog, { type SearchAction } from './SearchDialog';
 import { Logo } from './bits';
@@ -48,6 +48,8 @@ function useCrowded(panelOpen: boolean) {
 export default function Layout() {
   const t = useT();
   const blindState = useBlind();
+  // lit when blind is on for every mix, or for any single mix opened from a blind link
+  const blindActive = blindState.on || !!blindState.links?.length;
   const lang = useLang();
   const href = useHref();
   const sw = useSwitchLang();
@@ -239,12 +241,12 @@ export default function Layout() {
                 </button>
               ))}
             </div>
-            <button className={`menu-tile${blindState.on ? ' is-on' : ''}`} aria-pressed={blindState.on} onClick={() => setBlind(!blindState.on, '')}>
+            <button className={`menu-tile${blindActive ? ' is-on' : ''}`} aria-pressed={blindActive} onClick={() => setBlindEverywhere(!blindActive)}>
               <span className="mt-icon">
                 <BlindIcon />
               </span>
-              <span className="mt-label">{blindState.on ? t.blindOn : t.listenBlind}</span>
-              <span className="mt-hint">{blindState.on ? t.blindTopOn : t.blindTopOff}</span>
+              <span className="mt-label">{blindActive ? t.blindOn : t.listenBlind}</span>
+              <span className="mt-hint">{blindActive ? t.blindTopOn : t.blindTopOff}</span>
             </button>
             <button className="menu-tile" onClick={sw.go} lang={sw.other}>
               <span className="mt-icon">
@@ -315,7 +317,7 @@ export default function Layout() {
           </button>
           <div className="top-actions">
             <ShuffleMenu label={t.shuffle} className="linkish" />
-            <button className={`linkish blind-top${blindState.on ? ' is-on' : ''}`} aria-pressed={blindState.on} data-tip={blindState.on ? t.blindTopOn : t.blindTopOff} onClick={() => setBlind(!blindState.on, '')}>
+            <button className={`linkish blind-top${blindActive ? ' is-on' : ''}`} aria-pressed={blindActive} data-tip={blindActive ? t.blindTopOn : t.blindTopOff} onClick={() => setBlindEverywhere(!blindActive)}>
               <BlindIcon className="ico" /> <span className="hide-mobile">{t.blindTop}</span>
             </button>
             <button className="linkish" onClick={sw.go} lang={sw.other}>

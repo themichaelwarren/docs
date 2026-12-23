@@ -43,6 +43,8 @@ export const openedBlind = (path: string) => {
 };
 /** The button: on covers every mix; off also forgets that this one came from a blind link */
 export const setBlind = (on: boolean, path: string) => set({ ...state, on, links: on ? state.links : state.links?.filter((x) => x !== path) });
+/** The top-bar switch: off means off everywhere, including mixes opened from a blind link */
+export const setBlindEverywhere = (on: boolean) => set({ ...state, on, links: on ? state.links : [] });
 export const uncover = (path: string, n: number) => {
   const have = state.seen[path];
   if (have === 'all' || have?.includes(n)) return;
